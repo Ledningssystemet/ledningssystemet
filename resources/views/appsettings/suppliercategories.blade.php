@@ -1,5 +1,5 @@
 @php if(\Ledningssystemet\Ledningssystemet\Support\Modules::inactive('supplier')) abort(404); @endphp
-@php if(!Auth::user()->canAny(['managementtools.edit'])) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 @extends('layouts.master')
 
 @section('container')

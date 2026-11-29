@@ -1615,7 +1615,7 @@
    "ghg.read": "Visa växthusgasdata",
    "incidents.edit": "Hantera incidenter",
    "incidents.read": "Visa incidenter",
-   "managementtools.edit": "Samordningsverktyg",
+   "appsettings.edit": "Applikationsinställningar",
    "objectives.edit": "Hantera mål",
    "objectives.read": "Visa mål",
    "processes.edit": "Hantera processer",

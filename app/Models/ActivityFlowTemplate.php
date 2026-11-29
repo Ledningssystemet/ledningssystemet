@@ -116,7 +116,7 @@ class ActivityFlowTemplate extends Model
                   ->orWhere('description', 'LIKE', '%'.request()->input('search').'%');
             });
          })
-         ->when(!auth()->user()->hasAnyPermission(['managementtools.edit']), function (Builder $query) {
+         ->when(!auth()->user()->hasAnyPermission(['appsettings.edit']), function (Builder $query) {
             $query->where('user_instantiatable', true);
          })
          ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {

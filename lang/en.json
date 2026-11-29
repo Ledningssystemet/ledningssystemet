@@ -1532,7 +1532,7 @@
     "ghg.read": "View greenhouse gas data",
     "incidents.edit": "Manage incidents",
     "incidents.read": "View incidents",
-    "managementtools.edit": "Coordination settings",
+    "appsettings.edit": "Application settings",
     "objectives.edit": "Manage objectives",
     "objectives.read": "View objectives",
     "processes.edit": "Manage processes",

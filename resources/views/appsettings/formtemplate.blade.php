@@ -1,4 +1,4 @@
-<?php if(auth()->user()->cannot('update', $template)) abort(403); ?>
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 <?php
 $formdataRaw = $template->formdata ?? '{}';
 $formdataParsed = json_decode($formdataRaw, true) ?? [];

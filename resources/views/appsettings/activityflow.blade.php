@@ -1,4 +1,4 @@
-@php if(Auth::user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\ActivityFlow::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 <?php
    $activityflowtemplate = \Ledningssystemet\Ledningssystemet\Models\ActivityFlowTemplate::findOrFail(request()->input('activity_flow_template_id', 0));
    

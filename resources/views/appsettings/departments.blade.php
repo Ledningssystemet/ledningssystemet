@@ -1,4 +1,4 @@
-@php if(Auth::user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\Department::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 @extends('layouts.master')
 
 @section('container')
@@ -209,7 +209,7 @@
                      var retobj = $('<a />')
                         .addClass('btn btn-outline-primary btn-sm')
                         .css({cursor: 'pointer'})
-                        .text('{{__('Re-assign objects'); }}')
+                        .text('{{__('Re-assign objects') }}')
                         .append($('<span />')
                            .addClass('material-symbols-rounded')
                            .text('alt_route'))

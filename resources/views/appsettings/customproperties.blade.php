@@ -1,4 +1,4 @@
-@php if(auth()->user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\CustomProperty::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 <?php
    $contexts = [];
    foreach(Ledningssystemet\Ledningssystemet\Models\CustomProperty::getContexts() as $context) {
