@@ -3,42 +3,112 @@
 namespace Ledningssystemet\Ledningssystemet\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-use Ledningssystemet\Ledningssystemet\Models\Project;
-use Ledningssystemet\Ledningssystemet\Models\ProjectActivity;
-use Ledningssystemet\Ledningssystemet\Models\RecurringProjectActivity;
-use Ledningssystemet\Ledningssystemet\Models\ProjectMeeting;
-use Ledningssystemet\Ledningssystemet\Models\ProjectMeetingMention;
-use Ledningssystemet\Ledningssystemet\Models\ProjectRisk;
-use Ledningssystemet\Ledningssystemet\Models\ProjectWorkPackage;
-use Ledningssystemet\Ledningssystemet\Policies\ProjectActivityPolicy;
-use Ledningssystemet\Ledningssystemet\Policies\ProjectItemPolicy;
-use Ledningssystemet\Ledningssystemet\Policies\ProjectMeetingMentionPolicy;
-use Ledningssystemet\Ledningssystemet\Policies\ProjectPolicy;
+use Ledningssystemet\Ledningssystemet\Models;
+use Ledningssystemet\Ledningssystemet\Policies;
 
 class AuthServiceProvider extends ServiceProvider
 {
     /**
-     * The model to policy mappings for the application.
-     *
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        /* Project module */
-        Project::class => ProjectPolicy::class,
-        ProjectActivity::class => ProjectActivityPolicy::class,
-        RecurringProjectActivity::class => ProjectActivityPolicy::class,
-        ProjectMeeting::class => ProjectItemPolicy::class,
-        ProjectMeetingMention::class => ProjectMeetingMentionPolicy::class,
-        ProjectRisk::class => ProjectItemPolicy::class,
-        ProjectWorkPackage::class => ProjectItemPolicy::class,
+        Models\AccessGroup::class => Policies\AccessGroupPolicy::class,
+        Models\Activity::class => Policies\ActivityPolicy::class,
+        Models\ActivityFlow::class => Policies\ActivityFlowPolicy::class,
+        Models\ActivityFlowTemplate::class => Policies\ActivityFlowTemplatePolicy::class,
+        Models\ActivityFlowTemplateItem::class => Policies\ActivityFlowTemplateItemPolicy::class,
+        Models\ActivityLog::class => Policies\ActivityLogPolicy::class,
+        Models\Agreement::class => Policies\AgreementPolicy::class,
+        Models\Asset::class => Policies\AssetPolicy::class,
+        Models\AvailabilityClass::class => Policies\AvailabilityClassPolicy::class,
+        Models\Chemical::class => Policies\ChemicalPolicy::class,
+        Models\Company::class => Policies\CompanyPolicy::class,
+        Models\Competence::class => Policies\CompetencePolicy::class,
+        Models\CompetenceLevel::class => Policies\CompetenceLevelPolicy::class,
+        Models\ComplianceEvaluation::class => Policies\ComplianceEvaluationPolicy::class,
+        Models\ComplianceEvaluationRequirement::class => Policies\ComplianceEvaluationRequirementPolicy::class,
+        Models\ComplianceEvaluationRequirementFinding::class => Policies\ComplianceEvaluationRequirementFindingPolicy::class,
+        Models\ComplianceEvaluationRequirementSource::class => Policies\ComplianceEvaluationRequirementSourcePolicy::class,
+        Models\ConfidentialityClass::class => Policies\ConfidentialityClassPolicy::class,
+        Models\ConfidentialityGround::class => Policies\ConfidentialityGroundPolicy::class,
+        Models\ConsequenceLevel::class => Policies\ConsequenceLevelPolicy::class,
+        Models\Control::class => Policies\ControlPolicy::class,
+        Models\ControlAction::class => Policies\ControlActionPolicy::class,
+        Models\CustomProperty::class => Policies\CustomPropertyPolicy::class,
+        Models\CustomPropertyObject::class => Policies\CustomPropertyObjectPolicy::class,
+        Models\Customer::class => Policies\CustomerPolicy::class,
+        Models\DataCategory::class => Policies\DataCategoryPolicy::class,
+        Models\Department::class => Policies\DepartmentPolicy::class,
+        Models\Diary::class => Policies\DiaryPolicy::class,
+        Models\DocumentVersion::class => Policies\DocumentVersionPolicy::class,
+        Models\Employee::class => Policies\EmployeePolicy::class,
+        Models\EmployeeRole::class => Policies\EmployeeRolePolicy::class,
+        Models\File::class => Policies\FilePolicy::class,
+        Models\Finding::class => Policies\FindingPolicy::class,
+        Models\Form::class => Policies\FormPolicy::class,
+        Models\FormRelation::class => Policies\FormRelationPolicy::class,
+        Models\FormTemplate::class => Policies\FormTemplatePolicy::class,
+        Models\GhgCategory::class => Policies\GhgCategoryPolicy::class,
+        Models\GhgConversionFactor::class => Policies\GhgConversionFactorPolicy::class,
+        Models\GhgFactor::class => Policies\GhgFactorPolicy::class,
+        Models\GhgFactorReport::class => Policies\GhgFactorReportPolicy::class,
+        Models\Incident::class => Policies\IncidentPolicy::class,
+        Models\IncidentLog::class => Policies\IncidentLogPolicy::class,
+        Models\InformationType::class => Policies\InformationTypePolicy::class,
+        Models\IntegrityClass::class => Policies\IntegrityClassPolicy::class,
+        Models\LegalBasis::class => Policies\LegalBasisPolicy::class,
+        Models\LibraryDocument::class => Policies\LibraryDocumentPolicy::class,
+        Models\Me::class => Policies\MePolicy::class,
+        Models\ObjectMessage::class => Policies\ObjectMessagePolicy::class,
+        Models\Objective::class => Policies\ObjectivePolicy::class,
+        Models\ObjectiveProcessPerformanceMetric::class => Policies\ObjectiveProcessPerformanceMetricPolicy::class,
+        Models\PendingActivity::class => Policies\PendingActivityPolicy::class,
+        Models\PersonalAccessToken::class => Policies\PersonalAccessTokenPolicy::class,
+        Models\PointNotation::class => Policies\PointNotationPolicy::class,
+        Models\ProbabilityLevel::class => Policies\ProbabilityLevelPolicy::class,
+        Models\Process::class => Policies\ProcessPolicy::class,
+        Models\ProcessActivity::class => Policies\ProcessActivityPolicy::class,
+        Models\ProcessHref::class => Policies\ProcessHrefPolicy::class,
+        Models\ProcessPerformanceMetric::class => Policies\ProcessPerformanceMetricPolicy::class,
+        Models\ProcessPerformanceMetricReport::class => Policies\ProcessPerformanceMetricReportPolicy::class,
+        Models\ProcessSustainabilityAspect::class => Policies\ProcessSustainabilityAspectPolicy::class,
+        Models\Project::class => Policies\ProjectPolicy::class,
+        Models\ProjectActivity::class => Policies\ProjectActivityPolicy::class,
+        Models\ProjectMeeting::class => Policies\ProjectMeetingPolicy::class,
+        Models\ProjectMeetingAgendaTemplate::class => Policies\ProjectMeetingAgendaTemplatePolicy::class,
+        Models\ProjectMeetingAgendaTemplateItem::class => Policies\ProjectMeetingAgendaTemplateItemPolicy::class,
+        Models\ProjectMeetingMention::class => Policies\ProjectMeetingMentionPolicy::class,
+        Models\ProjectRisk::class => Policies\ProjectRiskPolicy::class,
+        Models\ProjectType::class => Policies\ProjectTypePolicy::class,
+        Models\ProjectTypeRiskTemplate::class => Policies\ProjectTypeRiskTemplatePolicy::class,
+        Models\ProjectWorkPackage::class => Policies\ProjectWorkPackagePolicy::class,
+        Models\Qualification::class => Policies\QualificationPolicy::class,
+        Models\QualificationRole::class => Policies\QualificationRolePolicy::class,
+        Models\QualificationUser::class => Policies\QualificationUserPolicy::class,
+        Models\RecipientCategory::class => Policies\RecipientCategoryPolicy::class,
+        Models\RecurringProjectActivity::class => Policies\RecurringProjectActivityPolicy::class,
+        Models\Relation::class => Policies\RelationPolicy::class,
+        Models\Requirement::class => Policies\RequirementPolicy::class,
+        Models\RequirementSource::class => Policies\RequirementSourcePolicy::class,
+        Models\Risk::class => Policies\RiskPolicy::class,
+        Models\RiskLevel::class => Policies\RiskLevelPolicy::class,
+        Models\Role::class => Policies\RolePolicy::class,
+        Models\RoleCompetence::class => Policies\RoleCompetencePolicy::class,
+        Models\Site::class => Policies\SitePolicy::class,
+        Models\SubjectCategory::class => Policies\SubjectCategoryPolicy::class,
+        Models\Supplier::class => Policies\SupplierPolicy::class,
+        Models\SupplierCategory::class => Policies\SupplierCategoryPolicy::class,
+        Models\SupplierRequirement::class => Policies\SupplierRequirementPolicy::class,
+        Models\SustainabilityAspect::class => Policies\SustainabilityAspectPolicy::class,
+        Models\SustainabilityMetric::class => Policies\SustainabilityMetricPolicy::class,
+        Models\SustainabilityMetricLevel::class => Policies\SustainabilityMetricLevelPolicy::class,
+        Models\Tag::class => Policies\TagPolicy::class,
+        Models\TrustedDevice::class => Policies\TrustedDevicePolicy::class,
+        Models\User::class => Policies\UserPolicy::class,
+        Models\UserNotificationChannel::class => Policies\UserNotificationChannelPolicy::class,
     ];
 
-    /**
-     * Register any authentication / authorization services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
         $this->registerPolicies();
     }

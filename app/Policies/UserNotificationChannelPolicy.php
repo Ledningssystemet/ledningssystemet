@@ -1,0 +1,44 @@
+<?php
+
+namespace Ledningssystemet\Ledningssystemet\Policies;
+
+use Ledningssystemet\Ledningssystemet\Models\User;
+use Ledningssystemet\Ledningssystemet\Models\UserNotificationChannel;
+
+class UserNotificationChannelPolicy extends ModelPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
+    public function view(User $user, UserNotificationChannel $model): bool
+    {
+        return ($model->user_id == $user->id) || $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function create(User $user): bool
+    {
+        return true;
+    }
+
+    public function update(User $user, UserNotificationChannel $model): bool
+    {
+        return $model->user_id == $user->id || $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function delete(User $user, UserNotificationChannel $model): bool
+    {
+        return $user->can('update', $model);
+    }
+
+    public function restore(User $user, UserNotificationChannel $model): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, UserNotificationChannel $model): bool
+    {
+        return false;
+    }
+}

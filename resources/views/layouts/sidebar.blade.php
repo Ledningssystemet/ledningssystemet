@@ -107,7 +107,7 @@
                   {{ __("Activities") }}
                </a>
             </li>
-            @if(auth()->user()->can('publishdocument', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class) || \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('responsible_user_id', auth()->user()->id)->exists())
+            @if(auth()->user()->hasAnyPermission(['documentpublisher.edit']) || \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('responsible_user_id', auth()->user()->id)->exists())
                <li class="nav-item" id="nav-mylibrarydocument">
                   <a class="nav-link" href="/user/documents">
                      <div class="nav-item-status"></div>

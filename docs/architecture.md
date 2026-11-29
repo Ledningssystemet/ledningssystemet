@@ -1,5 +1,51 @@
 # Architecture and settings
 
+## Model authorization
+
+Each package model has a corresponding policy under `app/Policies`, explicitly
+mapped in `src/Providers/AuthServiceProvider.php`. The package entry point
+registers this provider for both standalone and Composer installations.
+Shared project policies remain reusable through model-specific subclasses.
+
+Use `viewAny` and `create` with a model class, and `view`, `update` and `delete`
+with a model instance. The former model-wide `index` gate has been removed;
+there is no compatibility alias. Policies retain permission names, module
+checks, ownership rules and delegation to related objects. New policies deny
+unspecified actions, including restore and force-delete. Existing project
+restore and force-delete decisions remain unchanged for ordinary users.
+`ModelPolicy::before` grants superadmins access to defined model actions,
+including project actions. There is no global superadmin Gate override;
+unrelated host policies, undefined abilities and feature gates do not inherit
+this bypass. Feature gates remain in `AppServiceProvider`.
+
+Document publisher visibility and approver selection check
+`hasAnyPermission(['documentpublisher.edit'])` directly. The former
+`publishdocument` gate is removed; host consumers using it must use the direct
+permission check as well.
+
+`ModelPolicy` preserves the former update gate's exception for **declared**
+`responsible_user_id` and `responsible_id` properties. It intentionally does not
+turn Eloquent attributes into a new ownership bypass. It also shares validation
+and resolution of referenced package objects.
+
+Host applications can explicitly register replacement policies and Gate
+overrides. An unrelated host model does not acquire package permissions simply
+because its short class name matches; it needs its own policy. Laravel's normal
+policy inheritance still applies to subclasses of package models.
+
+**Migration boundary:** this policy refactoring does not update existing views,
+controllers, routes, frontend or authorization calls in models. Old `index`
+checks may deny access and class-based instance actions may raise argument
+errors until a subsequent call-site migration. Do not treat this intermediate
+state as a completed application-wide authorization migration.
+
+Consumer regression coverage should compare permission and module combinations,
+owners and non-owners, project participants and read-only participants, archived
+records, document approval, process-linked assets and information types, linked
+object delegation, guests, superadmins and host policy overrides. After migrating
+call sites, also cover both CRUD APIs, related-resource queries, status and
+notifications, Blade actions and `/api/v1/permissions`.
+
 Ledningssystemet is a Laravel application (PHP 8.5, Laravel 13) with a Vite-built
 frontend including React components. `src/LedningssystemetServiceProvider.php`
 registers package services; `src/Providers/RouteServiceProvider.php` loads the

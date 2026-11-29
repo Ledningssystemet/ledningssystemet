@@ -145,7 +145,7 @@ $(function(){
    });
    $('#tableContainer').jtable('load');
 
-@if(auth()->user()->can('publishdocument', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class))
+@if(auth()->user()->hasAnyPermission(['documentpublisher.edit']))
    $('#documentVersionTableContainer').jtable({
       title: '{{ __("Document versions pending approval") }}',
       tableId: 'documentversionstable',
@@ -220,7 +220,7 @@ $(function(){
 });
 </script>
 <div id="tableContainer"></div>
-@if(auth()->user()->can('publishdocument', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class))
+@if(auth()->user()->hasAnyPermission(['documentpublisher.edit']))
 <div id="documentVersionTableContainer"></div>
 @endif
 @endsection

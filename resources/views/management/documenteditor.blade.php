@@ -113,7 +113,7 @@ if(request()->has('json'))
    <select id="approver_id" class="form-select" style="max-width: 500px;" onChange="setDirtyFlag();">
       <option value="">{{ __("No approver") }}</option>
 @foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $user)
-   @if($user->can('publishdocument', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class))
+   @if($user->hasAnyPermission(['documentpublisher.edit']))
       <option value="{{ $user->id }}"@php echo(($document->approver_id == $user->id) ? " selected=\"selected\"" : ""); @endphp>{{ $user->name }}</option>
    @endif
 @endforeach

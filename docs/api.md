@@ -12,6 +12,17 @@ actions. The older `/api/v1/items` API is not covered. Model names, available
 operations, fields and allowed filters depend on the model and the requesting
 user's permissions; consult the live specification for the deployed version.
 
+## Model policy contract
+
+Package policies use class-based `viewAny` and `create`, and instance-based
+`view`, `update` and `delete`. The old `index` gate is no longer registered.
+The policy migration intentionally leaves existing API and application call
+sites unchanged for a later step. Endpoints still using `index`, including
+legacy lists and some presentation capabilities, need that migration; class
+arguments to instance actions are no longer supported. See
+[model authorization](architecture.md#model-authorization) for the migration
+boundary and consumer regression scenarios.
+
 ## Frontend permissions
 
 `GET /api/v1/permissions` returns the authenticated user's `permissions` array
