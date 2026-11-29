@@ -344,7 +344,7 @@ class Competence extends Model
      */
     public function clearevaluation() {
        // Ensure user is authorized
-       if(!auth()->user()->can('update', $this::class))
+       if(!auth()->user()->can('update', $this))
           abort(401);
        
        DB::table('user_competence')->where('competence_id', $this->id)->where('user_id', request()->input('user_id', 0))->delete();

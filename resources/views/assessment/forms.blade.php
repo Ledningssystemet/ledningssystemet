@@ -66,12 +66,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Form::class) && \Ledningssystemet\Ledningssystemet\Models\FormTemplate::exists())
          createAction: '/api/v1/items/Form',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Form::class))
          updateAction: '/api/v1/items/Form',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Form::class))
          deleteAction: '/api/v1/items/Form',
-@endif
       },
       fields: {
          id: {

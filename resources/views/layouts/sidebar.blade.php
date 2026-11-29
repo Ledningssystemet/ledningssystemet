@@ -293,7 +293,7 @@
                   </a>
                </li>
             @endif
-            @if(config('ledningssystemet.exchangeproxy_url') && request()->user()->can('update', Ledningssystemet\Ledningssystemet\Models\Form::class))
+            @if(config('ledningssystemet.exchangeproxy_url'))
                <li class="nav-item" id="nav-forms">
                   <a class="nav-link" href="/assessment/forms">
                      <div class="nav-item-status"></div>
@@ -478,7 +478,7 @@
                   </a>
                </li>
             @endif
-            @if(config('ledningssystemet.exchangeproxy_url') && request()->user()->can('update', Ledningssystemet\Ledningssystemet\Models\FormTemplate::class))
+            @if(config('ledningssystemet.exchangeproxy_url'))
                <li class="nav-item" id="nav-formtemplates">
                   <a class="nav-link" href="/management/formtemplates">
                      <div class="nav-item-status"></div>

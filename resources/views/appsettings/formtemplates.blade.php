@@ -24,12 +24,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\FormTemplate::class))
          createAction: '/api/v1/items/FormTemplate',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\FormTemplate::class))
          updateAction: '/api/v1/items/FormTemplate',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\FormTemplate::class))
          deleteAction: '/api/v1/items/FormTemplate',
-@endif
       },
       fields: {
          id: {

@@ -47,12 +47,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Activity::class))
          createAction: '/api/v1/items/Activity',
 @endif      
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Activity::class))
          updateAction: '/api/v1/items/Activity',
-@endif      
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Activity::class))
          deleteAction: '/api/v1/items/Activity',
-@endif      
       },
       fields: {
          id: {

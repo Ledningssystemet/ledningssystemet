@@ -84,12 +84,8 @@ $(function(){
 @if(Auth::user()->can('create', Ledningssystemet\Ledningssystemet\Models\ControlAction::class))
          createAction: '/api/v1/items/ControlAction',
 @endif         
-@if(Auth::user()->can('update', Ledningssystemet\Ledningssystemet\Models\ControlAction::class))
          updateAction: '/api/v1/items/ControlAction',
-@endif         
-@if(Auth::user()->can('delete', Ledningssystemet\Ledningssystemet\Models\ControlAction::class))
          deleteAction: '/api/v1/items/ControlAction',
-@endif         
       },
       fields: {
          id: {

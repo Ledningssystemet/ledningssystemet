@@ -500,32 +500,6 @@ static::creating(function ($model) {
    }
 
    /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      $returnCollection = (__CLASS__)::when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
-            $query->where('name', 'LIKE', '%'.request()->input('search').'%')
-                  ->orWhere('email', 'LIKE', '%'.request()->input('search').'%');
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->when(1 == intval(request()->input('hide_disabled', 0)), function (Builder $query) {
-            $query->where('enabled', 1);
-         })
-         ->when(1 == intval(request()->input('hide_enabled', 0)), function (Builder $query) {
-            $query->where('enabled', 0);
-         })
-         ->when(0 < count(array_filter(array_keys(request()->all()), function($var){ return (0 === strpos($var,'customproperty_')); })), function(Builder $query){ (__CLASS__)::getIndexQuery($query); })
-         ->orderBy('name');
-         
-      if(request()->input('hidechecked', 0) && (new (__CLASS__))->status)  { return $returnCollection->get()->filter(function($item) { return ($item->status['level'] != 'info'); }); }
-
-      return $returnCollection->paginate(request()->query('per_page'));
-   }
-
-   /**
     * Validation rules
     *
     * @var array<int, string>

@@ -20,12 +20,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
          createAction: '/api/v1/items/LibraryDocument',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
          updateAction: '/api/v1/items/LibraryDocument',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
          deleteAction: '/api/v1/items/LibraryDocument',
-@endif
       },
       fields: {
          id: {

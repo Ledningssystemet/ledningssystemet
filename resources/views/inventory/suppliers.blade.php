@@ -159,12 +159,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
          createAction: '/api/v1/items/Supplier',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
          updateAction: '/api/v1/items/Supplier',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
          deleteAction: '/api/v1/items/Supplier',
-@endif         
       },
       fields: {
          id: {
@@ -328,7 +324,6 @@ $(function(){
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          showFindings: showFindings('Supplier', $('#tableContainer')),
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
          suppliercategories: {
             sorting: false,
             edit: false,
@@ -356,7 +351,6 @@ $(function(){
                return retobj;
             }
          },
-@endif
          supplier_requirements: {
             title: '',
             type: 'command',
@@ -392,9 +386,7 @@ $(function(){
                         bootstrap: true,
                         actions: {
                            listAction: '/api/v1/items/Supplier/'+sourcedata.record.id+'/evaluation',
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
                            updateAction: '/api/v1/items/Supplier/'+sourcedata.record.id+'/evaluation',
-@endif
                         },
                         messages: {
                            editRecord: '{{ __('Update evaluation') }}',
@@ -521,11 +513,7 @@ $(function(){
                return retobj;
             }
          },             
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
          files: showFiles('Supplier', $('#tableContainer'), '{{ csrf_token() }}'),          
-@else
-         files: showFiles('Supplier', $('#tableContainer')),          
-@endif
          forms: showForms('Supplier', $('#tableContainer')),
 
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
@@ -560,11 +548,9 @@ $(function(){
                         title: '{{ __("Agreements") }}',
                         actions: {
                            listAction: '/api/v1/items/Agreement?supplier_id='+sourcedata.record.id,
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
                            createAction: '/api/v1/items/Agreement?supplier_id='+sourcedata.record.id,
                            updateAction: '/api/v1/items/Agreement',
                            deleteAction: '/api/v1/items/Agreement',
-@endif
                         },
                         tableId: 'agreementstable',
                         bootstrap: true,
@@ -668,11 +654,9 @@ $(function(){
                         title: '{{ __("Relations") }}',
                         actions: {
                            listAction: '/api/v1/items/Relation?relation_type=Supplier&relation_id='+sourcedata.record.id,
-                           @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Supplier::class))
                            createAction: '/api/v1/items/Relation?relation_type=Supplier&relation_id='+sourcedata.record.id,
                            updateAction: '/api/v1/items/Relation',
                            deleteAction: '/api/v1/items/Relation',
-                           @endif
                         },
                         tableId: 'relationstable',
                         bootstrap: true,

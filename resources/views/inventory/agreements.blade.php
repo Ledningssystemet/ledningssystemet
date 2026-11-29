@@ -68,12 +68,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          createAction: '/api/v1/items/Agreement',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          updateAction: '/api/v1/items/Agreement',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          deleteAction: '/api/v1/items/Agreement',
-@endif         
       },
       fields: {
          id: {

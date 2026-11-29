@@ -616,9 +616,7 @@ if($issue->due < date("Y-m-d"))
                            @endforeach
                         </select>
 
-                        @if(auth()->user()->can('update', Ledningssystemet\Ledningssystemet\Models\Process::class))
                            <a id="editProcessChart" onClick="id=$('#processSelector').val();if(0 < id){ document.location='/inventory/processedit/'+id; }" class="d-none mt-2 btn btn-outline-secondary btn-sm toolbar-button" title="{{ __('Edit process chart') }}"><span class="material-symbols-rounded">draw</span>{{ __("Edit process chart") }}</a>
-                        @endif
                      </div>
                      <div id="showdetails" class="form-group">
                         <div class="form-check form-switch">

@@ -147,34 +147,6 @@ class UserNotificationChannel extends Model
     */
    protected $casts = [
    ];
-    
-   /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      $userid = request()->input('user_id', null);
-      
-      if(($userid != $user->id) && !$user->hasAnyPermission(['systemadministrator.edit']))
-         abort(403);
-         
-      $returnCollection = (__CLASS__)::when(null != $userid , function (Builder $query) {
-            $query->where('user_id', request()->input('user_id'));
-         })
-         ->when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
-            $query->where('name', 'LIKE', '%'.request()->input('search').'%');
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->orderBy('name');
-         
-         
-      if(request()->input('hidechecked', 0) && (new (__CLASS__))->status)  { return $returnCollection->get()->filter(function($item) { return ($item->status['level'] != 'info'); }); }
-         
-         
-      return $returnCollection->paginate(request()->query('per_page'));
-   }
 
    /**
     * Validation rules

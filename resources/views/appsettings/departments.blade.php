@@ -64,12 +64,8 @@
                   @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                createAction: '/api/v1/items/Department',
                @endif
-                  @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                updateAction: '/api/v1/items/Department',
-               @endif
-                  @if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                deleteAction: '/api/v1/items/Department',
-               @endif
             },
             fields: {
                id: {
@@ -199,7 +195,6 @@
                @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Risk::class))
                showRisks: showRisks('Department', $('#tableContainer')),
                @endif
-                  @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                reassign: {
                   edit: false,
                   create: false,
@@ -258,7 +253,6 @@
                      return retobj;
                   }
                },
-               @endif
             },
             recordUpdated: function (event, data) {
                $(event.target).jtable('reloadRow', data.row);

@@ -24,12 +24,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\ActivityFlowTemplate::class))
          createAction: '/api/v1/items/ActivityFlowTemplate',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\ActivityFlowTemplate::class))
          updateAction: '/api/v1/items/ActivityFlowTemplate',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\ActivityFlowTemplate::class))
          deleteAction: '/api/v1/items/ActivityFlowTemplate',
-@endif
       },
       fields: {
          id: {

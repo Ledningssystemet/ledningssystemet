@@ -26,15 +26,9 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\CustomProperty::class))
          createAction: '/api/v1/items/CustomProperty?context={{ urlencode('Ledningssystemet\Ledningssystemet\\Models\\'.$context) }}',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\CustomProperty::class))
          updateAction: '/api/v1/items/CustomProperty',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\CustomProperty::class))
          deleteAction: '/api/v1/items/CustomProperty',
-@endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\CustomProperty::class))
          reorderAction: '/api/v1/items/CustomProperty',
-@endif
       },
       fields: {
          id: {
