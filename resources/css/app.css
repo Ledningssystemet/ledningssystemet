@@ -806,6 +806,7 @@ html .header-nav {
    z-index: 1030;
    border-radius: 5px;
    padding-bottom: 0;
+   width: 250px;
 }
 
 .header-nav .dropdown-item {

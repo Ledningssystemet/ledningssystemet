@@ -43,6 +43,29 @@ users, project creators, GHG readers/editors, superadmins, host policy overrides
 disabled processes, permission changes between navigations and after reload, and
 expired sessions.
 
+## User impersonation
+
+The account menu lets a user with `superadmin.edit` select another user.
+The list includes deactivated users, but they cannot be selected. The current
+user is excluded. `POST /api/v1/impersonation/start/{user}` requires an
+authenticated browser session and the superadmin permission; the server also
+rejects the current user and deactivated users with 422. It switches the session
+to the selected account. The browser reloads so its permissions and content
+reflect that account.
+
+`POST /api/v1/impersonation/stop` restores the original account from that same
+session; the impersonated account does not need superadmin permission. Writes
+are blocked during impersonation, except for this stop operation. If mandatory
+MFA is not configured for the selected user, the MFA screen offers a way to
+stop impersonating instead of allowing enrollment in the read-only session.
+These operations require stateful Sanctum session authentication and CSRF
+protection; bearer tokens alone cannot switch a browser session.
+
+The separate consumer regression project should cover ordinary and superadmin
+targets, self-selection, deactivated users, expired sessions, CSRF failures,
+read-only writes, stopping without superadmin permission, mandatory MFA, and
+host applications' Sanctum and package asset configuration.
+
 ## System administration hydration
 
 There is no separate hydration endpoint. The shared system-administration app

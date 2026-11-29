@@ -33,7 +33,7 @@ class Customer extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
-      if (($user != null) && $user->cannot('update', Customer::class)) {
+      if (($user != null) && $user->cannot('create', Customer::class)) {
          return [];
       }
 

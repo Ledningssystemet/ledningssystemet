@@ -40,7 +40,7 @@ class Objective extends Model
          return [];
 
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Objective::class))
+      if((null != $user) && $user->cannot('create', Objective::class))
          return [];
       
       $count = Objective::whereNull('archived_at')->whereNull('responsible_user_id')->count();

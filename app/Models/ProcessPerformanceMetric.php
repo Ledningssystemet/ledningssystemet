@@ -37,7 +37,7 @@ class ProcessPerformanceMetric extends Model
          return [];
 
       // Don't report if user cannot perform any changes anyway
-      if ((null != $user) && $user->cannot('update', ProcessPerformanceMetric::class))
+      if ((null != $user) && $user->cannot('create', ProcessPerformanceMetric::class))
          return [];
 
       $retval = [];

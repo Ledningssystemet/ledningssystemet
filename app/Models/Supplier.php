@@ -43,7 +43,7 @@ class Supplier extends Model
          return [];
       }
 
-      if (($user != null) && $user->cannot('update', Supplier::class)) {
+      if (($user != null) && $user->cannot('create', Supplier::class)) {
          return [];
       }
 
@@ -658,7 +658,7 @@ class Supplier extends Model
          }
          return $reqs;
       } elseif (request()->method() == 'POST') {
-         if (auth()->user()->cannot('update', Supplier::class)) {
+         if (auth()->user()->cannot('update', $this)) {
             abort(403);
          }
 

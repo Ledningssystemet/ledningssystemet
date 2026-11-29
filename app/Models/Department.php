@@ -34,7 +34,7 @@ class Department extends Model
       if ($personalOnly)
          return [];
 
-      if ((null != $user) && $user->cannot('update', Department::class))
+      if ((null != $user) && $user->cannot('create', Department::class))
          return [];
 
       $retval = [];

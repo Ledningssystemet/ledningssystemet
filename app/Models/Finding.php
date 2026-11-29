@@ -38,7 +38,7 @@ class Finding extends Model
       $retval = [];
       
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Finding::class))
+      if((null != $user) && $user->cannot('create', Finding::class))
          return [];
 
       $departments = null;

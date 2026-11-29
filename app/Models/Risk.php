@@ -37,10 +37,6 @@ class Risk extends Model
    {
       $retval = [];
       
-      // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Risk::class))
-         return [];
-      
       $count = ((null == $department) ? 
             Risk::whereNull('riskowner_id')->whereNull('assessed_at')->whereNull('replacedby_id')->count() :
             Risk::whereNull('riskowner_id')->whereNull('assessed_at')->whereNull('replacedby_id')->where('department_id', $department->id)->count()

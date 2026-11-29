@@ -167,35 +167,6 @@ Route::prefix('v1/crud')->group(function () {
     Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly']);
 });
 
-/* List sources for dropdowns */
-Route::prefix('v1/listsources')->group(function () {
-    Route::get('/departments', function () {
-        $retval = [];
-
-        foreach (Department::all() as $department) {
-            $retval[] = ['id' => $department->id, 'name' => $department->name];
-        }
-
-        return json_encode($retval);
-    });
-});
-
-Route::prefix('v1/listsources')->group(function () {
-    Route::get('/riskowners', function () {
-        $retval = [];
-
-        $retval[] = ['id' => null, 'name' => __('None')];
-
-        foreach (User::all() as $user) {
-            if ($user->risklevel() != null) {
-                $retval[] = ['id' => $user->id, 'name' => $user->name];
-            }
-        }
-
-        return json_encode($retval);
-    });
-});
-
 /* Document controller routes */
 Route::prefix('v1/documentcontroller')->group(function () {
     Route::get('/{template}/{model}/{id}', function ($template, $model, $id) {
@@ -259,3 +230,16 @@ Route::get('/v1/permissions', function () {
       ],
    ]);
 })->middleware(NoStore::class)->name('api.v1.permissions.index');
+
+/* Impersonation routes */
+Route::prefix('v1/impersonation')->group(function () {
+   Route::post('/start/{user}', [\Ledningssystemet\Ledningssystemet\Http\Controllers\ImpersonationController::class, 'start'])
+      ->where('user', '\d+')
+      ->middleware('permission:superadmin.edit')
+      ->name('api.v1.impersonation.start');
+
+   Route::post('/stop', [\Ledningssystemet\Ledningssystemet\Http\Controllers\ImpersonationController::class, 'stop'])
+      ->withoutMiddleware(['usersenabled', 'mfa.enforced'])
+      ->name('api.v1.impersonation.stop');
+
+})->middleware('auth:sanctum');

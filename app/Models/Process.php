@@ -37,7 +37,7 @@ class Process extends Model
         $retval = [];
 
         // Don't report if user cannot perform any changes anyway
-        if (($user != null) && $user->cannot('update', Process::class)) {
+        if (($user != null) && $user->cannot('create', Process::class)) {
             return [];
         }
 

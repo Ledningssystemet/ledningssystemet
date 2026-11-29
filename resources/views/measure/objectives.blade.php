@@ -67,12 +67,8 @@ $(function(){
 @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Objective'))
          createAction: '/api/v1/items/Objective',
 @endif
-@if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\Objective'))
          updateAction: '/api/v1/items/Objective',
-@endif
-@if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Objective'))
          deleteAction: '/api/v1/items/Objective',
-@endif
       },
       fields: {
          id: {

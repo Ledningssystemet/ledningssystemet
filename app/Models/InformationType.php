@@ -36,7 +36,7 @@ class InformationType extends Model
             return [];
         }
 
-        if (($user != null) && $user->cannot('update', InformationType::class)) {
+        if (($user != null) && $user->cannot('create', InformationType::class)) {
             return [];
         }
 

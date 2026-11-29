@@ -61,12 +61,8 @@ $(function(){
 @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessPerformanceMetric'))
          createAction: '/api/v1/items/ProcessPerformanceMetric',
 @endif
-@if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessPerformanceMetric'))
          updateAction: '/api/v1/items/ProcessPerformanceMetric',
-@endif
-@if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessPerformanceMetric'))
          deleteAction: '/api/v1/items/ProcessPerformanceMetric',
-@endif
       },
       fields: {
          id: {

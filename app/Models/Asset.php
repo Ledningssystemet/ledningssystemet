@@ -39,7 +39,7 @@ class Asset extends Model
             return [];
         }
 
-        if (($user != null) && $user->cannot('update', Asset::class)) {
+        if (($user != null) && $user->cannot('create', Asset::class)) {
             return [];
         }
 

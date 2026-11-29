@@ -42,7 +42,7 @@ class Control extends Model
          return [];
       
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Control::class))
+      if((null != $user) && $user->cannot('create', Control::class))
          return [];
       
       $count = Control::whereNull('not_applicable_at')->whereNull('responsible_user_id')->count();

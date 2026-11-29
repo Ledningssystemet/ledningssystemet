@@ -43,7 +43,7 @@ class ComplianceEvaluation extends Model
          return [];
       
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', ComplianceEvaluation::class))
+      if((null != $user) && $user->cannot('create', ComplianceEvaluation::class))
          return [];
       
       $count = ComplianceEvaluation::whereNull('finished')->where('startdate', '<=', date("Y-m-d"))->count();

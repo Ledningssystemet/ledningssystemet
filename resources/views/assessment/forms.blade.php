@@ -300,9 +300,7 @@ $(function(){
                            @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Form'))
                            createAction: allowEdit && '/api/v1/items/FormRelation',
                            @endif
-                           @if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Form'))
                            deleteAction: allowEdit && '/api/v1/items/FormRelation',
-                           @endif
                         },
                         fields: {
                            form_id: {

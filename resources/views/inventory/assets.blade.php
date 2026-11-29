@@ -154,12 +154,8 @@
                   @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
                createAction: '/api/v1/items/Asset',
                @endif
-                  @if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
                updateAction: '/api/v1/items/Asset',
-               @endif
-                  @if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
                deleteAction: '/api/v1/items/Asset',
-               @endif
             },
             fields: {
                id: {
@@ -461,8 +457,7 @@
                showHistory: showHistoryField('Asset', $('#tableContainer')),
                showMessages: showMessagesField('Asset', $('#tableContainer')),
                @if(Gate::allows('index', 'Ledningssystemet\Ledningssystemet\\Models\\Risk'))
-               showRisks: showRisks('Asset', $('#tableContainer'),
-               @if(auth()->user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Risk')) true @else false @endif ),
+               showRisks: showRisks('Asset', $('#tableContainer'),true),
                @endif
                   @if(Gate::allows('index', 'Ledningssystemet\Ledningssystemet\\Models\\Finding'))
                showFindings: showFindings('Asset', $('#tableContainer')),
@@ -496,9 +491,9 @@
                               paging: false,
                               actions: {
                                  listAction: '/api/v1/items/Asset/' + sourcedata.record.id + '/dependantsList',
-                                 @if(Gate::allows('update', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
+                                 @can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
                                  createAction: '/api/v1/items/Asset/' + sourcedata.record.id + '/dependantsUpdate',
-                                 @endif
+                                 @endcan
                               },
                               fields: {
                                  dependant_asset_id: {
@@ -557,7 +552,7 @@
                                     1: '{{ __("Yes") }}',
                                  }
                               },
-                              @if(Gate::allows('update', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
+                              @if(Gate::allows('create', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
                               deleteRow: {
                                  title: '',
                                  width: '1%',
