@@ -120,6 +120,8 @@ class ProjectTypeActivity extends Model
          ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
             $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
          })
+         ->orderBy('start_offset_days')
+         ->orderBy('due_offset_days')
          ->orderBy('name')->get();
 
    }

@@ -160,7 +160,105 @@ $(function(){
                   
                return retobj;
             }
-         },      
+         },
+         project_activities: {
+            title: '',
+            type: 'command',
+            width: '1%',
+            sorting: false,
+            edit: false,
+            create: false,
+            footer: true,
+            display: function (sourcedata) {
+               var retobj = $('<button />')
+                  .addClass('btn btn-outline-primary btn-sm')
+                  .text('{{ __('Project activities') }}')
+                  .prepend($('<span>warning</span>')
+                     .addClass('material-symbols-rounded'));
+
+               retobj.click(function () {
+                  if(retobj.closest('.accordion-body').find('#projectactivitiestable').length)
+                  {
+                     $('#tableContainer').jtable('closeChildTable', retobj.closest('.accordion-body').find('.accordion-footer'));
+                     return;
+                  }
+
+                  $('#tableContainer').jtable('openChildTable',
+                     retobj.closest('.accordion-body').find('.accordion-footer'),
+                     {
+                        title: '{{__("Project activities") }}',
+                        tableId: 'projectactivitiestable',
+                        paging: false,
+                        bootstrap: true,
+                        accordion: false,
+                        actions: {
+                           listAction: '/api/v1/items/ProjectTypeActivity?project_type_id='+sourcedata.record.id,
+                           updateAction: '/api/v1/items/ProjectTypeActivity',
+                           createAction: '/api/v1/items/ProjectTypeActivity',
+                           deleteAction: '/api/v1/items/ProjectTypeActivity',
+                        },
+                        fields: {
+                           project_type_id: {
+                              type: 'hidden',
+                              create: true,
+                              defaultValue: sourcedata.record.id,
+                           },
+                           id: {
+                              key: true,
+                              list: false,
+                           },
+                           name: {
+                              title: '{{ __('Name') }}',
+                              create: true,
+                              edit: true,
+                              list: true,
+                              required: true,
+                              header: true,
+                              maxlength: 255,
+                           },
+                           description: {
+                              title: '{{ __('Description') }}',
+                              type: 'textarea',
+                              create: true,
+                              edit: true,
+                              list: true,
+                              required: false,
+                              listClass: 'd-inline-block col col-12 col-md-6',
+                           },
+                           start_offset_days: {
+                              title: '{{ __('Start offset (days)') }}',
+                              type: 'number',
+                              create: true,
+                              edit: true,
+                              list: true,
+                              required: false,
+                              defaultValue: 0,
+                              listClass: 'd-inline-block col col-12 col-md-3',
+                           },
+                           due_offset_days: {
+                              title: '{{ __('Due offset (days)') }}',
+                              type: 'number',
+                              create: true,
+                              edit: true,
+                              list: true,
+                              required: false,
+                              defaultValue: 14,
+                              listClass: 'd-inline-block col col-12 col-md-3',
+                           }
+                        },
+                        recordAdded: function(event, data) {
+                           $(event.target).closest('.jtable').find('.jtable-child-table-container').jtable('load');
+                        },
+
+                     }, function (data) {
+                        data.childTable.jtable('load');
+                     }
+                  );
+               });
+
+               return retobj;
+            }
+         },
       },
    });
    $('#tableContainer').jtable('load');          

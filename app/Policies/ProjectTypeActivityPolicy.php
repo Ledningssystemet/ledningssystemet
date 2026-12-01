@@ -7,14 +7,14 @@ use Ledningssystemet\Ledningssystemet\Models\ProjectTypeActivity;
 use Ledningssystemet\Ledningssystemet\Models\ProjectTypeRiskTemplate;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
-class ProjectTypeActivityPolicy
+class ProjectTypeActivityPolicy extends ModelPolicy
 {
    public function viewAny(User $user): bool
    {
       return $user->hasAnyPermission(['appsettings.edit']);
    }
 
-   public function view(User $user, ProjectTypeRiskTemplate $model): bool
+   public function view(User $user, ProjectTypeActivity $model): bool
    {
       return $user->hasAnyPermission(['appsettings.edit']);
    }
@@ -24,22 +24,22 @@ class ProjectTypeActivityPolicy
       return $user->hasAnyPermission(['appsettings.edit']);
    }
 
-   public function update(User $user, ProjectTypeRiskTemplate $model): bool
+   public function update(User $user, ProjectTypeActivity $model): bool
    {
       return $user->hasAnyPermission(['appsettings.edit']);
    }
 
-   public function delete(User $user, ProjectTypeRiskTemplate $model): bool
+   public function delete(User $user, ProjectTypeActivity $model): bool
    {
       return $user->can('update', $model);
    }
 
-   public function restore(User $user, ProjectTypeRiskTemplate $model): bool
+   public function restore(User $user, ProjectTypeActivity $model): bool
    {
       return false;
    }
 
-   public function forceDelete(User $user, ProjectTypeRiskTemplate $model): bool
+   public function forceDelete(User $user, ProjectTypeActivity $model): bool
    {
       return false;
    }
