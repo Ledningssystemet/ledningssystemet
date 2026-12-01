@@ -19,12 +19,12 @@ class DepartmentPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+       return $user->hasPermissionTo('appsettings.edit');
     }
 
     public function update(User $user, Department $model): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+       return $user->hasPermissionTo('appsettings.edit');
     }
 
     public function delete(User $user, Department $model): bool

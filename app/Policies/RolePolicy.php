@@ -10,22 +10,22 @@ class RolePolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function view(User $user, Role $model): bool
     {
-        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, Role $model): bool
     {
-        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
+        return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, Role $model): bool

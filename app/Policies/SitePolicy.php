@@ -19,12 +19,12 @@ class SitePolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, Site $model): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, Site $model): bool
