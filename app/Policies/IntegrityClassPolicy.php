@@ -9,22 +9,22 @@ class IntegrityClassPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function view(User $user, IntegrityClass $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, IntegrityClass $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, IntegrityClass $model): bool

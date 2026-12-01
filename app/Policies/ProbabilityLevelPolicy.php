@@ -9,22 +9,22 @@ class ProbabilityLevelPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function view(User $user, ProbabilityLevel $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, ProbabilityLevel $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, ProbabilityLevel $model): bool

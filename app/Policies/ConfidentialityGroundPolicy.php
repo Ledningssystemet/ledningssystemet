@@ -10,22 +10,22 @@ class ConfidentialityGroundPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival');
     }
 
     public function view(User $user, ConfidentialityGround $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival');
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, ConfidentialityGround $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, ConfidentialityGround $model): bool

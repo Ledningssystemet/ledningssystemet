@@ -19,18 +19,18 @@ class LibraryDocumentPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, LibraryDocument $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit'])
+        return $user->hasAnyPermission(['appsettings.edit'])
             || $user->id == $model->responsible_user_id;
     }
 
     public function delete(User $user, LibraryDocument $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function restore(User $user, LibraryDocument $model): bool

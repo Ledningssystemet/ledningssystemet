@@ -354,7 +354,7 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
                }
                else
                {
-@if(Auth::user()->can('managementtools.edit'))
+@if(Auth::user()->can('superadmin.edit'))
                   return $('<button />')
                      .addClass('btn btn-outline-primary btn-sm')
                      .text('{{ __('Reopen finding') }}')

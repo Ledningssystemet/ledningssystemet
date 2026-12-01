@@ -9,22 +9,22 @@ class ConfidentialityClassPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function view(User $user, ConfidentialityClass $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, ConfidentialityClass $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, ConfidentialityClass $model): bool

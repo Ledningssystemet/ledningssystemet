@@ -415,15 +415,6 @@
                   </a>
                </li>
             @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ActivityFlowTemplate::class))
-               <li class="nav-item" id="nav-activityflowtemplate">
-                  <a class="nav-link" href="/management/activityflowtemplates">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">format_list_numbered</span>
-                     {{ __("Activity flow templates") }}
-                  </a>
-               </li>
-            @endif
             @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ProjectType::class))
                <li class="nav-item" id="nav-projecttype">
                   <a class="nav-link" href="/management/projecttypes">
@@ -460,7 +451,7 @@
                   </a>
                </li>
             @endif
-            @if(request()->user()->can('managementtools.edit'))
+            @if(request()->user()->can('appsettings.edit'))
                <li class="nav-item" id="nav-assessmentsettings">
                   <a class="nav-link" href="/management/assessment">
                      <div class="nav-item-status"></div>
@@ -532,13 +523,6 @@
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">category</span>
                      {{ __("Supplier categories") }}
-                  </a>
-               </li>
-               <li class="nav-item" id="nav-activityflowtemplate">
-                  <a class="nav-link" href="/appsettings/activityflowtemplates">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">format_list_numbered</span>
-                     {{ __("Activity flow templates") }}
                   </a>
                </li>
                <li class="nav-item" id="nav-projecttype">

@@ -5,13 +5,18 @@ export { t } from '../../lib/i18n';
 declare global {
     interface Window {
         confirmDialog: (title: string, message: string, onConfirm: () => void, options: { warning: boolean }) => void;
+        projectBootstrap?: ProjectBootstrap;
     }
 }
 
 export type Id = number;
 export type Option = { id: Id; name: string; enabled?: boolean };
-type UserOption = Option & { access_groups: Option[] };
+type UserOption = Option & { access_groups: { id: Id }[] };
 type AccessGroupOption = { id: Id; risk_level_id: Id | null };
+export type ProjectBootstrap = {
+    users: (UserOption & { enabled: boolean })[];
+    accessGroups: AccessGroupOption[];
+};
 type RiskLevelOption = RiskLevel & { risk_mappings: { probability_level_id: Id; consequence_level_id: Id }[] };
 export type Access = { create: boolean; read: boolean; update: boolean; delete: boolean };
 export type Participant = Option & { readonly: boolean };
@@ -171,24 +176,23 @@ const base = '/api/v1/crud';
 
 export async function configuration(
     permissions: ProjectPermissions,
+    bootstrap: ProjectBootstrap,
     signal?: AbortSignal,
 ): Promise<Configuration> {
-    const [users, projectTypes, controls, probabilities, consequences, accessGroups, riskLevels] = await Promise.all([
-        collection<UserOption>('User', { 'fields[users]': 'id,name,enabled,access_groups', sort: 'name' }, signal),
+    const [projectTypes, controls, probabilities, consequences, riskLevels] = await Promise.all([
         collection<Option>('ProjectType', { 'fields[project_types]': 'id,name', sort: 'name' }, signal),
         collection<Option>('Control', { 'fields[controls]': 'id,name', sort: 'name' }, signal),
         collection<Option & { ordinal: number }>('ProbabilityLevel', { 'fields[probability_levels]': 'id,name,ordinal', sort: '-ordinal' }, signal),
         collection<Option & { ordinal: number }>('ConsequenceLevel', { 'fields[consequence_levels]': 'id,name,ordinal', sort: 'ordinal' }, signal),
-        collection<AccessGroupOption>('AccessGroup', { 'fields[access_groups]': 'id,risk_level_id' }, signal),
         collection<RiskLevelOption>('RiskLevel', { 'fields[risk_levels]': 'id,name,color,ordinal,risk_mappings' }, signal),
     ]);
-    const riskLevelAccessGroups = new Set(accessGroups.filter(group => group.risk_level_id !== null).map(group => group.id));
+    const riskLevelAccessGroups = new Set(bootstrap.accessGroups.filter(group => group.risk_level_id !== null).map(group => group.id));
 
     return {
         ...permissions,
-        users: users.map(({ id, name, enabled }) => ({ id, name, enabled: Boolean(enabled) })),
+        users: bootstrap.users.map(({ id, name, enabled }) => ({ id, name, enabled: Boolean(enabled) })),
         projectTypes,
-        riskOwners: users
+        riskOwners: bootstrap.users
             .filter(user => user.access_groups.some(group => riskLevelAccessGroups.has(group.id)))
             .map(({ id, name }) => ({ id, name })),
         controls,

@@ -9,22 +9,22 @@ class GhgConversionFactorPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function view(User $user, GhgConversionFactor $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, GhgConversionFactor $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, GhgConversionFactor $model): bool

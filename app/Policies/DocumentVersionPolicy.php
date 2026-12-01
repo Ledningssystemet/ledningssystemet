@@ -16,7 +16,7 @@ class DocumentVersionPolicy extends ModelPolicy
     {
         return $user->id == $model->approver_id
             || $user->id == $model->int_library_document->responsible_user_id
-            || $user->hasAnyPermission(['managementtools.edit']);
+            || $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function create(User $user): bool
@@ -26,7 +26,7 @@ class DocumentVersionPolicy extends ModelPolicy
 
     public function update(User $user, DocumentVersion $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit'])
+        return $user->hasAnyPermission(['appsettings.edit'])
             || $model->int_library_document->responsible_user_id == $user->id;
     }
 

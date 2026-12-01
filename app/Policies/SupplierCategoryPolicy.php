@@ -10,22 +10,22 @@ class SupplierCategoryPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.read', 'suppliers.edit']);
+        return Modules::active('supplier');
     }
 
     public function view(User $user, SupplierCategory $model): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.read', 'suppliers.edit']);
+        return Modules::active('supplier');
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, SupplierCategory $model): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit', 'suppliers.edit']);
     }
 
     public function delete(User $user, SupplierCategory $model): bool

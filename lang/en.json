@@ -1555,7 +1555,7 @@
     "riskdepartment.edit": "Manage risks in assigned departments",
     "showobjectivestatus.read": "View objective status",
     "subordinateemployeemenagement.edit": "Manage subordinate employee records",
-    "superadmin.edit": "Manage all system data and permissions",
+    "superadmin.edit": "Super administrator access to all system settings and data",
     "suppliers.edit": "Manage suppliers",
     "suppliers.read": "View suppliers",
     "sustainabilityaspects.edit": "Manage sustainability aspects",

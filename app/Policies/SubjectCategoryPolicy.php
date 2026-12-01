@@ -10,22 +10,22 @@ class SubjectCategoryPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('gdpr') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('gdpr');
     }
 
     public function view(User $user, SubjectCategory $model): bool
     {
-        return Modules::active('gdpr') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('gdpr');
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('gdpr') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('gdpr') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, SubjectCategory $model): bool
     {
-        return Modules::active('gdpr') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('gdpr') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, SubjectCategory $model): bool

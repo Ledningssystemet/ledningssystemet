@@ -10,22 +10,22 @@ class SupplierRequirementPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.read', 'suppliers.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit', 'suppliers.read', 'suppliers.edit']);
     }
 
     public function view(User $user, SupplierRequirement $model): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.read', 'suppliers.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit', 'suppliers.read', 'suppliers.edit']);
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, SupplierRequirement $model): bool
     {
-        return Modules::active('supplier') && $user->hasAnyPermission(['managementtools.edit', 'suppliers.edit']);
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit', 'suppliers.edit']);
     }
 
     public function delete(User $user, SupplierRequirement $model): bool

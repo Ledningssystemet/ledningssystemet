@@ -10,22 +10,22 @@ class PointNotationPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function view(User $user, PointNotation $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, PointNotation $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, PointNotation $model): bool

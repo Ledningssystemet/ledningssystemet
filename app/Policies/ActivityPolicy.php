@@ -21,7 +21,7 @@ class ActivityPolicy extends ModelPolicy
             return $project && $user->can('view', $project);
         }
 
-        return $model->responsible_user_id == $user->id || $user->hasAnyPermission(['managementtools.edit']);
+        return $model->responsible_user_id == $user->id || $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function create(User $user): bool
@@ -44,7 +44,7 @@ class ActivityPolicy extends ModelPolicy
             return $project && ($user->can('update', $project) || $model->responsible_user_id == $user->id);
         }
 
-        return $model->responsible_user_id == $user->id || $user->hasAnyPermission(['managementtools.edit']);
+        return $model->responsible_user_id == $user->id || $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, Activity $model): bool

@@ -153,6 +153,5 @@ class AppServiceProvider extends ServiceProvider
       Model::resolveRelationUsing('history', function (Model $model): MorphMany {
          return $model->morphMany(ActivityLog::class, 'subject');
       });
-
    }
 }

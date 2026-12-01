@@ -9,22 +9,22 @@ class DepartmentPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit', 'systemadministrator.edit']);
+       return true;
     }
 
     public function view(User $user, Department $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit', 'systemadministrator.edit']);
+        return true;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit', 'systemadministrator.edit']);
+        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
     }
 
     public function update(User $user, Department $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit', 'systemadministrator.edit']);
+        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
     }
 
     public function delete(User $user, Department $model): bool

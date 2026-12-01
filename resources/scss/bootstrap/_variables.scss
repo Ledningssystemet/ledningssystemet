@@ -846,9 +846,9 @@ $btn-link-disabled-color:     $gray-600 !default;
 $btn-link-focus-shadow-rgb:   to-rgb(mix(color-contrast($link-color), $link-color, 15%)) !default;
 
 // Allows for customizing button radius independently from global border radius
-$btn-border-radius:           100px !default;
-$btn-border-radius-sm:        100px !default;
-$btn-border-radius-lg:        100px !default;
+$btn-border-radius:           9px !default;
+$btn-border-radius-sm:        9px !default;
+$btn-border-radius-lg:        9px !default;
 
 $btn-transition:              color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
 

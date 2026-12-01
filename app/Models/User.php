@@ -75,7 +75,6 @@ static::creating(function ($model) {
       'status',
       'direct_reports',
       'activitiescount',
-      'activityflowcount',
       'agreementcount',
       'assetscount',
       'controlscount',
@@ -110,7 +109,6 @@ static::creating(function ($model) {
          'status' => ['enabled', 'external_id'],
          'direct_reports' => [],
          'activitiescount' => [],
-         'activityflowcount' => [],
          'agreementcount' => [],
          'assetscount' => [],
          'controlscount' => [],
@@ -221,11 +219,6 @@ static::creating(function ($model) {
       return DB::table('activities')->where('responsible_user_id', $this->id)->count();
    }
 
-   public function getActivityflowcountAttribute()
-   {
-      return DB::table('activity_flows')->where('responsible_user_id', $this->id)->count();
-   }
-
    public function getAgreementcountAttribute()
    {
       return DB::table('agreements')->where('responsible_user_id', $this->id)->count();
@@ -328,7 +321,6 @@ static::creating(function ($model) {
       'manager_user_id',
       'direct_reports',
       'activitiescount',
-      'activityflowcount',
       'agreementcount',
       'assetscount',
       'controlscount',
@@ -821,9 +813,6 @@ static::creating(function ($model) {
 
       if(request()->has('activities') && ($this->id != request()->input('activities')))
          DB::table('activities')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('activities') ]);
-
-      if(request()->has('activity_flows') && ($this->id != request()->input('activity_flows')))
-         DB::table('activity_flows')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('activity_flows') ]);
 
       if(request()->has('agreements') && ($this->id != request()->input('agreements')))
          DB::table('agreements')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('agreements') ]);

@@ -9,22 +9,22 @@ class ConsequenceLevelPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function view(User $user, ConsequenceLevel $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+       return true;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, ConsequenceLevel $model): bool
     {
-        return $user->hasAnyPermission(['managementtools.edit']);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, ConsequenceLevel $model): bool

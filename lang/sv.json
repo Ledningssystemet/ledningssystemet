@@ -1638,7 +1638,7 @@
    "riskdepartment.edit": "Hantera risker i tilldelade avdelningar",
    "showobjectivestatus.read": "Visa målstatus",
    "subordinateemployeemenagement.edit": "Hantera underställda medarbetaruppgifter",
-   "superadmin.edit": "Hantera alla systemuppgifter och behörigheter",
+   "superadmin.edit": "Superadministratör - fullständig åtkomst till alla funktioner",
    "suppliers.edit": "Hantera leverantörer",
    "suppliers.read": "Visa leverantörer",
    "sustainabilityaspects.edit": "Hantera hållbarhetsaspekter",

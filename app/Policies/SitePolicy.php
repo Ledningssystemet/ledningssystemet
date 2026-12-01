@@ -9,12 +9,12 @@ class SitePolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+       return true;
     }
 
     public function view(User $user, Site $model): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+       return true;
     }
 
     public function create(User $user): bool

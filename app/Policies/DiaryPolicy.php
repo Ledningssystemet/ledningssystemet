@@ -10,22 +10,22 @@ class DiaryPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival');
     }
 
     public function view(User $user, Diary $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival');
     }
 
     public function create(User $user): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function update(User $user, Diary $model): bool
     {
-        return Modules::active('archival') && $user->hasAnyPermission(['managementtools.edit']);
+        return Modules::active('archival') && $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function delete(User $user, Diary $model): bool
