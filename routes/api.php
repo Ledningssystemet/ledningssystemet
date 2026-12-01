@@ -128,7 +128,7 @@ Route::prefix('v1/items')->group(function () {
     Route::delete('/{model}/{id}', [LegacyTableController::class, 'delete'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->name('api.v1.items.delete');
 
     // Custom action call
-    Route::any('/{model}/{id}/{action}', [LegacyTableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly']);
+    Route::any('/{model}/{id}/{action}', [LegacyTableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly'])->name('api.v1.items.custom-action');
 
     // Get object tags
     Route::get('/getTags/{model}/{id}', function ($model, $id) {
@@ -164,7 +164,7 @@ Route::prefix('v1/crud')->group(function () {
     Route::delete('/{model}/{id}', [TableController::class, 'delete'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->name('api.v1.crud.delete');
 
     // Custom action call
-    Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly']);
+    Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly'])->name('api.v1.crud.custom-action');
 });
 
 /* Document controller routes */

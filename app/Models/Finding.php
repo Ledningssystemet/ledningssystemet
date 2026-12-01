@@ -448,7 +448,7 @@ static::creating(function ($model) {
    public function reopen()
    {
       // Ensure correct authorization
-      if(!request()->user()->hasPermissionTo('appsettings.edit'))
+      if(!request()->user()->hasPermissionTo('superadmin.edit'))
          abort(403);
 
       // Ensure the finding is not already open

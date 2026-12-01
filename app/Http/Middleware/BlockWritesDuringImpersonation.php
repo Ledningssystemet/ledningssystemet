@@ -13,8 +13,13 @@ class BlockWritesDuringImpersonation
       if (session()->has('impersonator_id')) {
          $isStopRoute = $request->routeIs('api.v1.impersonation.stop');
          $isMutatingMethod = in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true);
+         $isProtectedOperation = $request->routeIs(
+            'api.v1.items.custom-action',
+            'api.v1.crud.custom-action',
+            'management.documenteditor'
+         );
 
-         if ($isMutatingMethod && ! $isStopRoute) {
+         if (($isMutatingMethod || $isProtectedOperation) && ! $isStopRoute) {
             if ($request->expectsJson()) {
                return response()->json([
                   'message' => 'Write protected mode: changes are disabled during user impersonation.',

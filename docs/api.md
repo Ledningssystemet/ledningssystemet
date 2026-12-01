@@ -55,16 +55,21 @@ reflect that account.
 
 `POST /api/v1/impersonation/stop` restores the original account from that same
 session; the impersonated account does not need superadmin permission. Writes
-are blocked during impersonation, except for this stop operation. If mandatory
-MFA is not configured for the selected user, the MFA screen offers a way to
-stop impersonating instead of allowing enrollment in the read-only session.
+are blocked during impersonation, except for this stop operation. This includes
+custom actions and the document editor, which are blocked regardless of HTTP
+method because some legacy GET requests can modify data or create a document
+version. If mandatory MFA is not configured for the selected user, the MFA
+screen offers a way to stop impersonating instead of allowing enrollment in the
+read-only session.
 These operations require stateful Sanctum session authentication and CSRF
 protection; bearer tokens alone cannot switch a browser session.
 
 The separate consumer regression project should cover ordinary and superadmin
 targets, self-selection, deactivated users, expired sessions, CSRF failures,
-read-only writes, stopping without superadmin permission, mandatory MFA, and
-host applications' Sanctum and package asset configuration.
+read-only writes using each HTTP method (including GET custom actions and the
+document editor's version-creation branches), stopping without superadmin
+permission, mandatory MFA, and host applications' Sanctum and package asset
+configuration.
 
 ## System administration hydration
 

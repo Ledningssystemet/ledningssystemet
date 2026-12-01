@@ -15,7 +15,11 @@ class EmployeePolicy extends ModelPolicy
 
     public function view(User $user, Employee $model): bool
     {
-        return Modules::active('staff') && $user->hasAnyPermission(['employeemanagement.edit', 'subordinateemployeemenagement.edit']);
+       return Modules::active('staff') && (
+             $user->hasAnyPermission(['employeemanagement.edit'])
+             || ($user->hasAnyPermission(['subordinateemployeemenagement.edit'])
+                && array_key_exists($model->id, $user->int_reporting_users()))
+          );
     }
 
     public function create(User $user): bool

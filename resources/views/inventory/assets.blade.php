@@ -491,7 +491,7 @@
                               paging: false,
                               actions: {
                                  listAction: '/api/v1/items/Asset/' + sourcedata.record.id + '/dependantsList',
-                                 @can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Asset'))
+                                 @can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Asset')
                                  createAction: '/api/v1/items/Asset/' + sourcedata.record.id + '/dependantsUpdate',
                                  @endcan
                               },
@@ -589,18 +589,12 @@
                               },
                               @endif
                            },
-                           formCreated
-                     :
-
-                        function (event, data) {
-                           $(data.form[0]).find('select#Edit-depending_asset_id option[value="' + sourcedata.record.id + '"]').remove();
-                        }
-
-                     ,
-                        recordAdded: function (event, data) {
-                           $('#jtable-body-assetslist>.jtable-data-row[data-record-key="' + sourcedata.record.id + '"] #supportingassets-table').closest('.jtable-child-table-container').jtable('reload');
-                        }
-                     ,
+                           formCreated: function (event, data) {
+                              $(data.form[0]).find('select#Edit-depending_asset_id option[value="' + sourcedata.record.id + '"]').remove();
+                           },
+                           recordAdded: function (event, data) {
+                              $('#jtable-body-assetslist>.jtable-data-row[data-record-key="' + sourcedata.record.id + '"] #supportingassets-table').closest('.jtable-child-table-container').jtable('reload');
+                        },
                      },
 
                         function (data) {

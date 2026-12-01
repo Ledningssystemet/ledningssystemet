@@ -97,6 +97,11 @@ class Activity extends Model
                abort(403);
          }
       });
+
+      static::deleting(function ($model) {
+         if ($model->project_id && $model->int_project?->archived_at)
+            abort(400, __("You cannot delete activities for an archived project"));
+      });
    }
    
 

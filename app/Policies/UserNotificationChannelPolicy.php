@@ -19,7 +19,8 @@ class UserNotificationChannelPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return true;
+       return $user->hasAnyPermission(['systemadministrator.edit'])
+          || (int) request()->input('user_id') === (int) $user->id;
     }
 
     public function update(User $user, UserNotificationChannel $model): bool

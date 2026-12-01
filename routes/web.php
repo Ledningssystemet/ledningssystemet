@@ -186,9 +186,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::get('/appsettings/roles', function() { return view('appsettings.roles'); }); // Display roles
       Route::get('/appsettings/customproperties', function() { return view('appsettings.customproperties'); }); // Display custom properties
       Route::get('/appsettings/suppliercategories', function() { return view('appsettings.suppliercategories'); }); // Display supplier categories
-      Route::get('/appsettings/activityflowtemplates', function() { return view('appsettings.activityflowtemplates'); }); // Display activity flow templates
       Route::get('/appsettings/projecttypes', function() { return view('appsettings.projecttypes'); }); // Display project types
-      Route::get('/appsettings/activityflow', function() { return view('appsettings.activityflow'); }); // Display activity flow
       Route::get('/appsettings/meetingagendatemplates', function() { return view('appsettings.meetingagendatemplates'); }); // Display meeting agenda templates
       Route::get('/appsettings/assessment', function() { return view('appsettings.assessment'); }); // Display assessment settings
       Route::get('/appsettings/tags', function() { return view('appsettings.tags'); }); // Display tags
@@ -246,7 +244,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
          }
 
          return view('management.documenteditor', ['document' => $version]);
-      }); // Display Document editor
+      })->name('management.documenteditor'); // Display Document editor
 
       /**
       * System admin routes
