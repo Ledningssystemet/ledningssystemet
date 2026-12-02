@@ -19,7 +19,7 @@ return new class extends Migration {
                'activity_flow_template_items.name AS name',
                'activity_flows.started_at AS startdate',
                'activity_flow_template_items.dueoffsetdays AS offsetdays',
-               'activity_flow_template_items.description AS description',
+               DB::raw("COALESCE(pending_activities.description, '') AS description"),
                'pending_activities.responsible_user_id AS responsible_user_id'
             )
             ->orderBy('pending_activities.id')->chunk(100, function ($pendingActivities) {
