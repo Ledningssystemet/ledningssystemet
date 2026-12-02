@@ -14,7 +14,13 @@ class FormPolicy extends ModelPolicy
 
     public function view(User $user, Form $model): bool
     {
-        return $user->hasAnyPermission(['forms.edit']) || $user->can('view', self::resolveObject($model));
+        if ($user->hasAnyPermission(['forms.edit'])) {
+            return true;
+        }
+
+        $context = $model->int_context_object();
+
+        return $context !== null && $user->can('view', $context);
     }
 
     public function create(User $user): bool
