@@ -25,7 +25,9 @@ class UserNotificationChannelPolicy extends ModelPolicy
 
     public function update(User $user, UserNotificationChannel $model): bool
     {
-        return $model->user_id == $user->id || $user->hasAnyPermission(['systemadministrator.edit']);
+        return $user->hasAnyPermission(['systemadministrator.edit'])
+            || ($model->user_id == $user->id
+                && (int) request()->input('user_id', $model->user_id) === (int) $model->user_id);
     }
 
     public function delete(User $user, UserNotificationChannel $model): bool
