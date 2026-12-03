@@ -19,7 +19,18 @@ class RelationPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return true;
+        $type = request()->input('relation_type');
+        $class = is_string($type)
+            ? (str_contains($type, '\\') ? $type : 'Ledningssystemet\\Ledningssystemet\\Models\\' . $type)
+            : null;
+
+        if (!is_string($class) || !str_starts_with($class, 'Ledningssystemet\\Ledningssystemet\\Models\\') || !is_subclass_of($class, \Illuminate\Database\Eloquent\Model::class)) {
+            return false;
+        }
+
+        $parent = $class::find(request()->input('relation_id'));
+
+        return $parent !== null && $user->can('update', $parent);
     }
 
     public function update(User $user, Relation $model): bool
