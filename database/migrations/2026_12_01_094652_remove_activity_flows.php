@@ -10,6 +10,10 @@ return new class extends Migration {
     */
    public function up(): void
    {
+      Schema::table('activities', function (Blueprint $table) {
+         $table->date('due')->nullable()->change();
+      });
+
       /* Convert pending activities to activities */
       if (Schema::hasTable('pending_activities')) {
          DB::table('pending_activities')
