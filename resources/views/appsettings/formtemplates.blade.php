@@ -68,7 +68,7 @@ $(function(){
             type: 'command',
             footer: true,
             display: function(data){
-               return '<a class="btn btn-outline-primary btn-sm" href="/management/formtemplate/'+data.record.id+'" title="{{ __('Edit template') }}"><span class="material-symbols-rounded">draw</span>{{ __("Edit template") }}</a>';
+               return '<a class="btn btn-outline-primary btn-sm" href="/appsettings/formtemplate/'+data.record.id+'" title="{{ __('Edit template') }}"><span class="material-symbols-rounded">draw</span>{{ __("Edit template") }}</a>';
             }
          },
       },

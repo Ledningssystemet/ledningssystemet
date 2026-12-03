@@ -792,7 +792,7 @@ window.showRisks = function(modeltype, parentContainer, allowdelete=false)
                      list: false,
                      required: true,
                      listClass: 'd-inline-block col-12 col-md-4',
-                     options: '/api/v1/crud/Department?select=id,name&order=name',
+                     options: '/api/v1/crud/Department?fields[departments]=id,name&sort=name',
                   },
                   riskowner_id: {
                      title: translateString('Risk owner'),
@@ -800,7 +800,7 @@ window.showRisks = function(modeltype, parentContainer, allowdelete=false)
                      list: false,
                      required: false,
                      listClass: 'd-inline-block col-12 col-md-4',
-                     options: '/api/v1/crud/User?select=id,name&order=name',
+                     options: '/api/v1/listsources/riskowners',
                   },
                   created_at_pretty: {
                      title: translateString('Created'),

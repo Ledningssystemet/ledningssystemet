@@ -408,7 +408,7 @@
             <div data-ui-slot="sidebar.groups.management.top"></div>
             @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\SupplierCategory::class))
                <li class="nav-item" id="nav-suppliercategory">
-                  <a class="nav-link" href="/management/suppliercategories">
+                  <a class="nav-link" href="/appsettings/suppliercategories">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">category</span>
                      {{ __("Supplier categories") }}
@@ -417,7 +417,7 @@
             @endif
             @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ProjectType::class))
                <li class="nav-item" id="nav-projecttype">
-                  <a class="nav-link" href="/management/projecttypes">
+                  <a class="nav-link" href="/appsettings/projecttypes">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">warning</span>
                      {{ __("Project types") }}
@@ -426,7 +426,7 @@
             @endif
             @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ProjectMeetingAgendaTemplate::class))
                <li class="nav-item" id="nav-meetingagendatemplate">
-                  <a class="nav-link" href="/management/meetingagendatemplates">
+                  <a class="nav-link" href="/appsettings/meetingagendatemplates">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">format_list_bulleted</span>
                      {{ __("Meeting agendas") }}
@@ -453,7 +453,7 @@
             @endif
             @if(request()->user()->can('appsettings.edit'))
                <li class="nav-item" id="nav-assessmentsettings">
-                  <a class="nav-link" href="/management/assessment">
+                  <a class="nav-link" href="/appsettings/assessment">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">tune</span>
                      {{ __("Assessment settings") }}
@@ -462,7 +462,7 @@
             @endif
             @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\Tag::class))
                <li class="nav-item" id="nav-tag">
-                  <a class="nav-link" href="/management/tags">
+                  <a class="nav-link" href="/appsettings/tags">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">sell</span>
                      {{ __("Tag collection") }}
@@ -471,7 +471,7 @@
             @endif
             @if(config('ledningssystemet.exchangeproxy_url'))
                <li class="nav-item" id="nav-formtemplates">
-                  <a class="nav-link" href="/management/formtemplates">
+                  <a class="nav-link" href="/appsettings/formtemplates">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">checklist</span>
                      {{ __("Form templates") }}

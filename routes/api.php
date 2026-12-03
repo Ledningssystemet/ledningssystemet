@@ -108,6 +108,17 @@ Route::prefix('v1')->group(function () {
 
         return (new AssessmentSettingsController)->saverisklevels();
     });
+
+    Route::get('/listsources/riskowners', function () {
+        Gate::authorize('create', \Ledningssystemet\Ledningssystemet\Models\Risk::class);
+
+        $users = User::whereHas('int_access_groups', function ($query) {
+            $query->whereNotNull('risk_level_id');
+        })->orderBy('name')->get(['id', 'name']);
+
+        return response()->json(collect([['id' => null, 'name' => __('None')]])
+            ->concat($users->map(fn ($user) => ['id' => $user->id, 'name' => $user->name])));
+    });
 });
 
 // API v1 item routes

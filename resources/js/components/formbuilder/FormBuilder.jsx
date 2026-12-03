@@ -293,7 +293,7 @@ export function FormBuilder({ templateId, templateName, initialFormdata = {} }) 
       <div>
          {/* Header */}
          <div className="d-flex align-items-center mb-3 gap-2 flex-wrap">
-            <a href="/management/formtemplates" className="btn btn-sm btn-outline-secondary">
+            <a href="/appsettings/formtemplates" className="btn btn-sm btn-outline-secondary">
                <span className="material-symbols-rounded">arrow_back</span>
                {t('Back')}
             </a>

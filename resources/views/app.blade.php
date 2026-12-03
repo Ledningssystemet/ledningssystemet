@@ -3,21 +3,13 @@
 @section('container')
 @php
     $bootstrapUser = auth()->user();
-    $canReadAllProjectUsers = $bootstrapUser->can('systemadministrator.edit');
+    $canAssignProjectUsers = $bootstrapUser->can('create', \Ledningssystemet\Ledningssystemet\Models\Project::class)
+        || \Ledningssystemet\Ledningssystemet\Models\Project::visibleTo($bootstrapUser)->exists();
     $projectUsersQuery = \Ledningssystemet\Ledningssystemet\Models\User::query()
         ->with(['int_access_groups' => fn ($query) => $query->select('access_groups.id', 'access_groups.risk_level_id')]);
 
-    if (!$canReadAllProjectUsers) {
-        $visibleProjects = \Ledningssystemet\Ledningssystemet\Models\Project::visibleTo($bootstrapUser)
-            ->with('int_users:id')
-            ->get(['id', 'responsible_user_id']);
-        $visibleUserIds = $visibleProjects
-            ->flatMap(fn ($project) => collect([$project->responsible_user_id])->concat($project->int_users->pluck('id')))
-            ->push($bootstrapUser->id)
-            ->filter()
-            ->unique()
-            ->values();
-        $projectUsersQuery->whereIn('id', $visibleUserIds);
+    if (!$canAssignProjectUsers) {
+        $projectUsersQuery->whereKey($bootstrapUser->id);
     }
 
     $projectBootstrapUsers = $projectUsersQuery
