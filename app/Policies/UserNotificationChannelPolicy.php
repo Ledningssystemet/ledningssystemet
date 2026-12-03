@@ -9,7 +9,8 @@ class UserNotificationChannelPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+       return $user->hasAnyPermission(['systemadministrator.edit'])
+             || ((int) request()->input('user_id',0) === (int) $user->id);
     }
 
     public function view(User $user, UserNotificationChannel $model): bool

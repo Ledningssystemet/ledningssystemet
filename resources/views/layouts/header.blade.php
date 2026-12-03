@@ -8,7 +8,7 @@
       </a>
       <ul class="header-nav header-nav-userinfo-container me-4">
          <div data-ui-slot="header.before-report"></div>
-         <button class="btn btn-sm btn-outline-light link-white user-report-observation" onClick='userReportObservation(@php echo(json_encode(DB::table('departments')->orderBy('name')->select(['id','name'])->get())); @endphp, <?php echo(\Ledningssystemet\Ledningssystemet\Support\Modules::inactive('finding') ? 'false' : 'true'); ?> )'>
+         <button class="btn btn-sm btn-outline-light link-white user-report-observation" onClick='userReportObservation({{ json_encode(DB::table('departments')->orderBy('name')->select(['id','name'])->get(), JSON_THROW_ON_ERROR) }}, <?php echo(\Ledningssystemet\Ledningssystemet\Support\Modules::inactive('finding') ? 'false' : 'true'); ?> )'>
             <span class="material-symbols-rounded">report</span>
             <span class="button-text">
 @if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('finding'))
