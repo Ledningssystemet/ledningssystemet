@@ -32,17 +32,26 @@ class CompetencePolicy extends ModelPolicy
         if ($user->hasAnyPermission(['employeemanagement.edit'])) {
             return true;
         }
-        if (! $user->hasAnyPermission(['subordinateemployeemenagement.edit'])) {
+
+        if (request()->isMethod('delete') || request()->hasAny(['name', 'description', 'users', 'roles'])) {
             return false;
         }
 
-        return $model->user_id && User::where('id', $model->user_id)
-            ->where('manager_user_id', $user->id)->exists();
+        return $this->evaluate($user, $model, request()->input('user_id', $model->user_id));
+    }
+
+    public function evaluate(User $user, Competence $model, $employeeId): bool
+    {
+        return Modules::active('staff') && $employeeId && (
+            $user->hasAnyPermission(['employeemanagement.edit'])
+            || ($user->hasAnyPermission(['subordinateemployeemenagement.edit'])
+                && array_key_exists($employeeId, $user->int_reporting_users()))
+        );
     }
 
     public function delete(User $user, Competence $model): bool
     {
-        return $user->can('update', $model);
+        return Modules::active('staff') && $user->hasAnyPermission(['employeemanagement.edit']);
     }
 
     public function restore(User $user, Competence $model): bool

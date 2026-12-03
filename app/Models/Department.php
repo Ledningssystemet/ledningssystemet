@@ -329,7 +329,7 @@ class Department extends Model
     */
    public function reassign()
    {
-      if(auth()->user()->cannot('update', __CLASS__))
+      if(auth()->user()->cannot('update', $this))
          abort(403);
       
       if(request()->has('processes') && ($this->id != request()->input('processes')))

@@ -41,6 +41,12 @@ class QualificationUser extends Model
       
       static::saving(function ($model) {
          Validator::make($model->toArray(), $model->getValidationRules())->validate();
+
+         if ($model->exists && $model->isDirty('user_id'))
+            abort(400, __("You may not change the employee post creation"));
+
+         if (!$model->exists && auth()->user() && !auth()->user()->can('view', $model))
+            abort(403);
          
          if($model->planned_at && $model->finished_at && (strtotime($model->planned_at) < strtotime($model->finished_at)))
             abort(400, __("If a qualification is achieved, the planned date must be in the future"));

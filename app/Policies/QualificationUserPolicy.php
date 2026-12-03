@@ -26,7 +26,7 @@ class QualificationUserPolicy extends ModelPolicy
             return false;
         }
 
-        return $model->int_user->manager_user_id == $user->id;
+        return $model->user_id && array_key_exists($model->user_id, $user->int_reporting_users());
     }
 
     public function create(User $user): bool
@@ -37,18 +37,7 @@ class QualificationUserPolicy extends ModelPolicy
 
     public function update(User $user, QualificationUser $model): bool
     {
-        if (Modules::inactive('staff')) {
-            return false;
-        }
-        if ($user->hasAnyPermission(['employeemanagement.edit'])) {
-            return true;
-        }
-        if (! $user->hasAnyPermission(['subordinateemployeemenagement.edit'])) {
-            return false;
-        }
-
-        return $model->user_id && User::where('id', $model->user_id)
-            ->where('manager_user_id', $user->id)->exists();
+        return $this->view($user, $model);
     }
 
     public function delete(User $user, QualificationUser $model): bool

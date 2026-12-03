@@ -808,7 +808,7 @@ static::creating(function ($model) {
     */
    public function reassign()
    {
-      if(auth()->user()->cannot('update', __CLASS__))
+      if(auth()->user()->cannot('update', $this))
          abort(403);
 
       if(request()->has('activities') && ($this->id != request()->input('activities')))

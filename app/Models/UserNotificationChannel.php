@@ -18,6 +18,11 @@ use Illuminate\Validation\Rule;
 
 class UserNotificationChannel extends Model
 {
+   public function scopeVisibleTo(Builder $query, User $user): Builder
+   {
+      return $query->where('user_id', $user->id);
+   }
+
        
    public static function getPrettyName($plural = false){ if($plural) { return __("User notification channels"); } else { return __("User notification channel"); }}
 

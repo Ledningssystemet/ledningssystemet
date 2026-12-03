@@ -102,7 +102,7 @@ Route::prefix('v1')->group(function () {
 
     // Save assessment levels
     Route::post('/RiskAssessmentSettings', function () {
-        if (Auth::user()->cannot('update', RiskLevel::class)) {
+        if (Auth::user()->cannot('create', RiskLevel::class)) {
             abort(403);
         }
 
