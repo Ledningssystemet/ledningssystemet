@@ -231,7 +231,7 @@ $(function(){
                               create: true,
                               edit: true,
                               list: true,
-                              required: false,
+                              required: true,
                               defaultValue: 0,
                               listClass: 'd-inline-block col col-12 col-md-3',
                            },
@@ -241,7 +241,7 @@ $(function(){
                               create: true,
                               edit: true,
                               list: true,
-                              required: false,
+                              required: true,
                               defaultValue: 14,
                               listClass: 'd-inline-block col col-12 col-md-3',
                            }

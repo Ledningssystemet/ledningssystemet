@@ -30,7 +30,7 @@ return new class extends Migration {
             foreach ($pendingActivities as $pendingActivity) {
                DB::table('activities')->insert([
                   'name' => $pendingActivity->name,
-                  'due' => $pendingActivity->startdate === null ? null : date("Y-m-d", strtotime("+".$pendingActivity->offsetdays." DAYS", strtotime($pendingActivity->startdate))),
+                  'due' => $pendingActivity->startdate === null ? date("Y-m-d") : date("Y-m-d", strtotime("+".$pendingActivity->offsetdays." DAYS", strtotime($pendingActivity->startdate))),
                   'description' => $pendingActivity->description,
                   'responsible_user_id' => $pendingActivity->responsible_user_id,
                   'created_at' => now(),
