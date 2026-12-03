@@ -20,7 +20,13 @@ class UserNotificationChannel extends Model
 {
    public function scopeVisibleTo(Builder $query, User $user): Builder
    {
-      return $query->where('user_id', $user->id);
+      if (!$user->hasAnyPermission(['systemadministrator.edit'])) {
+         return $query->where('user_id', $user->id);
+      }
+
+      return $query->when(request()->filled('user_id'), function (Builder $query) {
+         $query->where('user_id', request()->input('user_id'));
+      });
    }
 
        
