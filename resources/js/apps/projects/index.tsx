@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { canWriteProject, collection, configuration, confirmAction, errorMessage, item, nameOf, projectList, projectMeetingLink, t, type Action, type Configuration, type Project, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
+import { canWriteProject, collection, configuration, confirmAction, errorMessage, item, nameOf, projectList, projectMeetingLink, t, type Action, type Configuration, type Project, type ProjectBootstrap, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
 import { Overview, ProjectForm, ProjectHeader, Risks, Settings, Team } from './Views';
 import { ProjectActions } from './ActionPlanPicker';
 import { WorkPackages } from './WorkPackages';
@@ -17,7 +17,8 @@ export function Projects(permissions: ProjectPermissions) {
     return <ProjectsView config={permissions} />;
 }
 
-export function ProjectsView({ config: initialConfig, onDirty }: { config: Configuration | ProjectPermissions; onDirty?: (dirty: boolean) => void }) {
+export function ProjectsView({ config: initialConfig, onDirty }: { config: Configuration | (ProjectPermissions & ProjectBootstrap) | ProjectPermissions; onDirty?: (dirty: boolean) => void }) {
+    const bootstrap = 'accessGroups' in initialConfig ? initialConfig : window.projectBootstrap;
     const initialLink = projectMeetingLink(typeof window !== 'undefined' ? window.location?.search ?? '' : '');
     const [projects, setProjects] = useState<ProjectSummary[]>([]);
     const [selectedId, setSelectedId] = useState<number | null>(() => initialLink?.projectId ?? null);
@@ -39,7 +40,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
     const [detailError, setDetailError] = useState<string | null>(null);
     const [revision, setRevision] = useState(0);
     const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
-    const [detailConfig, setDetailConfig] = useState<Configuration | null>('users' in initialConfig ? initialConfig : null);
+    const [detailConfig, setDetailConfig] = useState<Configuration | null>('riskMappings' in initialConfig ? initialConfig : null);
     const [configError, setConfigError] = useState<string | null>(null);
     const [configAttempt, setConfigAttempt] = useState(0);
     const [meetingLink, setMeetingLink] = useState(initialLink);
@@ -62,7 +63,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
     const config: Configuration = {
         ...initialConfig,
         ...(detailConfig ?? {}),
-        users: detailConfig?.users ?? responsibleUsers,
+        users: detailConfig?.users ?? bootstrap?.users ?? responsibleUsers,
         projectTypes: detailConfig?.projectTypes ?? [],
         riskOwners: detailConfig?.riskOwners ?? [],
         controls: detailConfig?.controls ?? [],
@@ -78,11 +79,15 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
         if ((!selectedId && !creating) || detailConfig) return;
         const controller = new AbortController();
         setConfigError(null);
-        configuration(initialConfig, controller.signal)
+        if (!bootstrap) {
+            setConfigError(t('The page could not be loaded.'));
+            return () => controller.abort();
+        }
+        configuration(initialConfig, bootstrap, controller.signal)
             .then(result => { if (!controller.signal.aborted) setDetailConfig(result); })
             .catch(error => { if (!axios.isCancel(error)) setConfigError(errorMessage(error)); });
         return () => controller.abort();
-    }, [selectedId, creating, detailConfig, initialConfig, configAttempt]);
+    }, [selectedId, creating, detailConfig, initialConfig, bootstrap, configAttempt]);
 
     const reload = useCallback(async (signal?: AbortSignal) => {
         const items = await projectList(signal);

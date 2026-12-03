@@ -85,12 +85,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Customer::class))
          createAction: '/api/v1/items/Customer',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Customer::class))
          updateAction: '/api/v1/items/Customer',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Customer::class))
          deleteAction: '/api/v1/items/Customer',
-@endif         
       },
       fields: {
          id: {
@@ -229,11 +225,7 @@ $(function(){
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          showFindings: showFindings('Customer', $('#tableContainer')),
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Customer::class))
          files: showFiles('Customer', $('#tableContainer'), '{{ csrf_token() }}'),          
-@else
-         files: showFiles('Customer', $('#tableContainer')),          
-@endif
          forms: showForms('Customer', $('#tableContainer')),
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          agreements: {
@@ -268,11 +260,9 @@ $(function(){
                         title: '{{ __("Agreements") }}',
                         actions: {
                            listAction: '/api/v1/items/Agreement?customer_id='+sourcedata.record.id,
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
                            createAction: '/api/v1/items/Agreement?customer_id='+sourcedata.record.id,
                            updateAction: '/api/v1/items/Agreement',
                            deleteAction: '/api/v1/items/Agreement',
-@endif
                         },
                         tableId: 'agreementstable',
                         bootstrap: true,
@@ -375,11 +365,9 @@ $(function(){
                         title: '{{ __("Relations") }}',
                         actions: {
                            listAction: '/api/v1/items/Relation?relation_type=Customer&relation_id='+sourcedata.record.id,
-                           @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Customer::class))
                            createAction: '/api/v1/items/Relation?relation_type=Customer&relation_id='+sourcedata.record.id,
                            updateAction: '/api/v1/items/Relation',
                            deleteAction: '/api/v1/items/Relation',
-                           @endif
                         },
                         tableId: 'relationstable',
                         bootstrap: true,

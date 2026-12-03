@@ -1,4 +1,4 @@
-@php if(Auth::user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\Department::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 @extends('layouts.master')
 
 @section('container')
@@ -64,12 +64,8 @@
                   @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                createAction: '/api/v1/items/Department',
                @endif
-                  @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                updateAction: '/api/v1/items/Department',
-               @endif
-                  @if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                deleteAction: '/api/v1/items/Department',
-               @endif
             },
             fields: {
                id: {
@@ -199,7 +195,6 @@
                @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Risk::class))
                showRisks: showRisks('Department', $('#tableContainer')),
                @endif
-                  @if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Department::class))
                reassign: {
                   edit: false,
                   create: false,
@@ -209,7 +204,7 @@
                      var retobj = $('<a />')
                         .addClass('btn btn-outline-primary btn-sm')
                         .css({cursor: 'pointer'})
-                        .text('{{__('Re-assign objects'); }}')
+                        .text('{{__('Re-assign objects') }}')
                         .append($('<span />')
                            .addClass('material-symbols-rounded')
                            .text('alt_route'))
@@ -258,7 +253,6 @@
                      return retobj;
                   }
                },
-               @endif
             },
             recordUpdated: function (event, data) {
                $(event.target).jtable('reloadRow', data.row);

@@ -22,12 +22,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Competence::class))
          createAction: '/api/v1/items/Competence',
 @endif      
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Competence::class))
          updateAction: '/api/v1/items/Competence',
-@endif      
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Competence::class))
          deleteAction: '/api/v1/items/Competence',
-@endif      
       },
       fields: {
          id: {
@@ -144,15 +140,9 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            createAction:  '/api/v1/items/CompetenceLevel',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            updateAction:  '/api/v1/items/CompetenceLevel',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            deleteAction:  '/api/v1/items/CompetenceLevel',
-@endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            reorderAction:  '/api/v1/items/CompetenceLevel',
-@endif         
                         },
                         messages: {
                            addNewRecord: '{{ __('Add competence level') }}',

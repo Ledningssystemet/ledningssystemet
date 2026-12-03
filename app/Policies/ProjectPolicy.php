@@ -6,7 +6,7 @@ use Illuminate\Auth\Access\Response;
 use Ledningssystemet\Ledningssystemet\Models\Project;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
-class ProjectPolicy
+class ProjectPolicy extends ModelPolicy
 {
     /**
      * Determine whether the user can view any models.

@@ -8,6 +8,7 @@ export function Component() {
     const permissions = React.useMemo(() => ({
         currentUserId: access.currentUserId,
         canCreateProject: access.pages.projects.canCreate,
+        ...access.projectBootstrap,
     }), [access]);
     const location = useLocation();
     const [dirty, setDirty] = useState(false);

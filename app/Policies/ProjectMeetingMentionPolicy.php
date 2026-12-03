@@ -5,7 +5,7 @@ namespace Ledningssystemet\Ledningssystemet\Policies;
 use Ledningssystemet\Ledningssystemet\Models\ProjectMeetingMention;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
-class ProjectMeetingMentionPolicy
+class ProjectMeetingMentionPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {

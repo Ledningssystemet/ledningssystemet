@@ -19,7 +19,11 @@ async function loadPermissions({ request }) {
             || typeof data?.pages?.projects?.canCreate !== 'boolean') {
             throw new Error(t('The page could not be loaded.'));
         }
-        return data;
+        if (!window.projectBootstrap || !Array.isArray(window.projectBootstrap.users)
+            || !Array.isArray(window.projectBootstrap.accessGroups)) {
+            throw new Error(t('The page could not be loaded.'));
+        }
+        return { ...data, projectBootstrap: window.projectBootstrap };
     } catch (error) {
         if (axios.isAxiosError(error) && error.response) {
             throw new Response(error.response.data?.message || t('The page could not be loaded.'), {

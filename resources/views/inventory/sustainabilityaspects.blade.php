@@ -38,12 +38,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\ProcessSustainabilityAspect::class))
          createAction: '/api/v1/items/ProcessSustainabilityAspect',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\ProcessSustainabilityAspect::class))
          updateAction: '/api/v1/items/ProcessSustainabilityAspect',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\ProcessSustainabilityAspect::class))
          deleteAction: '/api/v1/items/ProcessSustainabilityAspect',
-@endif         
       },
       fields: {
          id: {

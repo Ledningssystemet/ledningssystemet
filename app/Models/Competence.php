@@ -51,6 +51,10 @@ class Competence extends Model
          // Check if this is an evaluation
          if($model->user_id)
          {
+            if (request()->user() && $model->isDirty(['name', 'description', 'users', 'roles'])
+               && !request()->user()->hasPermissionTo('employeemanagement.edit'))
+               abort(403);
+
             // Ensure the user requesting this have sufficient permissions
             if((null != request()->user()) && 
                ( !request()->user()->hasPermissionTo('subordinateemployeemenagement.edit') &&
@@ -344,7 +348,7 @@ class Competence extends Model
      */
     public function clearevaluation() {
        // Ensure user is authorized
-       if(!auth()->user()->can('update', $this::class))
+       if(!auth()->user()->can('evaluate', [$this, request()->input('user_id')]))
           abort(401);
        
        DB::table('user_competence')->where('competence_id', $this->id)->where('user_id', request()->input('user_id', 0))->delete();

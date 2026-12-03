@@ -1,4 +1,4 @@
-@php if(Auth::user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\Role::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 @extends('layouts.master')
 
 @section('container')
@@ -22,12 +22,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Role::class))
          createAction: '/api/v1/items/Role',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Role::class))
          updateAction: '/api/v1/items/Role',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Role::class))
          deleteAction: '/api/v1/items/Role',
-@endif
       },
       fields: {
          id: {

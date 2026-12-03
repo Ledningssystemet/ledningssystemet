@@ -96,7 +96,6 @@ function openNotificationChannels(user, props) {
 function openReassignment(user, userOptions, supplierEnabled, onChanged) {
     const entries = [
         ['activitiescount', 'activities', 'Activities'],
-        ['activityflowcount', 'activity_flows', 'Activity Flows'],
         ['agreementcount', 'agreements', 'Agreements'],
         ['assetscount', 'assets', 'Assets'],
         ['controlscount', 'controls', 'Controls'],
@@ -209,7 +208,7 @@ export function Component() {
                 baseUrl: data.urls.crud,
                 model: 'User',
                 fields: [
-                    'access', 'external_id', 'activitiescount', 'activityflowcount', 'agreementcount',
+                    'access', 'external_id', 'activitiescount', 'agreementcount',
                     'assetscount', 'controlscount', 'control_actionscount', 'customercount',
                     'findingscount', 'formcount', 'incidentscount', 'information_typescount',
                     'objectivescount', 'processescount', 'process_performance_metricscount',

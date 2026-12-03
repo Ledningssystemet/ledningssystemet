@@ -22,12 +22,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
          createAction: '/api/v1/items/Qualification',
 @endif      
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
          updateAction: '/api/v1/items/Qualification',
-@endif      
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
          deleteAction: '/api/v1/items/Qualification',
-@endif      
       },
       fields: {
          id: {

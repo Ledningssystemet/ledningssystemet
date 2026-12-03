@@ -59,18 +59,17 @@ class Project extends Model
          {
             foreach(ProjectTypeRiskTemplate::where('project_type_id', $model->project_type_id)->get() as $templateObj)
             {
-               $risk = new ProjectRisk;
-               $risk->name = $templateObj->name;
-               $risk->scenariodescription = $templateObj->scenariodescription;
-               $risk->consequencedescription = $templateObj->consequencedescription;
-               $risk->created_at = date("Y-m-d H:i:s");
-               $risk->updated_at = $risk->created_at;
-               $risk->probability_id = $templateObj->probability_id;
-               $risk->consequence_id = $templateObj->consequence_id;
-               $risk->project_id = $model->id;
-               $risk->riskowner_id = $model->responsible_user_id;
-               $risk->save();
+               ProjectRisk::createFromProjectTemplate($model, $templateObj);
 
+            }
+         }
+
+         // If based on template, create activities
+         if(null != $model->project_type_id)
+         {
+            foreach(ProjectTypeActivity::where('project_type_id', $model->project_type_id)->get() as $templateObj)
+            {
+               ProjectActivity::createFromProjectTemplate($model, $templateObj);
             }
          }
       });

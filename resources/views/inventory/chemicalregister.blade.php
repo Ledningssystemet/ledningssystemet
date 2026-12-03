@@ -47,12 +47,8 @@ $(function(){
 @if(request()->user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Chemical::class))
          createAction: '/api/v1/items/Chemical',
 @endif         
-@if(request()->user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Chemical::class))
          updateAction: '/api/v1/items/Chemical',
-@endif         
-@if(request()->user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Chemical::class))
          deleteAction: '/api/v1/items/Chemical',
-@endif         
       },
       fields: {
          id: {

@@ -80,12 +80,8 @@ $(function(){
 @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\RequirementSource'))
          createAction: '/api/v1/items/RequirementSource',
 @endif
-@if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\RequirementSource'))
          updateAction: '/api/v1/items/RequirementSource',
-@endif
-@if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\RequirementSource'))
          deleteAction: '/api/v1/items/RequirementSource',
-@endif
       },
       fields: {
          id: {
@@ -237,13 +233,9 @@ $(function(){
                               @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Requirement'))
                            createAction: reqsourcedata.record.not_applicable_at ? null : '/api/v1/items/Requirement',
                            @endif
-                              @if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\Requirement'))
                            updateAction: reqsourcedata.record.not_applicable_at ? null : '/api/v1/items/Requirement',
                            reorderAction: reqsourcedata.record.not_applicable_at ? null : '/api/v1/items/Requirement',
-                           @endif
-                              @if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Requirement'))
                            deleteAction: reqsourcedata.record.not_applicable_at ? null : '/api/v1/items/Requirement',
-                           @endif
                         },
                         fields: {
                            requirement_source_id: {

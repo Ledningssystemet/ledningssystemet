@@ -1,4 +1,4 @@
-@php if(Auth::user()->cannot('index', \Ledningssystemet\Ledningssystemet\Models\Site::class)) abort(403); @endphp
+@php abort_unless(auth()->user()->can('appsettings.edit'), 403) @endphp
 @extends('layouts.master')
 
 @section('container')
@@ -56,12 +56,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Site::class))
          createAction: '/api/v1/items/Site',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Site::class))
          updateAction: '/api/v1/items/Site',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Site::class))
          deleteAction: '/api/v1/items/Site',
-@endif
       },
       fields: {
          id: {

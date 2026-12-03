@@ -135,12 +135,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Risk::class))
          createAction: '/api/v1/items/Risk',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Risk::class))
          updateAction: '/api/v1/items/Risk',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Risk::class))
          deleteAction: '/api/v1/items/Risk',
-@endif         
       },
 @include('assessment.risktablefields')      
       formCreated: function(event, data){

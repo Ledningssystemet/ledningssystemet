@@ -24,11 +24,16 @@ class TableController extends Controller
 {
    public function index($model, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
+      // Ensure user is authenticated
+      if (!auth()->check()) {
+         abort(401);
+      }
+
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if (! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure user have correct access
@@ -53,24 +58,24 @@ class TableController extends Controller
 
       $queryBuilder = QueryBuilder::for($query)
          ->allowedFilters(...(
-            method_exists($classname, 'getAllowedFilters')
-               ? $classname::getAllowedFilters()
-               : self::getDefaultAllowedFilters($classname)
+         method_exists($classname, 'getAllowedFilters')
+            ? $classname::getAllowedFilters()
+            : self::getDefaultAllowedFilters($classname)
          ))
          ->allowedSorts(...(
-            method_exists($classname, 'getAllowedSorts')
-               ? $classname::getAllowedSorts()
-               : self::getDefaultAllowedSorts($classname)
+         method_exists($classname, 'getAllowedSorts')
+            ? $classname::getAllowedSorts()
+            : self::getDefaultAllowedSorts($classname)
          ))
          ->allowedFields(...$allowedFields)
          ->allowedIncludes(...(
-            method_exists($classname, 'getAllowedIncludes')
-               ? $classname::getAllowedIncludes()
-               : self::getDefaultAllowedIncludes($classname)
+         method_exists($classname, 'getAllowedIncludes')
+            ? $classname::getAllowedIncludes()
+            : self::getDefaultAllowedIncludes($classname)
          ));
 
       $retval = request()->filled('per_page')
-         ? $queryBuilder->paginate((int) request()->query('per_page'))->appends(request()->query())
+         ? $queryBuilder->paginate((int)request()->query('per_page'))->appends(request()->query())
          : $queryBuilder->get();
 
       // Perform security validation to make sure we do not reveal unauthorized data by applying filtering
@@ -170,7 +175,7 @@ class TableController extends Controller
 
       foreach (self::getVisibleFields($model) as $field) {
          if (self::isRelationPath($field)) {
-           continue;
+            continue;
          }
 
          $allowedFields[] = $field;
@@ -269,7 +274,7 @@ class TableController extends Controller
       }
 
       $visibleFields = array_values(array_unique(array_filter(array_map(
-         static fn ($field) => trim((string) $field),
+         static fn($field) => trim((string)$field),
          explode(',', $modelFields)
       ))));
 
@@ -282,13 +287,13 @@ class TableController extends Controller
          ? $classname::getAllowedFields()
          : self::getDefaultAllowedFields($classname);
       $customFields = [];
-      if (method_exists($classname, 'getCustomProperties') && count(array_filter($visibleFields, static fn ($field) => str_starts_with($field, 'customproperty_')))) {
+      if (method_exists($classname, 'getCustomProperties') && count(array_filter($visibleFields, static fn($field) => str_starts_with($field, 'customproperty_')))) {
          $customFields = $classname::getCustomProperties()
-            ->map(static fn ($property) => 'customproperty_'.$property->id)
+            ->map(static fn($property) => 'customproperty_' . $property->id)
             ->all();
       }
       $allowedResponseFields = array_values(array_unique([...$allowedFields, ...$customFields]));
-      $unknownFields = collect($visibleFields)->reject(static fn ($field) => in_array($field, $allowedResponseFields, true) || in_array($table.'.'.$field, $allowedResponseFields, true));
+      $unknownFields = collect($visibleFields)->reject(static fn($field) => in_array($field, $allowedResponseFields, true) || in_array($table . '.' . $field, $allowedResponseFields, true));
       if ($unknownFields->isNotEmpty()) {
          throw InvalidFieldQuery::fieldsNotAllowed($unknownFields, collect($allowedResponseFields));
       }
@@ -368,10 +373,10 @@ class TableController extends Controller
    public function show($model, $id, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if (! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure item exists
@@ -389,10 +394,10 @@ class TableController extends Controller
    public function create($model, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if (! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure user have correct access
@@ -414,10 +419,10 @@ class TableController extends Controller
    public function update($model, $id, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if (! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure item exists
@@ -442,10 +447,10 @@ class TableController extends Controller
    public function delete($model, $id, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if(! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure item exists
@@ -470,17 +475,17 @@ class TableController extends Controller
    public function customAction($model, $id, $action, $namespace = 'Ledningssystemet\\Ledningssystemet\\Models')
    {
       // Derive classname
-      $classname = !str_contains($model, '\\') && is_subclass_of($namespace.'\\'.$model, Model::class) ? $namespace.'\\'.$model : null;
+      $classname = !str_contains($model, '\\') && is_subclass_of($namespace . '\\' . $model, Model::class) ? $namespace . '\\' . $model : null;
 
       // Ensure class exist
-      if(! $classname)
+      if (!$classname)
          abort(404);
 
       // Ensure item exists
       $retval = $classname::findOrFail($id);
 
       // Ensure function exists
-      if( !property_exists($retval, 'actions') ||
+      if (!property_exists($retval, 'actions') ||
          !is_array($retval->actions) ||
          (false === array_search($action, $retval->actions)))
          abort(404);

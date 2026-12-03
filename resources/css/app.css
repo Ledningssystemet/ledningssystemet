@@ -806,6 +806,7 @@ html .header-nav {
    z-index: 1030;
    border-radius: 5px;
    padding-bottom: 0;
+   width: 250px;
 }
 
 .header-nav .dropdown-item {
@@ -2003,13 +2004,6 @@ html:has(#processcontainer.expanded) {
 
 #me-page .processactivitycontainer a {
    display: block;
-}
-
-#me-page .tab-pane .material-symbols-rounded {
-   float: initial;
-   position: relative;
-   top: 0.2em;
-   margin-left: 5px; margin-right: 5px;
 }
 
 #me-page .nav-link.warning {

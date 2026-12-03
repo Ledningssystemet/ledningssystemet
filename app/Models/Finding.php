@@ -38,7 +38,7 @@ class Finding extends Model
       $retval = [];
       
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Finding::class))
+      if((null != $user) && $user->cannot('create', Finding::class))
          return [];
 
       $departments = null;
@@ -448,7 +448,7 @@ static::creating(function ($model) {
    public function reopen()
    {
       // Ensure correct authorization
-      if(!request()->user()->hasPermissionTo('managementtools.edit'))
+      if(!request()->user()->hasPermissionTo('superadmin.edit'))
          abort(403);
 
       // Ensure the finding is not already open

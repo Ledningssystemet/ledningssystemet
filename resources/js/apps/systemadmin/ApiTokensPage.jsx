@@ -117,7 +117,7 @@ export function Component() {
     return <>
         <div className="mb-3">
             <span className="ls-table inline-flex">
-                <a href="/systemadmin/swagger" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border bg-card hover:bg-surface-hover text-decoration-none">
+                <a href="/systemadmin/swagger" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border bg-card hover:bg-surface-hover text-decoration-none me-2">
                     {t('To the API documentation')}
                 </a>
             </span>

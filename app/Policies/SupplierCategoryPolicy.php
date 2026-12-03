@@ -1,0 +1,45 @@
+<?php
+
+namespace Ledningssystemet\Ledningssystemet\Policies;
+
+use Ledningssystemet\Ledningssystemet\Models\SupplierCategory;
+use Ledningssystemet\Ledningssystemet\Models\User;
+use Ledningssystemet\Ledningssystemet\Support\Modules;
+
+class SupplierCategoryPolicy extends ModelPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return Modules::active('supplier');
+    }
+
+    public function view(User $user, SupplierCategory $model): bool
+    {
+        return Modules::active('supplier');
+    }
+
+    public function create(User $user): bool
+    {
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit']);
+    }
+
+    public function update(User $user, SupplierCategory $model): bool
+    {
+        return Modules::active('supplier') && $user->hasAnyPermission(['appsettings.edit', 'suppliers.edit']);
+    }
+
+    public function delete(User $user, SupplierCategory $model): bool
+    {
+        return $user->can('update', $model);
+    }
+
+    public function restore(User $user, SupplierCategory $model): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, SupplierCategory $model): bool
+    {
+        return false;
+    }
+}

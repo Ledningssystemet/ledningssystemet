@@ -104,12 +104,8 @@
                   @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\Process'))
                createAction: '/api/v1/items/Process',
                @endif
-                  @if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\Process'))
                updateAction: '/api/v1/items/Process',
-               @endif
-                  @if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\Process'))
                deleteAction: '/api/v1/items/Process',
-               @endif
             },
             fields: {
                id: {
@@ -359,9 +355,7 @@
                               paging: false,
                               actions: {
                                  listAction: '/api/v1/items/ProcessActivity?process_id=' + sourcedata.record.id,
-                                 @if(Gate::allows('update', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessActivity'))
                                  updateAction: '/api/v1/items/ProcessActivity',
-                                 @endif
                               },
                               fields: {
                                  process_id: {
@@ -481,7 +475,7 @@
                      return retobj;
                   }
                },
-               @if(Gate::allows('update', 'Ledningssystemet\Ledningssystemet\\Models\\Process'))
+               @if(Gate::allows('create', 'Ledningssystemet\Ledningssystemet\\Models\\Process'))
                editprocess: {
                   sorting: false,
                   edit: false,
@@ -535,12 +529,8 @@
                                     @if(Auth::user()->can('create', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessHref'))
                                  createAction: '/api/v1/items/ProcessHref',
                                  @endif
-                                    @if(Auth::user()->can('update', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessHref'))
                                  updateAction: '/api/v1/items/ProcessHref',
-                                 @endif
-                                    @if(Auth::user()->can('delete', 'Ledningssystemet\Ledningssystemet\\Models\\ProcessHref'))
                                  deleteAction: '/api/v1/items/ProcessHref',
-                                 @endif
                               },
                               fields: {
                                  process_id: {

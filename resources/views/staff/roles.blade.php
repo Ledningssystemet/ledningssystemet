@@ -19,9 +19,7 @@ $(function(){
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\EmployeeRole::class))
          listAction: '/api/v1/items/EmployeeRole',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\EmployeeRole::class))
          updateAction: '/api/v1/items/EmployeeRole',
-@endif
       },
       fields: {
          id: {
@@ -124,12 +122,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
                            createAction:  '/api/v1/items/QualificationRole',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
                            updateAction:  '/api/v1/items/QualificationRole',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Qualification::class))
                            deleteAction:  '/api/v1/items/QualificationRole',
-@endif         
                         },
                         messages: {
                            addNewRecord: '{{ __('Add qualification') }}',
@@ -216,12 +210,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\RoleCompetence::class))
                            createAction:  '/api/v1/items/RoleCompetence',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\RoleCompetence::class))
                            updateAction:  '/api/v1/items/RoleCompetence',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\RoleCompetence::class))
                            deleteAction:  '/api/v1/items/RoleCompetence',
-@endif         
                         },
                         messages: {
                            addNewRecord: '{{ __('Add competence') }}',

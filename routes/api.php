@@ -102,11 +102,22 @@ Route::prefix('v1')->group(function () {
 
     // Save assessment levels
     Route::post('/RiskAssessmentSettings', function () {
-        if (Auth::user()->cannot('update', RiskLevel::class)) {
+        if (Auth::user()->cannot('create', RiskLevel::class)) {
             abort(403);
         }
 
         return (new AssessmentSettingsController)->saverisklevels();
+    });
+
+    Route::get('/listsources/riskowners', function () {
+        Gate::authorize('create', \Ledningssystemet\Ledningssystemet\Models\Risk::class);
+
+        $users = User::whereHas('int_access_groups', function ($query) {
+            $query->whereNotNull('risk_level_id');
+        })->orderBy('name')->get(['id', 'name']);
+
+        return response()->json(collect([['id' => null, 'name' => __('None')]])
+            ->concat($users->map(fn ($user) => ['id' => $user->id, 'name' => $user->name])));
     });
 });
 
@@ -128,7 +139,7 @@ Route::prefix('v1/items')->group(function () {
     Route::delete('/{model}/{id}', [LegacyTableController::class, 'delete'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->name('api.v1.items.delete');
 
     // Custom action call
-    Route::any('/{model}/{id}/{action}', [LegacyTableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly']);
+    Route::any('/{model}/{id}/{action}', [LegacyTableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly'])->name('api.v1.items.custom-action');
 
     // Get object tags
     Route::get('/getTags/{model}/{id}', function ($model, $id) {
@@ -164,36 +175,7 @@ Route::prefix('v1/crud')->group(function () {
     Route::delete('/{model}/{id}', [TableController::class, 'delete'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->name('api.v1.crud.delete');
 
     // Custom action call
-    Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly']);
-});
-
-/* List sources for dropdowns */
-Route::prefix('v1/listsources')->group(function () {
-    Route::get('/departments', function () {
-        $retval = [];
-
-        foreach (Department::all() as $department) {
-            $retval[] = ['id' => $department->id, 'name' => $department->name];
-        }
-
-        return json_encode($retval);
-    });
-});
-
-Route::prefix('v1/listsources')->group(function () {
-    Route::get('/riskowners', function () {
-        $retval = [];
-
-        $retval[] = ['id' => null, 'name' => __('None')];
-
-        foreach (User::all() as $user) {
-            if ($user->risklevel() != null) {
-                $retval[] = ['id' => $user->id, 'name' => $user->name];
-            }
-        }
-
-        return json_encode($retval);
-    });
+    Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly'])->name('api.v1.crud.custom-action');
 });
 
 /* Document controller routes */
@@ -259,3 +241,16 @@ Route::get('/v1/permissions', function () {
       ],
    ]);
 })->middleware(NoStore::class)->name('api.v1.permissions.index');
+
+/* Impersonation routes */
+Route::prefix('v1/impersonation')->group(function () {
+   Route::post('/start/{user}', [\Ledningssystemet\Ledningssystemet\Http\Controllers\ImpersonationController::class, 'start'])
+      ->where('user', '\d+')
+      ->middleware('permission:superadmin.edit')
+      ->name('api.v1.impersonation.start');
+
+   Route::post('/stop', [\Ledningssystemet\Ledningssystemet\Http\Controllers\ImpersonationController::class, 'stop'])
+      ->withoutMiddleware(['usersenabled', 'mfa.enforced'])
+      ->name('api.v1.impersonation.stop');
+
+})->middleware('auth:sanctum');
