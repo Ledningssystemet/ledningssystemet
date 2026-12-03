@@ -207,6 +207,16 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
 
       }
 
+      Route::get('/management/documenteditor/{id}', function ($id) {
+         return redirect()->to(url()->query('/documents/documenteditor/'.$id, request()->query()));
+      });
+      Route::get('/management/documentlibrary', function () {
+         return redirect()->to(url()->query('/documents/documentlibrary', request()->query()));
+      });
+      Route::get('/management/activities', function () {
+         return redirect()->to(url()->query('/assessment/activities', request()->query()));
+      });
+
       Route::get('/documents/documenteditor/{id}', function($id) {
          $libraryDocument = \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('id', $id)->firstOrFail();
 
