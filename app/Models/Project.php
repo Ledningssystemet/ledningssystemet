@@ -79,19 +79,7 @@ class Project extends Model
          {
             foreach(ProjectTypeActivity::where('project_type_id', $model->project_type_id)->get() as $templateObj)
             {
-               $activity = new ProjectActivity;
-               $activity->name = $templateObj->name;
-               $activity->description = $templateObj->description;
-               $activity->startdate = date("Y-m-d", strtotime($model->start_date . " +".$templateObj->start_offset_days." days"));
-               if(null != $templateObj->due_offset_days)
-                  $activity->due = date("Y-m-d", strtotime($activity->startdate . " +".$templateObj->due_offset_days." days"));
-               else
-                  $activity->due = null;
-               $activity->created_at = date("Y-m-d H:i:s");
-               $activity->updated_at = $activity->created_at;
-               $activity->project_id = $model->id;
-               $activity->responsible_user_id = $model->responsible_user_id;
-               $activity->save();
+               ProjectActivity::createFromProjectTemplate($model, $templateObj);
             }
          }
       });
