@@ -16,7 +16,7 @@ class BlockWritesDuringImpersonation
          $isProtectedOperation = $request->routeIs(
             'api.v1.items.custom-action',
             'api.v1.crud.custom-action',
-            'management.documenteditor'
+            'documents.documenteditor'
          );
 
          if (($isMutatingMethod || $isProtectedOperation) && ! $isStopRoute) {
