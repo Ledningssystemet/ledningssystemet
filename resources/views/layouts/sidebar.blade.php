@@ -71,6 +71,15 @@
             </a>
          </li>
       @endif
+      @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
+         <li class="nav-item" id="nav-librarydocument">
+            <a class="nav-link" href="/documents/documentlibrary">
+               <div class="nav-item-status"></div>
+               <span class="nav-icon material-symbols-rounded">docs</span>
+               {{ __("Document library") }}
+            </a>
+         </li>
+      @endif
       <div data-ui-slot="sidebar.groups.top"></div>
       <li class="nav-group">
          <a class="nav-link nav-group-toggle collapsed" data-bs-toggle="collapse" role="button"
@@ -293,6 +302,15 @@
                   </a>
                </li>
             @endif
+            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\Activity::class))
+               <li class="nav-item" id="nav-activity">
+                  <a class="nav-link" href="/assessment/activities">
+                     <div class="nav-item-status"></div>
+                     <span class="nav-icon material-symbols-rounded">pending_actions</span>
+                     {{ __("Activities") }}
+                  </a>
+               </li>
+            @endif
             @if(config('ledningssystemet.exchangeproxy_url'))
                <li class="nav-item" id="nav-forms">
                   <a class="nav-link" href="/assessment/forms">
@@ -397,88 +415,6 @@
                </li>
             @endif
             <div data-ui-slot="sidebar.groups.employee.bottom"></div>
-         </ul>
-      </li>
-      <li class="nav-group">
-         <a class="nav-link nav-group-toggle collapsed" data-bs-toggle="collapse" role="button" href="#management-menu">
-            <div class="nav-group-status"></div>
-            {{ __("Coordination") }}
-         </a>
-         <ul class="nav-group-items collapse" id="management-menu" data-bs-parent="#sidebar">
-            <div data-ui-slot="sidebar.groups.management.top"></div>
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\SupplierCategory::class))
-               <li class="nav-item" id="nav-suppliercategory">
-                  <a class="nav-link" href="/appsettings/suppliercategories">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">category</span>
-                     {{ __("Supplier categories") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ProjectType::class))
-               <li class="nav-item" id="nav-projecttype">
-                  <a class="nav-link" href="/appsettings/projecttypes">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">warning</span>
-                     {{ __("Project types") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\ProjectMeetingAgendaTemplate::class))
-               <li class="nav-item" id="nav-meetingagendatemplate">
-                  <a class="nav-link" href="/appsettings/meetingagendatemplates">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">format_list_bulleted</span>
-                     {{ __("Meeting agendas") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\Activity::class))
-               <li class="nav-item" id="nav-activity">
-                  <a class="nav-link" href="/management/activities">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">pending_actions</span>
-                     {{ __("Activities") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
-               <li class="nav-item" id="nav-librarydocument">
-                  <a class="nav-link" href="/management/documentlibrary">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">docs</span>
-                     {{ __("Document library") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('appsettings.edit'))
-               <li class="nav-item" id="nav-assessmentsettings">
-                  <a class="nav-link" href="/appsettings/assessment">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">tune</span>
-                     {{ __("Assessment settings") }}
-                  </a>
-               </li>
-            @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\Tag::class))
-               <li class="nav-item" id="nav-tag">
-                  <a class="nav-link" href="/appsettings/tags">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">sell</span>
-                     {{ __("Tag collection") }}
-                  </a>
-               </li>
-            @endif
-            @if(config('ledningssystemet.exchangeproxy_url'))
-               <li class="nav-item" id="nav-formtemplates">
-                  <a class="nav-link" href="/appsettings/formtemplates">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">checklist</span>
-                     {{ __("Form templates") }}
-                  </a>
-               </li>
-            @endif
-            <div data-ui-slot="sidebar.groups.management.bottom"></div>
          </ul>
       </li>
 @can('appsettings.edit')

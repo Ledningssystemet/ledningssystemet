@@ -1562,5 +1562,7 @@
     "sustainabilityaspects.read": "View sustainability aspects",
     "systemadministrator.edit": "Manage system settings",
     "Loading page…": "Loading page…",
-    "Please wait while page is loading.": "Please wait while page is loading."
+    "Please wait while page is loading.": "Please wait while page is loading.",
+    "documents.read": "View document library",
+    "documents.edit": "Manage document library"
 }

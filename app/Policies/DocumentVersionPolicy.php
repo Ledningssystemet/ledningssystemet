@@ -9,14 +9,18 @@ class DocumentVersionPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+       if($user->hasAnyPermission(['documents.read', 'documents.edit'])) {
+           return true;
+       }
+
+       return request()->has('approver_id') && ($user->id == request()->input('approver_id'));
     }
 
     public function view(User $user, DocumentVersion $model): bool
     {
         return $user->id == $model->approver_id
             || $user->id == $model->int_library_document->responsible_user_id
-            || $user->hasAnyPermission(['appsettings.edit']);
+            || $user->hasAnyPermission(['documents.read', 'documents.edit']);
     }
 
     public function create(User $user): bool
@@ -26,7 +30,7 @@ class DocumentVersionPolicy extends ModelPolicy
 
     public function update(User $user, DocumentVersion $model): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit'])
+        return $user->hasAnyPermission(['documents.edit'])
             || $model->int_library_document->responsible_user_id == $user->id;
     }
 

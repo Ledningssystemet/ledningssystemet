@@ -10,7 +10,10 @@ class ActivityPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+       if( $user->hasAnyPermission(['appsettings.edit'])) {
+            return true;
+        }
+       return request()->has('showmyonly') && (1 == intval(request()->input('showmyonly')));
     }
 
     public function view(User $user, Activity $model): bool

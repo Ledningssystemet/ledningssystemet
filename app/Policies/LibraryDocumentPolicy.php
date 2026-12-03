@@ -9,28 +9,33 @@ class LibraryDocumentPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+       if($user->hasAnyPermission(['documents.read', 'documents.edit'])) {
+           return true;
+       }
+
+       return request()->has('responsible_user_id') && ($user->id == request()->input('responsible_user_id'));
     }
 
     public function view(User $user, LibraryDocument $model): bool
     {
-        return true;
+        return $user->hasAnyPermission(['documents.read', 'documents.edit']) || ($user->id == $model->responsible_user_id);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit']);
+        return $user->hasAnyPermission(['documents.edit']);
     }
 
     public function update(User $user, LibraryDocument $model): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit'])
+        return $user->hasAnyPermission(['documents.edit'])
             || $user->id == $model->responsible_user_id;
     }
 
     public function delete(User $user, LibraryDocument $model): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit']);
+        return $user->hasAnyPermission(['documents.edit'])
+            || $user->id == $model->responsible_user_id;
     }
 
     public function restore(User $user, LibraryDocument $model): bool

@@ -1750,5 +1750,8 @@
    "Please wait while page is loading.": "Vänligen vänta medan sidan laddas.",
    "Add new record": "Lägg till ny post",
    "Start offset (days)": "Startdatum (dagar)",
-   "Due offset (days)": "Förfallodatum förskjutning (dagar)"
+   "Due offset (days)": "Förfallodatum förskjutning (dagar)",
+   "New activities cannot be created anymore. Please create a new project instead and add activities to that project.": "Nya aktiviteter kan inte längre skapas. Skapa istället ett nytt projekt och lägg till aktiviteter i det.",
+   "documents.read": "Visa dokumentbibliotek",
+   "documents.edit": "Hantera dokumentbibliotek"
 }

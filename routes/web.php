@@ -99,7 +99,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::middleware(ModuleEnabled::class.':staff')->group(function () {
          Route::get('/user/me', function() { return view('user.me'); }); // User info page
       });
-      Route::get('/user/activities', function() { return view('user.activities'); }); // Display activities
+      Route::get('/user/activities', function() { return view('assessment.activities'); }); // Display activities
       Route::get('/user/controlactions', function() { return view('user.controlactions'); }); // Display actions
       Route::get('/user/documents', function() { return view('user.documents'); }); // Display actions
 
@@ -138,6 +138,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       /**
       * Assessment routes
       */
+      Route::get('/assessment/activities', function() { return view('assessment.activities'); }); // Display activities
       Route::get('/assessment/riskregister', function() { return view('assessment.riskregister'); }); // Display risk register
       Route::get('/assessment/findings', function() { return view('assessment.findings'); }); // Display findings
       Route::get('/assessment/incidents', function() { return view('assessment.incidents'); }); // Display incidents
@@ -175,8 +176,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       /**
       * Management routes
       */
-      Route::get('/management/activities', function() { return view('management.activities'); }); // Display activities
-      Route::get('/management/documentlibrary', function() { return view('management.documentlibrary'); }); // Display document library
+      Route::get('/documents/documentlibrary', function() { return view('documents.documentlibrary'); }); // Display document library
 
       /**
        * Application settings routes
@@ -207,7 +207,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
 
       }
 
-      Route::get('/management/documenteditor/{id}', function($id) {
+      Route::get('/documents/documenteditor/{id}', function($id) {
          $libraryDocument = \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('id', $id)->firstOrFail();
 
          // Ensure correct contenttype
@@ -243,8 +243,8 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
             $version = $newversion;
          }
 
-         return view('management.documenteditor', ['document' => $version]);
-      })->name('management.documenteditor'); // Display Document editor
+         return view('documents.documenteditor', ['document' => $version]);
+      })->name('documents.documenteditor'); // Display Document editor
 
       /**
       * System admin routes

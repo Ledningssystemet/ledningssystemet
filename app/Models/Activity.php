@@ -70,6 +70,10 @@ class Activity extends Model
    {
       parent::boot();
 
+      static::creating(function ($model) {
+         abort(400, __("New activities cannot be created anymore. Please create a new project instead and add activities to that project."));
+      });
+
       static::saving(function ($model) {
          $user = auth()->user();
          $originalProjectId = $model->getOriginal('project_id');

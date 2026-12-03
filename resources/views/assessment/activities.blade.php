@@ -23,8 +23,7 @@ $(function() {
          },
       },
       actions: {
-         listAction: '/api/v1/items/Activity?showmyonly=1',
-         createAction: '/api/v1/items/Activity',
+         listAction: '/api/v1/items/Activity<?php if(request()->url() == url('/user/activities')) { echo '?showmyonly=1'; } ?>',
          updateAction: '/api/v1/items/Activity',
          deleteAction: '/api/v1/items/Activity',
       },
@@ -205,6 +204,9 @@ $(function() {
    $('#tableContainer').jtable('load');
 });
 </script>
-
+<div class="alert alert-info" role="alert">
+   <span class="material-symbols-rounded me-2">info</span>
+   {{ __('New activities cannot be created anymore. Please create a new project instead and add activities to that project.') }}
+</div>
 <div id="tableContainer"></div>
 @endsection
