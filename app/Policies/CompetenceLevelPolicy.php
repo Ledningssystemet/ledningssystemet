@@ -21,7 +21,7 @@ class CompetenceLevelPolicy extends ModelPolicy
     public function create(User $user): bool
     {
         return Modules::active('staff')
-            && $user->hasAnyPermission(['employeemanagement.edit', 'subordinateemployeemenagement.edit']);
+            && $user->hasAnyPermission(['employeemanagement.edit']);
     }
 
     public function update(User $user, CompetenceLevel $model): bool
