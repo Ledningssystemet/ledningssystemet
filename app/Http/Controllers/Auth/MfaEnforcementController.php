@@ -24,6 +24,8 @@ class MfaEnforcementController extends Controller
 
         return response()->view('auth.react-shell', ['props' => [
             'screen' => 'mfa-enforcement',
+            'impersonationStopUrl' => session()->has('impersonator_id') ? route('api.v1.impersonation.stop') : null,
+            'csrfToken' => csrf_token(),
             'pageClass' => 'login',
             'mfaEnabled' => true,
             'formAction' => route('two-factor.enable'),
@@ -46,6 +48,8 @@ class MfaEnforcementController extends Controller
                 'setupComplete' => __('MFA is ready. Redirecting you into the system...'),
                 'genericError' => __('Something went wrong. Please try again.'),
                 'keepAliveWarning' => __('Connection to session keep-alive failed. Your session may expire.'),
+                'impersonationMfaMessage' => __('This user must configure MFA before continuing. Stop impersonation to return to your account.'),
+                'stopImpersonation' => __('Stop impersonation'),
             ],
             'fortifyStatuses' => [
                 'enabled' => Fortify::TWO_FACTOR_AUTHENTICATION_ENABLED,

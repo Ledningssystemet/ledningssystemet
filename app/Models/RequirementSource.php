@@ -37,7 +37,7 @@ class RequirementSource extends Model
          return [];
             
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', RequirementSource::class))
+      if((null != $user) && $user->cannot('create', RequirementSource::class))
          return [];
       
       $count = (null == $department) ? RequirementSource::whereNull('not_applicable_at')->whereNull('responsible_user_id')->count() : 0;

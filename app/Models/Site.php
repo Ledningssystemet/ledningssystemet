@@ -31,7 +31,7 @@ class Site extends Model
     /* Retrieve status for the entire collection of objects */
     public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
     {
-        if (($user != null) && $user->cannot('update', Site::class)) {
+        if (($user != null) && $user->cannot('create', Site::class)) {
             return [];
         }
 

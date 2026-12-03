@@ -7,7 +7,7 @@ use Ledningssystemet\Ledningssystemet\Models\Project;
 use Ledningssystemet\Ledningssystemet\Models\ProjectMeetingMention;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
-class ProjectItemPolicy
+class ProjectItemPolicy extends ModelPolicy
 {
     /**
      * Determine whether the user can view any models.

@@ -181,6 +181,9 @@
 .ms-1{
    margin-inline-start: 0.25rem !important;
 }
+.ms-2{
+   margin-inline-start: 0.5rem !important;
+}
 .ms-auto{
    margin-inline-start: auto !important;
 }
@@ -261,6 +264,9 @@
 }
 .max-h-\[90vh\]{
    max-height: 90vh !important;
+}
+.max-h-\[min\(20rem\2c var\(--radix-popover-content-available-height\)\)\]{
+   max-height: min(20rem, var(--radix-popover-content-available-height)) !important;
 }
 .min-h-\[34px\]{
    min-height: 34px !important;
@@ -1080,4 +1086,3 @@
       padding: 3.5rem !important;
    }
 }
-

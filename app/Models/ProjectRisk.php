@@ -17,6 +17,8 @@ class ProjectRisk extends Model
 {
     use DefersRelationAttributeSync, HasCustomProperties, HasMessages, HasNotifications, HasTags;
 
+    private bool $initializingFromTemplate = false;
+
     protected $appends = [
         'access',
         'status',
@@ -79,6 +81,27 @@ class ProjectRisk extends Model
         return $plural ? __('Project risks') : __('Project risk');
     }
 
+    public static function createFromProjectTemplate(Project $project, ProjectTypeRiskTemplate $template): self
+    {
+        if (! $project->wasRecentlyCreated || $project->project_type_id != $template->project_type_id) {
+            abort(403);
+        }
+
+        $risk = new self;
+        $risk->name = $template->name;
+        $risk->scenariodescription = $template->scenariodescription;
+        $risk->consequencedescription = $template->consequencedescription;
+        $risk->probability_id = $template->probability_id;
+        $risk->consequence_id = $template->consequence_id;
+        $risk->project_id = $project->id;
+        $risk->riskowner_id = $project->responsible_user_id;
+        $risk->initializingFromTemplate = true;
+        $risk->save();
+        $risk->initializingFromTemplate = false;
+
+        return $risk;
+    }
+
     protected static function boot(): void
     {
         parent::boot();
@@ -87,7 +110,7 @@ class ProjectRisk extends Model
             Validator::make($risk->toArray(), $risk->getValidationRules())->validate();
 
             $project = $risk->int_project;
-            if (auth()->user() && $project && ! $project->canWrite(auth()->user())) {
+            if (! $risk->initializingFromTemplate && auth()->user() && $project && ! $project->canWrite(auth()->user())) {
                 abort(403);
             }
             if ($project?->archived_at) {

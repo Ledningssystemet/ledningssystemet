@@ -15,6 +15,8 @@ class ProjectActivity extends Model
 {
     protected ?array $riskIdsToSync = null;
 
+    private bool $initializingFromTemplate = false;
+
     protected $appends = ['access', 'risks'];
 
     protected $visible = [
@@ -31,6 +33,28 @@ class ProjectActivity extends Model
     public static function getPrettyName($plural = false)
     {
         return $plural ? __('Project activities') : __('Project activity');
+    }
+
+    public static function createFromProjectTemplate(Project $project, ProjectTypeActivity $template): self
+    {
+        if (! $project->wasRecentlyCreated || $project->project_type_id != $template->project_type_id) {
+            abort(403);
+        }
+
+        $activity = new self;
+        $activity->name = $template->name;
+        $activity->description = $template->description;
+        $activity->startdate = date('Y-m-d', strtotime($project->start_date.' +'.$template->start_offset_days.' days'));
+        $activity->due = $template->due_offset_days !== null
+            ? date('Y-m-d', strtotime($activity->startdate.' +'.$template->due_offset_days.' days'))
+            : null;
+        $activity->project_id = $project->id;
+        $activity->responsible_user_id = $project->responsible_user_id;
+        $activity->initializingFromTemplate = true;
+        $activity->save();
+        $activity->initializingFromTemplate = false;
+
+        return $activity;
     }
 
     public function save(array $options = [])
@@ -59,7 +83,7 @@ class ProjectActivity extends Model
             Validator::make($activity->getAttributes(), $activity->getValidationRules())->validate();
 
             $project = Project::findOrFail($activity->project_id);
-            if (auth()->user() && ! $project->canWrite(auth()->user())) {
+            if (! $activity->initializingFromTemplate && auth()->user() && ! $project->canWrite(auth()->user())) {
                 abort(403);
             }
             if ($project->archived_at) {

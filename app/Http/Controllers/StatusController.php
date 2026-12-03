@@ -34,7 +34,7 @@ class StatusController extends Controller
                continue;
 
             // Ensure authorized
-            if (auth()->user()->cannot('index', $classname))
+            if (auth()->user()->cannot('viewAny', $classname))
                continue;
 
             // Get status

@@ -164,12 +164,8 @@
                   @if(request()->user()->can('create', \Ledningssystemet\Ledningssystemet\Models\InformationType::class))
                createAction: '/api/v1/items/InformationType',
                @endif
-                  @if(request()->user()->can('update', \Ledningssystemet\Ledningssystemet\Models\InformationType::class))
                updateAction: '/api/v1/items/InformationType',
-               @endif
-                  @if(request()->user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\InformationType::class))
                deleteAction: '/api/v1/items/InformationType',
-               @endif
             },
             fields: {
                id: {

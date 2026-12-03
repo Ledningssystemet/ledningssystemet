@@ -549,9 +549,7 @@ $(function(){
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            listAction: '/api/v1/items/Competence?user_id='+sourcedata.record.id,
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\CompetenceLevel::class))
                            updateAction:  '/api/v1/items/Competence',
-@endif         
                         },
                         fields: {
                            user_id: {
@@ -628,7 +626,6 @@ $(function(){
                                  return '<hr />';
                               }
                            },
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Competence::class))
                            clearassessment: {
                               sorting: false,
                               edit: false,
@@ -655,7 +652,6 @@ $(function(){
                                     });
                                  }   
                            },
-@endif
                         },
                         recordUpdated: function(event, data) {
                            $('#tableContainer').jtable('reloadRow', $('#jtable-body-roleslist > .jtable-data-row[data-record-key="'+sourcedata.record.id+'"]'), function(){

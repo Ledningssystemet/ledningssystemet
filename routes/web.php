@@ -99,7 +99,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::middleware(ModuleEnabled::class.':staff')->group(function () {
          Route::get('/user/me', function() { return view('user.me'); }); // User info page
       });
-      Route::get('/user/activities', function() { return view('user.activities'); }); // Display activities
+      Route::get('/user/activities', function() { return view('assessment.activities'); }); // Display activities
       Route::get('/user/controlactions', function() { return view('user.controlactions'); }); // Display actions
       Route::get('/user/documents', function() { return view('user.documents'); }); // Display actions
 
@@ -138,6 +138,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       /**
       * Assessment routes
       */
+      Route::get('/assessment/activities', function() { return view('assessment.activities'); }); // Display activities
       Route::get('/assessment/riskregister', function() { return view('assessment.riskregister'); }); // Display risk register
       Route::get('/assessment/findings', function() { return view('assessment.findings'); }); // Display findings
       Route::get('/assessment/incidents', function() { return view('assessment.incidents'); }); // Display incidents
@@ -175,33 +176,48 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       /**
       * Management routes
       */
-      Route::get('/management/activityflowtemplates', function() { return view('management.activityflowtemplates'); }); // Display activity flow templates
-      Route::get('/management/activityflow', function() { return view('management.activityflow'); }); // Display activity flow
-      Route::get('/management/activities', function() { return view('management.activities'); }); // Display activities
-      Route::get('/management/documentlibrary', function() { return view('management.documentlibrary'); }); // Display document library
-      Route::get('/management/assessment', function() { return view('management.assessment'); }); // Display assessment settings
-      Route::get('/management/tags', function() { return view('management.tags'); }); // Display tags
-      Route::get('/management/suppliercategories', function() { return view('management.suppliercategories'); }); // Display supplier categories
-      Route::get('/management/projecttypes', function() { return view('management.projecttypes'); }); // Display project types
-      Route::get('/management/meetingagendatemplates', function() { return view('management.meetingagendatemplates'); }); // Display meeting agenda templates
-      Route::redirect('/management/riskprojecttypes', '/management/projecttypes', 302);
+      Route::get('/documents/documentlibrary', function() { return view('documents.documentlibrary'); }); // Display document library
+
+      /**
+       * Application settings routes
+       */
+      Route::get('/appsettings/sites', function() { return view('appsettings.sites'); }); // Display sites
+      Route::get('/appsettings/departments', function() { return view('appsettings.departments'); }); // Display departments
+      Route::get('/appsettings/roles', function() { return view('appsettings.roles'); }); // Display roles
+      Route::get('/appsettings/customproperties', function() { return view('appsettings.customproperties'); }); // Display custom properties
+      Route::get('/appsettings/suppliercategories', function() { return view('appsettings.suppliercategories'); }); // Display supplier categories
+      Route::get('/appsettings/projecttypes', function() { return view('appsettings.projecttypes'); }); // Display project types
+      Route::get('/appsettings/meetingagendatemplates', function() { return view('appsettings.meetingagendatemplates'); }); // Display meeting agenda templates
+      Route::get('/appsettings/assessment', function() { return view('appsettings.assessment'); }); // Display assessment settings
+      Route::get('/appsettings/tags', function() { return view('appsettings.tags'); }); // Display tags
+
 
       if(config('ledningssystemet.exchangeproxy_url')) {
-         Route::get('/management/formtemplates', function () {
-            return view('management.formtemplates');
+         Route::get('/appsettings/formtemplates', function () {
+            return view('appsettings.formtemplates');
          }); // Display form templates
 
-         Route::get('/management/formtemplate/{formtemplate}', function (Ledningssystemet\Ledningssystemet\Models\FormTemplate $formtemplate) {
+         Route::get('/appsettings/formtemplate/{formtemplate}', function (Ledningssystemet\Ledningssystemet\Models\FormTemplate $formtemplate) {
             // Return blade view with form template
             if(auth()->user()->cannot('view', $formtemplate))
                abort(403);
 
-            return view('management.formtemplate', ['template' => $formtemplate]);
+            return view('appsettings.formtemplate', ['template' => $formtemplate]);
          });
 
       }
 
-      Route::get('/management/documenteditor/{id}', function($id) {
+      Route::get('/management/documenteditor/{id}', function ($id) {
+         return redirect()->to(url()->query('/documents/documenteditor/'.$id, request()->query()));
+      });
+      Route::get('/management/documentlibrary', function () {
+         return redirect()->to(url()->query('/documents/documentlibrary', request()->query()));
+      });
+      Route::get('/management/activities', function () {
+         return redirect()->to(url()->query('/assessment/activities', request()->query()));
+      });
+
+      Route::get('/documents/documenteditor/{id}', function($id) {
          $libraryDocument = \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('id', $id)->firstOrFail();
 
          // Ensure correct contenttype
@@ -237,8 +253,8 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
             $version = $newversion;
          }
 
-         return view('management.documenteditor', ['document' => $version]);
-      }); // Display Document editor
+         return view('documents.documenteditor', ['document' => $version]);
+      })->name('documents.documenteditor'); // Display Document editor
 
       /**
       * System admin routes

@@ -33,7 +33,7 @@ class Activity extends Model
          return [];
       
       $count = Activity::whereNull('responsible_user_id')->count();
-      if(!$personalOnly && (null != auth()->user()) && auth()->user()->hasAnyPermission(['managementtools.edit']) && ($count > 0))
+      if(!$personalOnly && (null != auth()->user()) && auth()->user()->hasAnyPermission(['appsettings.edit']) && ($count > 0))
          $retval[] = ['level' => 'danger', 'count' => $count, 'text' => Activity::getPrettyName($count > 1).' '.__("without assignment"), 'url' => ((($user != null) && $user->can('index',  get_called_class())) || (($user == null) && (null != auth()->user()) && (auth()->user()->can('index', get_called_class())))) ? url()->query('/management/activities') : null, 'personal' => false];
       
       
@@ -70,6 +70,10 @@ class Activity extends Model
    {
       parent::boot();
 
+      static::creating(function ($model) {
+         abort(400, __("New activities cannot be created anymore. Please create a new project instead and add activities to that project."));
+      });
+
       static::saving(function ($model) {
          $user = auth()->user();
          $originalProjectId = $model->getOriginal('project_id');
@@ -97,38 +101,8 @@ class Activity extends Model
                abort(403);
          }
       });
-      
-      static::saved(function ($model) {
-         // Check if pending activities need to start when this activity is finished
-         if($model->wasChanged('completed_at') && $model->completed_at && (null != $model->activity_flow_id))
-         {
-            foreach(PendingActivity::where('dependant_activity_id', $model->id)->get() as $obj)
-            {
-               // Create new activity from pending activity
-               $templateitem = $obj->int_activity_flow_template_item;
-               $act = new Activity();
-               $act->name = $templateitem->name;
-               $act->description = $obj->description;
-               $act->responsible_user_id = $obj->responsible_user_id;
-               $act->activity_flow_id = $obj->activity_flow_id;
-               $act->activity_flow_template_item_id = $obj->activity_flow_template_item_id;
-               $act->due = date("Y-m-d", strtotime("+".$templateitem->dueoffsetdays." DAYS"));
-               $act->save();
-               
-               // Update all pending activities depending on this pending activity
-               PendingActivity::where('dependant_pending_activity_id', $obj->id)->update(['dependant_pending_activity_id' => null, 'dependant_activity_id' => $act->id]);
-               
-               // Delete the pending activity
-               $obj->delete();
-            }
-         }
-      });
-      
-      // Prevent deletion of activities being part of a flow
-      static::deleting(function ($model) {
-         if($model->activity_flow_id)
-            abort(400, __("You may not delete an activity that is part of an activity flow"));
 
+      static::deleting(function ($model) {
          if ($model->project_id && $model->int_project?->archived_at)
             abort(400, __("You cannot delete activities for an archived project"));
       });
@@ -143,7 +117,6 @@ class Activity extends Model
       'messagecount',
       'intervaltypetext',
       'status',
-      'activity_flow_name',
    ];
 
    public function getAccessAttribute($user = null)
@@ -188,12 +161,6 @@ class Activity extends Model
    {
       return __(strtolower($this->intervaltype));
    }
-   
-   public function getActivityFlowNameAttribute()
-   {
-      return (null == $this->activity_flow_id) ? "" : $this->int_activity_flow->name;
-   }
-
 
    /**
     * The attributes that shall be visible during serialization.
@@ -214,8 +181,6 @@ class Activity extends Model
       'estimated_cost',
       'messagecount',
       'intervaltypetext',
-      'activity_flow_id',
-      'activity_flow_name',
       'status',
    ];
 
@@ -263,7 +228,7 @@ class Activity extends Model
       $returnCollection = (__CLASS__)::when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
             $query->where('name', 'LIKE', '%'.request()->input('search').'%');
          })
-         ->when(!$user->hasAnyPermission(['managementtools.edit']) || (1 == intval(request()->input('showmyonly', 0))), function (Builder $query) use ($user) {
+         ->when(!$user->hasAnyPermission(['appsettings.edit']) || (1 == intval(request()->input('showmyonly', 0))), function (Builder $query) use ($user) {
             $query->where('responsible_user_id', $user->id);
          })
          ->when((0 == request()->input('showcompleted', 0)), function (Builder $query) {
@@ -308,12 +273,7 @@ class Activity extends Model
    {
       return $this->belongsTo(Project::class, 'project_id');
    }
-    
-   public function int_activity_flow() : BelongsTo
-   {
-      return $this->belongsTo(ActivityFlow::class, 'activity_flow_id');
-   }   
-   
+
    /**
     * Completed
     */

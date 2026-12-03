@@ -68,12 +68,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Control::class))
          createAction: '/api/v1/items/Control',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Control::class))
          updateAction: '/api/v1/items/Control',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Control::class))
          deleteAction: '/api/v1/items/Control',
-@endif         
       },
       fields: {
          id: {
@@ -252,13 +248,11 @@ $(function(){
             display: function (sourcedata) {
                var actions = {listAction: '/api/v1/items/ControlAction?showhandled=1&control=' + sourcedata.record.id};
 
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\ControlAction::class))
                if (!sourcedata.record.finished_at) {
                   actions.createAction = '/api/v1/items/ControlAction';
                   actions.updateAction = '/api/v1/items/ControlAction';
                   actions.deleteAction = '/api/v1/items/ControlAction';
                }
-@endif
                var retobj = $('<button />')
                   .addClass('btn btn-outline-primary btn-sm')
                   .text('{{ __('Actions') }}')

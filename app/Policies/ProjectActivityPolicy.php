@@ -8,7 +8,7 @@ use Ledningssystemet\Ledningssystemet\Models\ProjectActivity;
 use Ledningssystemet\Ledningssystemet\Models\RecurringProjectActivity;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
-class ProjectActivityPolicy
+class ProjectActivityPolicy extends ModelPolicy
 {
     /**
      * Determine whether the user can view any models.

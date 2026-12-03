@@ -42,7 +42,7 @@ export function MultiSelect({ label, options, value, onChange, id, emptyLabel = 
       </Popover.Anchor>
       <Popover.Portal>
         <div className="ls-table">
-        <Popover.Content align="start" sideOffset={4} className="z-[60] w-[var(--radix-popover-trigger-width)] rounded-md border bg-popover p-1 shadow-lg">
+        <Popover.Content align="start" sideOffset={4} collisionPadding={8} className="z-[60] max-h-[min(20rem,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
           {normalizedOptions.map((option) => (
             <label key={option.value} className={`flex items-center gap-2 rounded px-2 py-1.5 text-sm ${option.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent"}`}>
               <Checkbox.Root disabled={option.disabled} checked={value.includes(option.value)} onCheckedChange={() => toggle(option.value)} aria-label={option.label} className="flex h-4 w-4 items-center justify-center rounded border border-input bg-card data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground">

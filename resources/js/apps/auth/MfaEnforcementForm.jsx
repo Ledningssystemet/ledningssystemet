@@ -12,7 +12,22 @@ export function MfaEnforcementForm({ props }) {
     const [loadingSetup, setLoadingSetup] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [localErrors, setLocalErrors] = useState([]);
+    const [stopping, setStopping] = useState(false);
     const canConfirm = verificationCode.trim().length === 6;
+
+    const stopImpersonation = async () => {
+        setStopping(true);
+        setLocalErrors([]);
+        try {
+            await window.axios.post(props.impersonationStopUrl, {}, {
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': props.csrfToken },
+            });
+            window.location.assign('/');
+        } catch (error) {
+            setLocalErrors([props.texts.genericError]);
+            setStopping(false);
+        }
+    };
 
     const startSetup = async () => {
         setLoadingSetup(true);
@@ -84,10 +99,14 @@ export function MfaEnforcementForm({ props }) {
     return (
         <>
             <div className={warningClass} role="alert">
-                {props.texts.message}
+                {props.impersonationStopUrl ? props.texts.impersonationMfaMessage : props.texts.message}
             </div>
             <AlertList errors={localErrors} status={''} />
-            {!setupStarted ? (
+            {props.impersonationStopUrl ? (
+                <button className={primaryButtonClass} type="button" onClick={stopImpersonation} disabled={stopping}>
+                    {props.texts.stopImpersonation}
+                </button>
+            ) : !setupStarted ? (
                 <button className={primaryButtonClass} type="button" onClick={startSetup} disabled={loadingSetup}>
                     {props.texts.action}
                 </button>

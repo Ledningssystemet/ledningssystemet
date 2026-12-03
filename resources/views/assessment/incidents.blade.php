@@ -49,12 +49,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
          createAction: '/api/v1/items/Incident',
 @endif         
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
          updateAction: '/api/v1/items/Incident',
-@endif         
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
          deleteAction: '/api/v1/items/Incident',
-@endif         
       },
       fields: {
          name: {
@@ -152,7 +148,6 @@ $(function(){
                return $('<hr />'); 
             }
          },
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
          commands: {
             sorting: false,
             edit: false,
@@ -181,7 +176,6 @@ $(function(){
                }
             }
          },
-@endif         
          incidentlogs: {
             title: '',
             type: 'command',
@@ -200,14 +194,12 @@ $(function(){
                var actions = {};
                
                actions.listAction ='/api/v1/items/IncidentLog?incident_id='+sourcedata.record.id;
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
                if(!sourcedata.record.finished_at)
                {
                   actions.createAction = '/api/v1/items/IncidentLog';
                   actions.updateAction = '/api/v1/items/IncidentLog';
                   actions.deleteAction = '/api/v1/items/IncidentLog';
                }
-@endif               
                retobj.click(function () {
                   if(retobj.closest('.accordion-body').find('#logstable').length)
                   {
@@ -286,14 +278,12 @@ $(function(){
                   
                var actions = { listAction: '/api/v1/items/ControlAction?incident='+sourcedata.record.id };
                
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Incident::class))
                if(!sourcedata.record.finished_at)
                {
                   actions.createAction = '/api/v1/items/ControlAction?incident_id='+sourcedata.record.id;
                   actions.updateAction = '/api/v1/items/ControlAction?incident_id='+sourcedata.record.id;
                   actions.deleteAction = '/api/v1/items/ControlAction?incident_id='+sourcedata.record.id;
                }
-@endif                  
                retobj.click(function () {
                   if(retobj.closest('.accordion-body').find('#actionstable').length)
                   {

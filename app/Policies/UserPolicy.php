@@ -1,0 +1,43 @@
+<?php
+
+namespace Ledningssystemet\Ledningssystemet\Policies;
+
+use Ledningssystemet\Ledningssystemet\Models\User;
+
+class UserPolicy extends ModelPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function view(User $user, User $model): bool
+    {
+        return $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function update(User $user, User $model): bool
+    {
+        return $user->hasAnyPermission(['systemadministrator.edit']);
+    }
+
+    public function delete(User $user, User $model): bool
+    {
+        return $user->can('update', $model);
+    }
+
+    public function restore(User $user, User $model): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, User $model): bool
+    {
+        return false;
+    }
+}

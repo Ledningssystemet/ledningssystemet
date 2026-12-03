@@ -80,12 +80,8 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          createAction: '/api/v1/items/Finding',
 @endif
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          updateAction: '/api/v1/items/Finding',
-@endif
-@if(Auth::user()->can('delete', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          deleteAction: '/api/v1/items/Finding',
-@endif
       },
       fields: {
          name: {
@@ -208,9 +204,7 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
             create: true,
             options: [
                   @foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->select(['id', 'name'])->get()->each->setAppends([]) as $obj)
-                  @if($obj->can('update', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
                { Value: {{ $obj->id }}, DisplayText: <?php echo(json_encode($obj->name)); ?>},
-               @endif
                @endforeach
             ],
             required: true,
@@ -333,7 +327,6 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
                return $('<hr />');
             }
          },
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
          commands: {
             sorting: false,
             edit: false,
@@ -361,7 +354,7 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
                }
                else
                {
-@if(Auth::user()->can('managementtools.edit'))
+@if(Auth::user()->can('superadmin.edit'))
                   return $('<button />')
                      .addClass('btn btn-outline-primary btn-sm')
                      .text('{{ __('Reopen finding') }}')
@@ -382,7 +375,6 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
                }
             }
          },   
-@endif         
          actions: {
             title: '',
             type: 'command',
@@ -394,14 +386,12 @@ if(\Ledningssystemet\Ledningssystemet\Support\Modules::active('supplier'))
             display: function (sourcedata) {
                var actions = { listAction: '/api/v1/items/ControlAction?showhandled=1&finding='+sourcedata.record.id };
                
-@if(Auth::user()->can('update', \Ledningssystemet\Ledningssystemet\Models\Finding::class))
                if(!sourcedata.record.finished_at)
                {
                   actions.createAction = '/api/v1/items/ControlAction?finding_id='+sourcedata.record.id;
                   actions.updateAction = '/api/v1/items/ControlAction?finding_id='+sourcedata.record.id;
                   actions.deleteAction = '/api/v1/items/ControlAction?finding_id='+sourcedata.record.id;
                }
-@endif
                var retobj = $('<button />')
                   .addClass('btn btn-outline-primary btn-sm')
                   .text('{{ __('Actions') }}')

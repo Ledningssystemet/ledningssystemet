@@ -32,7 +32,7 @@ class LibraryDocument extends Model
          return [];
 
       // Don't report if user cannot perform any changes anyway
-      if ((null != $user) && $user->cannot('update', LibraryDocument::class))
+      if ((null != $user) && $user->cannot('create', LibraryDocument::class))
          return [];
 
       // Unassigned documents

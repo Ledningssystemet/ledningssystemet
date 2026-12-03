@@ -35,7 +35,7 @@ class Incident extends Model
          return [];
       
       // Don't report if user cannot perform any changes anyway
-      if((null != $user) && $user->cannot('update', Incident::class))
+      if((null != $user) && $user->cannot('create', Incident::class))
          return [];
       
       $count = $user ? Incident::where('responsible_user_id', $user->id)->whereNull('finished_at')->count() : Incident::whereNull('finished_at')->count();

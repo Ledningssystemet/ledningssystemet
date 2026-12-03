@@ -23,14 +23,6 @@ class PersonalAccessToken extends Model
 {
       public static function getPrettyName($plural = false){ if($plural) { return __("Personal access tokens"); } else { return __("Personal access token"); }}
 
-   /* Retrieve status for the entire collection of objects */
-   public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
-   {
-      $retval = [];
-
-      return $retval;
-   }
-
    /**
     * Bootstrap any application services.
     *
@@ -100,24 +92,6 @@ class PersonalAccessToken extends Model
    protected $casts = [
    ];
    
-   /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      $returnCollection = (__CLASS__)::when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
-            $query->where('name', 'LIKE', '%'.request()->input('search').'%');
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->orderBy('name');
-         
-      if(request()->input('hidechecked', 0) && (new (__CLASS__))->status)  { return $returnCollection->get()->filter(function($item) { return ($item->status['level'] != 'info'); }); }
-         
-      return $returnCollection->paginate(request()->query('per_page'));
-   }
-
    public static function createFromRequest(Request $request)
    {
       $attributes = Validator::make($request->all(), [
