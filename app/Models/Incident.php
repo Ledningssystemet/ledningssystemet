@@ -2,6 +2,7 @@
 
 namespace Ledningssystemet\Ledningssystemet\Models;
 
+use Illuminate\Support\Facades\DB;
 use Ledningssystemet\Ledningssystemet\Traits\HasCustomProperties;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -133,7 +134,7 @@ class Incident extends Model
       'status',
       'actioncount',
       'logcount',
-
+      'external_reporting',
    ];
 
    
@@ -150,6 +151,7 @@ class Incident extends Model
       'started_at',
       'responsible_user_id',
       'finished_at',
+      'external_reporting',
    ];
 
 
@@ -206,6 +208,10 @@ class Incident extends Model
          'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
       ];
    }
+
+    public $actions = [
+       'reopen',
+    ];
    
    public function int_responsible_user() : BelongsTo
    {
@@ -223,5 +229,28 @@ class Incident extends Model
    public function int_logs() : HasMany
    {
       return $this->hasMany(IncidentLog::class, 'incident_id');
+   }
+
+   public function reopen()
+   {
+      // Ensure the user has permission to update this incident
+      if(auth()->user()->cannot('incidents.edit'))
+         abort(403, __("You do not have permission to re-open this incident"));
+
+      // Ensure this incident is finished
+      if(!$this->finished_at)
+         abort(400, __("This incident is not finished and cannot be re-opened"));
+
+      DB::table('incidents')->where('id', $this->id)->update(['finished_at' => null]);
+
+      // Write to activity log
+      activity('model-history')
+         ->performedOn($this)
+         ->causedBy(auth()->user())
+         ->event('message')
+         ->withProperties(['action' => 'M', 'created_by' => auth()->user()->name, 'modified' => __('Incident re-opened')])
+         ->log('message');
+
+      abort(200);
    }
 }

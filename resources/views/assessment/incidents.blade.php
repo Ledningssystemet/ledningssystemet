@@ -148,13 +148,47 @@ $(function(){
                return $('<hr />'); 
             }
          },
+         external_reporting: {
+            title: '{{ __('External reporting') }}',
+            type: 'textarea',
+            placeholder: '{{ __('Write information about any decisions on how to communicate this incident, e.g. reporting to authorities') }}',
+            create: true,
+            edit: true,
+            list: true,
+            required: false,
+         },
+         hr3: {
+            list: true,
+            edit: false,
+            create: false,
+            display: function(data){
+               return $('<hr />');
+            }
+         },
+         @can('incidents.edit')
          commands: {
             sorting: false,
             edit: false,
             create: false,
             footer: true,
             display: function(data){
-               if(!data.record.finished_at)
+               if(data.record.finished_at)
+               {
+                  return $('<button />')
+                     .addClass('btn btn-sm btn-outline-primary')
+                     .text('{{ __('Re-open incident') }}')
+                     .prepend($('<span />')
+                        .addClass('material-symbols-rounded')
+                        .text('history'))
+                     .click(function(){
+                        confirmDialog('{{ __("Re-open incident") }}', '{{ __("Are you sure that you want to re-open this incident?") }}', function(){
+                           ajaxGet('/api/v1/items/Incident/'+data.record.id+'/reopen', function(){
+                              $('#tableContainer').jtable('reload');
+                           });
+                        }, { warning: true });
+                     });
+               }
+               else
                {
                   return $('<button />')
                      .addClass('btn btn-sm btn-outline-primary')
@@ -163,19 +197,16 @@ $(function(){
                         .addClass('material-symbols-rounded')
                         .text('check'))
                      .click(function(){ 
-                        confirmDialog('{{ __("Finish incident") }}', '{{ __("By finishing this incident, you agree that the incident is fully handled. This action cannot be undone and you cannot re-open the incident") }}', function(){
+                        confirmDialog('{{ __("Finish incident") }}', '{{ __("By finishing this incident, you agree that the incident is fully handled.") }}', function(){
                            ajaxPatch('/api/v1/items/Incident/'+data.record.id, {finished_at: 1 }, function(){
                               $('#tableContainer').jtable('reload');
                            });                        
                         }, { warning: true });
                      });
                }
-               else
-               {
-                  return $('<span />');
-               }
-            }
+           }
          },
+         @endcan
          incidentlogs: {
             title: '',
             type: 'command',

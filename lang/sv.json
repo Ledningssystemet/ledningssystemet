@@ -955,7 +955,7 @@
    "There are risks that needs attention": "Det finns risker som behöver uppmärksamhet",
    "This project is already archived": "Detta projekt är redan arkiverat",
    "There are risks that has not been assessed": "Det finns risker som inte har bedömts",
-   "There are risks with un-finished control activities": "Det finns risker med oavslutade kontrollaktiviteter",
+   "There are un-finished project activities that needs to be completed before the project can be archived": "Det finns oavslutade projektaktiviteter som måste slutföras innan projektet kan arkiveras",
    "This project is not archived": "Detta projekt är inte arkiverat",
    "but was detached from the project prior to project deletion": "men var bortkopplad från projektet innan projektet raderades",
    "Project types": "Projekttyper",
@@ -1142,7 +1142,9 @@
    "Retrospective / Lessons learned": "Retrospektiv / Lärdomar",
    "Incident handling finished": "Incidenthantering avslutad",
    "Finish incident": "Avsluta incident",
-   "By finishing this incident, you agree that the incident is fully handled. This action cannot be undone and you cannot re-open the incident": "Genom att avsluta denna incident godkänner du att incidenten är helt hanterad. Denna åtgärd kan inte ångras och du kan inte återöppna incidenten",
+   "By finishing this incident, you agree that the incident is fully handled.": "Genom att avsluta denna incident godkänner du att incidenten är helt hanterad.",
+   "Re-open incident": "Återöppna incident",
+   "Are you sure that you want to re-open this incident?": "Är du säker på att du vill återöppna denna incident?",
    "Logs": "Loggar",
    "Add new log entry": "Lägg till ny loggpost",
    "Timestamp": "Tidsstämpel",
@@ -1989,5 +1991,8 @@
    "Due offset (days)": "Förfallodatum förskjutning (dagar)",
    "New activities cannot be created anymore. Please create a new project instead and add activities to that project.": "Nya aktiviteter kan inte längre skapas. Skapa istället ett nytt projekt och lägg till aktiviteter i det.",
    "documents.read": "Visa dokumentbibliotek",
-   "documents.edit": "Hantera dokumentbibliotek"
+   "documents.edit": "Hantera dokumentbibliotek",
+   "Incident re-opened": "Incident återöppnad",
+   "External reporting": "Extern rapportering",
+   "Write information about any decisions on how to communicate this incident, e.g. reporting to authorities": "Skriv information om eventuella beslut om hur denna incident ska kommuniceras, t.ex. rapportering till myndigheter"
 }

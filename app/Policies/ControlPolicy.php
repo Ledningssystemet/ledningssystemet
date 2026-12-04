@@ -9,12 +9,12 @@ class ControlPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['controls.read', 'controls.edit']);
+        return $user->hasAnyPermission(['controls.read', 'controls.edit', 'projects.edit']);
     }
 
     public function view(User $user, Control $model): bool
     {
-        return $user->hasAnyPermission(['controls.read', 'controls.edit']);
+        return $user->hasAnyPermission(['controls.read', 'controls.edit', 'projects.edit']);
     }
 
     public function create(User $user): bool
