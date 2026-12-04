@@ -247,6 +247,17 @@
                   list: true,
                   type: 'number',
                   listClass: 'd-inline-block col-12 col-md-4',
+                  display: function (data) {
+                     var months = data.record.retention;
+                     if (null == months || (months < 3))
+                        return '{{ __("Not retained") }}';
+                     else if (months > (25 * 12))
+                        return '{{ __("Retained") }}';
+                     else if (0 == (months % 12))
+                        return (months / 12) + ' {{ __("years") }}';
+                     else
+                        return months + ' {{ __("months") }}';
+                  }
                },
                hr0: {
                   list: true,
@@ -299,7 +310,7 @@
                   options: [
                         @foreach(Ledningssystemet\Ledningssystemet\Models\SubjectCategory::orderBy('name')->get()->each->setAppends([]) as $obj)
                      {
-                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp },
+                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Tooltip: <?php echo(json_encode($obj->description)); ?> },
                      @endforeach
                   ],
                },
@@ -312,7 +323,7 @@
                   options: [
                         @foreach(Ledningssystemet\Ledningssystemet\Models\DataCategory::orderBy('name')->get()->each->setAppends([]) as $obj)
                      {
-                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp },
+                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Tooltip: <?php echo(json_encode($obj->description)); ?> },
                      @endforeach
                   ],
                },
@@ -325,7 +336,7 @@
                   options: [
                         @foreach(Ledningssystemet\Ledningssystemet\Models\RecipientCategory::orderBy('name')->get()->each->setAppends([]) as $obj)
                      {
-                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp },
+                        Value: {{ $obj->id }}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Tooltip: <?php echo(json_encode($obj->description)); ?> },
                      @endforeach
                   ],
                },
@@ -388,7 +399,7 @@
                      {Value: null, DisplayText: '{{ __("None") }}'},
                         @foreach(Ledningssystemet\Ledningssystemet\Models\ConfidentialityGround::orderBy('name')->get()->each->setAppends([]) as $obj)
                      {
-                        Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp  },
+                        Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Tooltip: <?php echo(json_encode($obj->description)); ?> },
                      @endforeach
                   ],
                },
@@ -402,7 +413,7 @@
                      {Value: null, DisplayText: '{{ __("Not recorded") }}'},
                         @foreach(Ledningssystemet\Ledningssystemet\Models\Diary::orderBy('name')->get()->each->setAppends([]) as $obj)
                      {
-                        Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp  },
+                        Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Tooltip: <?php echo(json_encode($obj->description)); ?> },
                      @endforeach
                   ],
                },

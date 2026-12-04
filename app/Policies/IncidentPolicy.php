@@ -24,7 +24,7 @@ class IncidentPolicy extends ModelPolicy
 
     public function update(User $user, Incident $model): bool
     {
-        return $user->hasAnyPermission(['incidents.edit']);
+        return $user->hasAnyPermission(['incidents.edit']) && !$model->finished_at;
     }
 
     public function delete(User $user, Incident $model): bool
