@@ -31,7 +31,6 @@ return new class extends Migration {
 
       // Add include_requirements to compliance_evaluation_requirement_source table
       Schema::table('compliance_evaluation_requirement_source', function (Blueprint $table) {
-         $table->text('note')->nullable();
          $table->boolean('include_requirements')->default(true);
          $table->boolean('evaluated')->default(false);
          $table->boolean('applicable')->default(true);
@@ -66,7 +65,7 @@ return new class extends Migration {
       });
       Schema::dropIfExists('compliance_evaluation_scopes');
       Schema::table('compliance_evaluation_requirement_source', function (Blueprint $table) {
-         $table->dropColumn(['note', 'include_requirements', 'evaluated', 'applicable']);
+         $table->dropColumn(['include_requirements', 'evaluated', 'applicable']);
       });
       Schema::table('compliance_evaluation_findings', function (Blueprint $table) {
          $table->unsignedBigInteger('compliance_evaluation_requirement_id')->nullable();
