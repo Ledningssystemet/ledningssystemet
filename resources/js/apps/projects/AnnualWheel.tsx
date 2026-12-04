@@ -13,6 +13,11 @@ export function scheduleText(activity: Pick<WheelActivity, 'frequency' | 'weekda
     if (activity.frequency === 'daily') return t('Daily');
     if (activity.frequency === 'weekly') return activity.weekday ? `${t('Weekly')}, ${t(weekdays[activity.weekday - 1]).toLocaleLowerCase()}` : t('Weekly');
     const months = [...(activity.months ?? [])].map(Number).sort((a, b) => a - b);
+    if (activity.frequency === 'yearly') {
+        const month = months[0] ? t(monthKeys[months[0] - 1]) : '';
+        const day = activity.day_of_month ? `${t('Day of month')} ${activity.day_of_month}` : t('Last day of the month');
+        return `${t('Yearly')}${month ? `: ${month}` : ''}. ${day}`;
+    }
     const when = months.length === 12 ? t('Every month') : months.map(month => t(monthKeys[month - 1])).join(', ');
     const day = activity.day_of_month ? `${t('Day of month')} ${activity.day_of_month}` : t('Last day of the month');
     return `${t('Monthly')}: ${when}. ${day}`;

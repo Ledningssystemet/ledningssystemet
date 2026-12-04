@@ -92,9 +92,9 @@ class RecurringProjectActivity extends Model
             'responsible_user_id' => 'nullable|exists:users,id',
             'estimated_cost' => 'nullable|numeric|min:0|max:99999999.99',
             'estimated_hours' => 'nullable|integer|min:0|max:4294967295',
-            'frequency' => ['required', Rule::in(['daily', 'weekly', 'monthly'])],
+            'frequency' => ['required', Rule::in(['daily', 'weekly', 'monthly', 'yearly'])],
             'weekday' => 'nullable|required_if:frequency,weekly|integer|between:1,7',
-            'months' => 'required|array|min:1|max:12',
+            'months' => $this->frequency === 'yearly' ? 'required|array|size:1' : 'required|array|min:1|max:12',
             'months.*' => 'required|integer|between:1,12|distinct',
             'day_of_month' => 'nullable|integer|between:1,31',
         ];
@@ -141,7 +141,7 @@ class RecurringProjectActivity extends Model
         return match ($this->frequency) {
             'daily' => true,
             'weekly' => $date->dayOfWeekIso === $this->weekday,
-            'monthly' => in_array($date->month, array_map('intval', $this->months), true)
+            'monthly', 'yearly' => in_array($date->month, array_map('intval', $this->months), true)
                 && $date->day === min($this->day_of_month ?? $date->daysInMonth, $date->daysInMonth),
         };
     }

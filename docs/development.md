@@ -136,3 +136,7 @@ in a consuming application; report explicitly if that verification was not run.
 
 See [Contributing](../CONTRIBUTING.md) for expectations when changing behavior
 and [Architecture](architecture.md) for the main entry points.
+
+For recurring project activities, verify yearly schedules create one activity
+on the selected month and day each year and appear in that month of the annual
+wheel. Confirm existing daily, weekly and monthly schedules are unchanged.
