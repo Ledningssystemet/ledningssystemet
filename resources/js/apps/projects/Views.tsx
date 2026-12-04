@@ -1,6 +1,18 @@
 import React, { useRef, useState } from 'react';
 import { action, confirmAction, create, dateValue, errorMessage, nameOf, remove, t, update, type Action, type Configuration, type Id, type Participant, type Project, type ProjectSummary, type Risk, type Run } from './api';
-import { Badge, Btn, Card, Icon, Input, Label, Options, SectionTitle, Select, Textarea } from '../../components/ui';
+import {
+    Badge,
+    Btn,
+    Card,
+    ExpandableDescription,
+    Icon,
+    Input,
+    Label,
+    Options,
+    SectionTitle,
+    Select,
+    Textarea,
+} from '../../components/ui';
 import { ActivityFields, activityPayload, activityValues, type ActivityValues } from './ActionPlanPicker';
 import { CalendarDays, ChartGantt, FolderOpen, LayoutDashboard, ListChecks, PanelsTopLeft, Settings as SettingsIcon, TriangleAlert, Users } from 'lucide-react';
 import { Tabs, type TabItem } from '../../components/tabs';
@@ -30,7 +42,7 @@ export function ProjectHeader({ project, projects, config, tab, loading, onSelec
                 <div className="pm-eyebrow">{t('Project')}</div>
                 <h1 className="pm-project-title">{project?.name ?? t('Projects')}</h1>
                 {project && <div className="pm-header-meta">{nameOf(config.users, project.responsible_user_id)} · {dateValue(project.start_date)}{project.end_date && ` – ${dateValue(project.end_date)}`}{project.archived_at && <> · {t('Archived')}</>}</div>}
-                {project?.description && <div className="pm-header-description text-break" style={{ whiteSpace: 'pre-wrap' }}>{project.description}</div>}
+                {project?.description && <ExpandableDescription text={project.description} className="pm-project-row-description text-break" />}
             </div>
         </div>
         {project && <Tabs items={tabs} label={t('Project')} value={tab} onValueChange={onTab} className="mx-3 sm:mx-7" />}

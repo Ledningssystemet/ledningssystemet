@@ -36,6 +36,8 @@ innan du skriver ny kod. Återanvänd gemensamma komponenter och hjälpfunktione
 Gör fokuserade ändringar och bevara orelaterade lokala ändringar. Behåll
 behörighetskontroller, validering, översättningar och felhantering genom hela
 flödet, inte bara i gränssnittet. Uppdatera direkt berörd dokumentation.
+Använd det befintliga CRUD-API:t; bygg inte nya API:er om det inte är absolut
+nödvändigt.
 
 ## Blade-vyer
 

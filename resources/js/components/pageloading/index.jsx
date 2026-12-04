@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {t} from "../../lib/i18n.ts";
 import {Compass} from "lucide-react";
 import React from "react";
+import "../ui/ui.css";
 import "./loading.css";
 
 export default function PageLoading() {

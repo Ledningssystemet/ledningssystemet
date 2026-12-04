@@ -4,7 +4,6 @@ namespace Ledningssystemet\Ledningssystemet\Models;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -51,6 +50,14 @@ class ComplianceEvaluationRequirementSource extends Model
          if($model->int_compliance_evaluation->finished)
             abort(400, __('A finished evaluation cannot be changed'));
       });
+
+      static::saved(function ($model) {
+         Cache::forget('ComplianceEvaluation.getRequirementsourcesAttribute.'.$model->compliance_evaluation_id);
+      });
+
+      static::deleted(function ($model) {
+         Cache::forget('ComplianceEvaluation.getRequirementsourcesAttribute.'.$model->compliance_evaluation_id);
+      });
    }
 
    /**
@@ -80,6 +87,9 @@ class ComplianceEvaluationRequirementSource extends Model
       'compliance_evaluation_id',
       'requirement_source_id',
       'note',
+      'include_requirements',
+      'evaluated',
+      'applicable',
       'created_at',
       'updated_at',
    ];
@@ -92,6 +102,9 @@ class ComplianceEvaluationRequirementSource extends Model
     */
    protected $fillable = [
       'note',
+      'include_requirements',
+      'evaluated',
+      'applicable',
    ];
 
 
@@ -104,22 +117,6 @@ class ComplianceEvaluationRequirementSource extends Model
    ];
 
    /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      return (__CLASS__)
-         ::where('compliance_evaluation_id', request()->input('compliance_evaluation_id', 0))
-         ->when(0 < request()->input('requirement_source_id', 0), function (Builder $query){
-               $query->where('requirements.requirement_source_id', request()->input('requirement_source_id', 0));
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->get();
-   }
-    
-   /**
     * Validation rules
     *
     * @var array<int, string>
@@ -127,6 +124,10 @@ class ComplianceEvaluationRequirementSource extends Model
    public function getValidationRules()
    {
       return [
+         'note' => 'sometimes|nullable|string',
+         'include_requirements' => 'sometimes|boolean',
+         'evaluated' => 'sometimes|boolean',
+         'applicable' => 'sometimes|boolean',
       ];
    }
    
@@ -145,6 +146,9 @@ class ComplianceEvaluationRequirementSource extends Model
    {
       return $this->belongsTo(RequirementSource::class, 'requirement_source_id');
    }
+
+   public function int_compliance_evaluation_findings() : MorphMany
+   {
+      return $this->morphMany(ComplianceEvaluationFinding::class, 'findable');
+   }
 }
-
-

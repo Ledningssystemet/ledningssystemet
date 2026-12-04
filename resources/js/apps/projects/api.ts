@@ -81,7 +81,7 @@ export type WorkPackage = {
     access: Access;
 };
 export type RecurringActivity = Pick<Action, 'id' | 'project_id' | 'name' | 'description' | 'responsible_user_id' | 'estimated_cost' | 'estimated_hours' | 'access'> & {
-    frequency: 'daily' | 'weekly' | 'monthly';
+    frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
     weekday: number | null;
     months: number[];
     day_of_month: number | null;
