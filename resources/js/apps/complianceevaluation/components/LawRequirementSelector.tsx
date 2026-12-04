@@ -6,6 +6,7 @@ import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { LAWS, type LawDefinition } from "../lib/audit-data";
 import { getLawAreas } from "../lib/audit-program";
+import { t } from "../../../lib/i18n";
 
 interface LawRequirementSelectorProps {
   laws?: readonly LawDefinition[];
@@ -57,13 +58,13 @@ export function LawRequirementSelector({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Sök kravkälla..."
+            placeholder={t("Search requirement sources...")}
             className="h-9 pl-9 text-sm"
           />
         </div>
         <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
           <Checkbox checked={onlySelected} onCheckedChange={(v) => setOnlySelected(v === true)} />
-          Endast valda
+          {t("Selected only")}
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -76,7 +77,7 @@ export function LawRequirementSelector({
               : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
-          Alla områden ({laws.length})
+          {t("All areas")} ({laws.length})
         </button>
         {areas.map((area) => {
           const active = areaFilter === area;
@@ -135,7 +136,7 @@ export function LawRequirementSelector({
         })}
         {visibleLaws.length === 0 && (
           <p className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
-            Inga kravkällor matchar sökningen.
+            {t("No requirement sources match the search.")}
           </p>
         )}
       </div>

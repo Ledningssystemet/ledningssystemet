@@ -21,6 +21,7 @@ import {
 import { buildChecklistItems, deriveAudits, isItemEvaluated } from "./audit-logic";
 import { useFindings } from "./findings-context";
 import { createId } from "./utils";
+import { t } from "../../../lib/i18n";
 
 const DEFAULT_STORAGE_KEY = "ledningssystemet.compliance_evaluation.v1";
 
@@ -211,8 +212,8 @@ export function EvaluationStoreProvider({
   const regenerateAudit = useCallback(
     async (auditId: string) => {
       const audit = evaluatedAudits.find((entry) => entry.id === auditId);
-      if (!audit) throw new Error("Utvärderingen hittades inte.");
-      if (!onRegenerateAudit) throw new Error("Omgenerering är inte tillgänglig.");
+      if (!audit) throw new Error(t("The evaluation was not found."));
+      if (!onRegenerateAudit) throw new Error(t("Regeneration is not available."));
       const updated = await onRegenerateAudit(audit);
       persist((prev) => prev.map((entry) => entry.id === auditId ? updated : entry));
     },
@@ -331,6 +332,6 @@ export function EvaluationStoreProvider({
 
 export function useAudits() {
   const ctx = useContext(AuditStoreContext);
-  if (!ctx) throw new Error("EvaluationStoreProvider saknas.");
+  if (!ctx) throw new Error("EvaluationStoreProvider is missing.");
   return ctx;
 }

@@ -12,6 +12,7 @@ import {
 } from "../lib/audit-data";
 import { getScopeOptionsForAudit } from "../lib/audit-logic";
 import { getAuditLawSummaries, SCOPE_CATEGORY_LABELS } from "../lib/audit-program";
+import { t } from "../../../lib/i18n";
 
 interface CompactMetaSummaryProps {
   audit: Audit;
@@ -23,10 +24,10 @@ interface CompactMetaSummaryProps {
 const CATEGORY_ORDER = Object.keys(SCOPE_CATEGORY_LABELS) as ScopeCategory[];
 
 function formatScopeCategoryCount(category: ScopeCategory, count: number): string {
-  if (category === "location") return `${count} ${count === 1 ? "plats" : "platser"}`;
-  if (category === "asset") return `${count} ${count === 1 ? "tillgång" : "tillgångar"}`;
-  if (category === "process") return `${count} ${count === 1 ? "process" : "processer"}`;
-  return `${count} ${SCOPE_CATEGORY_LABELS[category].toLocaleLowerCase("sv")}`;
+  if (category === "location") return `${count} ${count === 1 ? t("location") : t("locations")}`;
+  if (category === "asset") return `${count} ${count === 1 ? t("asset") : t("assets")}`;
+  if (category === "process") return `${count} ${count === 1 ? t("process") : t("processes")}`;
+  return `${count} ${SCOPE_CATEGORY_LABELS[category].toLowerCase()}`;
 }
 
 function CategoryIcon({ category }: { category: ScopeCategory }) {
@@ -93,10 +94,10 @@ export function CompactMetaSummary({
           >
             <Scale className="h-3.5 w-3.5 text-primary" />
             <span className="ce-num">
-              {laws.length} {laws.length === 1 ? "kravkälla" : "kravkällor"}
+              {laws.length} {laws.length === 1 ? t("requirement source") : t("requirement sources")}
             </span>
             {audit.level === "requirement" && (
-              <span className="text-muted-foreground ce-num">({audit.items.length} krav)</span>
+              <span className="text-muted-foreground ce-num">({audit.items.length} {t("requirements")})</span>
             )}
             <ChevronDown className="h-3 w-3 text-muted-foreground" />
           </button>
@@ -104,10 +105,10 @@ export function CompactMetaSummary({
         <PopoverContent align="start" className="w-80 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-foreground">
-              Ingående kravkällor ({laws.length})
+              {t("Included requirement sources")} ({laws.length})
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {audit.level === "law" ? "Kravkällenivå" : `${audit.items.length} krav`}
+              {audit.level === "law" ? t("Requirement source level") : `${audit.items.length} ${t("requirements")}`}
             </span>
           </div>
           {laws.length > 5 && (
@@ -116,7 +117,7 @@ export function CompactMetaSummary({
               <Input
                 value={lawQuery}
                 onChange={(e) => setLawQuery(e.target.value)}
-                placeholder="Filtrera kravkällor..."
+                placeholder={t("Filter requirement sources...")}
                 className="h-7 pl-8 text-xs"
               />
             </div>
@@ -144,16 +145,16 @@ export function CompactMetaSummary({
                   </div>
                   <span className="shrink-0 text-[11px] text-muted-foreground ce-num">
                     {law.failedItems > 0 ? (
-                      <span className="font-medium ce-text-deviation">{law.failedItems} avv.</span>
+                      <span className="font-medium ce-text-deviation">{law.failedItems} {t("nc.")}</span>
                     ) : law.remarkItems > 0 ? (
-                      <span className="font-medium ce-text-partial">{law.remarkItems} anm.</span>
+                      <span className="font-medium ce-text-partial">{law.remarkItems} {t("obs.")}</span>
                     ) : ''}
                   </span>
                 </button>
               );
             })}
             {filteredLaws.length === 0 && (
-              <p className="py-3 text-center text-xs text-muted-foreground">Inga kravkällor matchar.</p>
+              <p className="py-3 text-center text-xs text-muted-foreground">{t("No requirement sources match.")}</p>
             )}
           </div>
         </PopoverContent>
@@ -182,7 +183,7 @@ export function CompactMetaSummary({
         <PopoverContent align="start" className="w-80 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-foreground">
-              Omfattning ({scopeOptions.length} objekt)
+              {t("Scope")} ({scopeOptions.length} {t("objects")})
             </span>
           </div>
           {scopeOptions.length > 6 && (
@@ -191,7 +192,7 @@ export function CompactMetaSummary({
               <Input
                 value={scopeQuery}
                 onChange={(e) => setScopeQuery(e.target.value)}
-                placeholder="Filtrera omfattning..."
+                placeholder={t("Filter scope...")}
                 className="h-7 pl-8 text-xs"
               />
             </div>
@@ -217,7 +218,7 @@ export function CompactMetaSummary({
             ))}
             {filteredScopeGroups.length === 0 && (
               <p className="py-3 text-center text-xs text-muted-foreground">
-                Ingen omfattning matchar.
+                {t("No scope matches.")}
               </p>
             )}
           </div>

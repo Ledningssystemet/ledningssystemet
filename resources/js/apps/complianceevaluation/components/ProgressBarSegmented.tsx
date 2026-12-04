@@ -1,6 +1,7 @@
 import React from "react";
 import type { AuditProgress } from "../lib/audit-logic";
 import { cn } from "../lib/utils";
+import { t } from "../../../lib/i18n";
 
 interface ProgressBarSegmentedProps {
   progress: AuditProgress;
@@ -27,7 +28,7 @@ export function ProgressBarSegmented({
         aria-valuenow={progress.percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Progress ${progress.percent}%`}
+        aria-label={t("Progress: :percent%").replace(":percent", String(progress.percent))}
       >
         {approvedPct > 0 && (
           <div
@@ -61,31 +62,31 @@ export function ProgressBarSegmented({
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 font-medium ce-tone-ok ce-num">
               {progress.approved}
             </span>
-            Godkänd
+            {t("Approved")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 font-medium ce-tone-deviation ce-num">
               {progress.failed}
             </span>
-            Avvikelse
+            {t("Nonconformity")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 font-medium ce-tone-partial ce-num">
               {progress.remark}
             </span>
-            Observation
+            {t("Observation")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 font-medium ce-tone-na ce-num">
               {progress.notApplicable}
             </span>
-            Ej tillämplig
+            {t("Not applicable")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-muted px-1.5 font-medium text-muted-foreground ce-num">
               {progress.unanswered}
             </span>
-            Ej bedömd
+            {t("Not assessed")}
           </span>
         </div>
       )}

@@ -19,6 +19,7 @@ import {
   type ProgramScopeOption,
 } from "../lib/audit-program";
 import { useAudits } from "../lib/audit-store";
+import { t } from "../../../lib/i18n";
 
 type ProgramMode = "timeline" | "matrix";
 
@@ -101,47 +102,46 @@ export function ProgramView({
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
-            Utvärderingsprogram
+            {t("Evaluation program")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Samlad bild av planerade, pågående och avslutade utvärderingars omfattning över tid och
-            kravkällor.
+            {t("An overview of the scope of planned, ongoing and completed evaluations over time and across requirement sources.")}
           </p>
         </div>
         {canEdit && (
           <Button onClick={() => onCreateNew()}>
             <Plus className="h-4 w-4" />
-            Planera ny utvärdering
+            {t("Plan new evaluation")}
           </Button>
         )}
       </section>
 
       <section className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-3 sm:gap-6 sm:p-5">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Kravkälletäckning</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Requirement source coverage")}</p>
           <p className="mt-1 text-2xl font-semibold text-foreground ce-num">
             {coverage.lawCoveragePercent}%
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground ce-num">
-            {coverage.coveredLaws} av {coverage.totalLaws} kravkällor
+            {t(":covered of :total requirement sources").replace(":covered", String(coverage.coveredLaws)).replace(":total", String(coverage.totalLaws))}
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Utvärderingar i program</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Evaluations in program")}</p>
           <p className="mt-1 text-2xl font-semibold text-foreground ce-num">
             {filteredAudits.length}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {yearFilter === "all" ? "alla år" : `år ${yearFilter}`}
+            {yearFilter === "all" ? t("all years") : t("year :year").replace(":year", String(yearFilter))}
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Ej täckta kravkällor</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Uncovered requirement sources")}</p>
           <p className="mt-1 text-2xl font-semibold ce-text-partial ce-num">
             {coverage.uncoveredLawIds.length}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground ce-num">
-            kravkällor saknar utvärdering i urvalet
+            {t("requirement sources without an evaluation in the selection")}
           </p>
         </div>
       </section>
@@ -149,27 +149,27 @@ export function ProgramView({
       <section className="space-y-4">
         <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Tabs
-            label="Programvy"
+            label={t("Program view")}
             value={view}
             onValueChange={(next) => {
               if (next === "timeline" || next === "matrix") setView(next);
             }}
             items={[
-              { value: "timeline", label: "Årsplan (tidslinje)", icon: CalendarRange },
-              { value: "matrix", label: "Täckningsmatris (omfattning × kravkällor)", icon: Grid3X3 },
+              { value: "timeline", label: t("Annual plan (timeline)"), icon: CalendarRange },
+              { value: "matrix", label: t("Coverage matrix (scope × requirement sources)"), icon: Grid3X3 },
             ]}
           />
 
           <div className="flex flex-wrap items-center gap-2">
             <select
-              aria-label="Filtrera år"
+              aria-label={t("Filter year")}
               value={yearFilter === "all" ? "all" : String(yearFilter)}
               onChange={(e) =>
                 setYearFilter(e.target.value === "all" ? "all" : Number(e.target.value))
               }
               className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
             >
-              <option value="all">Alla år</option>
+              <option value="all">{t("All years")}</option>
               {allCoverage.years.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -178,24 +178,24 @@ export function ProgramView({
             </select>
 
             <select
-              aria-label="Filtrera status"
+              aria-label={t("Filter status")}
               value={lifecycleFilter}
               onChange={(e) => setLifecycleFilter(e.target.value as "all" | AuditLifecycle)}
               className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
             >
-              <option value="all">Alla statusar</option>
+              <option value="all">{t("All statuses")}</option>
               <option value="planned">{LIFECYCLE_LABELS.planned}</option>
               <option value="in_progress">{LIFECYCLE_LABELS.in_progress}</option>
               <option value="completed">{LIFECYCLE_LABELS.completed}</option>
             </select>
 
             <select
-              aria-label="Filtrera omfattningskategori"
+              aria-label={t("Filter scope category")}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as "all" | ScopeCategory)}
               className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
             >
-              <option value="all">All omfattning</option>
+              <option value="all">{t("All scope")}</option>
               {(Object.keys(SCOPE_CATEGORY_LABELS) as ScopeCategory[]).map((cat) => (
                 <option key={cat} value={cat}>
                   {SCOPE_CATEGORY_LABELS[cat]} ({coverage.byCategory[cat].covered}/
@@ -206,12 +206,12 @@ export function ProgramView({
 
             {view === "matrix" && (
               <select
-                aria-label="Filtrera kravkällornas område"
+                aria-label={t("Filter requirement source area")}
                 value={areaFilter}
                 onChange={(e) => setAreaFilter(e.target.value)}
                 className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
               >
-                <option value="all">Alla områden</option>
+                <option value="all">{t("All areas")}</option>
                 {areas.map((area) => (
                   <option key={area} value={area}>
                     {area}
@@ -222,7 +222,7 @@ export function ProgramView({
 
             <label className="inline-flex cursor-pointer items-center gap-1.5 pl-1 text-xs font-medium text-foreground">
               <Checkbox checked={onlyGaps} onCheckedChange={(v) => setOnlyGaps(v === true)} />
-              Endast luckor
+              {t("Gaps only")}
             </label>
           </div>
         </div>
@@ -230,30 +230,30 @@ export function ProgramView({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm border ce-tone-ok" />
-            Avslutad
+            {t("Completed")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm border border-primary/50 bg-accent" />
-            Pågående
+            {t("In progress")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm border border-border bg-secondary" />
-            Planerad
+            {t("Planned")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm border ce-tone-deviation" />
-            Innehåller avvikelse
+            {t("Contains nonconformity")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm border ce-tone-partial" />
-            Innehåller observation
+            {t("Contains observation")}
           </span>
         </div>
 
         {view === "timeline" ? (
           <ProgramTimelineView
             rows={timelineRows}
-            yearLabel={yearFilter === "all" ? "Alla år" : String(yearFilter)}
+            yearLabel={yearFilter === "all" ? t("All years") : String(yearFilter)}
             laws={laws}
             onOpenAudit={onOpenAudit}
             onPlanAudit={onCreateNew}

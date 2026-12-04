@@ -88,6 +88,13 @@ gap filters, empty results, and top-aligned content in rows of different heights
 Check that overview, program, checklist, findings and selection controls use
 "kravkälla" and "krav" for sources and requirements, including singular and
 plural counts, empty states, search prompts and accessible labels.
+Check the evaluation module in English and Swedish, including validation and
+API errors, accessible labels, dynamic counts, notifications and timeline
+labels. In a consuming application, verify the package's JavaScript translations
+are loaded and host JSON translations override package translations. The bundled
+sample catalog and sample evaluations represent Swedish source data rather than
+interface labels; real requirement sources and evaluation content must remain
+unchanged when the interface language changes.
 Also check editing basic evaluation details, completing and archiving an
 evaluation, restoring it from the archive, and regeneration being rejected
 after work begins. Exercise all risk context categories and verify that an

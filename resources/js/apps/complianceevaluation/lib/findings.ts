@@ -1,4 +1,5 @@
 import type { Audit } from "./audit-data";
+import { t } from "../../../lib/i18n";
 
 /** API model: ComplianceEvaluationFinding; checklist targets may be requirements or sources. */
 export interface FindingDraft {
@@ -18,10 +19,10 @@ export interface AuditFinding extends FindingDraft {
 
 export function createFinding(audit: Audit, draft: FindingDraft, id: string, now: string): AuditFinding {
   if (!audit.items.some((item) => item.id === draft.compliance_evaluation_requirement_id)) {
-    throw new Error("Välj en kontrollpunkt i den här utvärderingen.");
+    throw new Error(t("Select a checkpoint in this evaluation."));
   }
-  if (!draft.name.trim()) throw new Error("Ange en rubrik för observationen.");
-  if (!draft.description.trim()) throw new Error("Beskriv observationen.");
+  if (!draft.name.trim()) throw new Error(t("Enter a title for the observation."));
+  if (!draft.description.trim()) throw new Error(t("Describe the observation."));
   return {
     ...draft,
     name: draft.name.trim(),

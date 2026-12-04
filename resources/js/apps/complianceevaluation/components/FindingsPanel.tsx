@@ -22,6 +22,7 @@ import { findingCounts, type AuditFinding, type FindingDraft } from "../lib/find
 import { useFindings } from "../lib/findings-context";
 import { useAudits } from "../lib/audit-store";
 import { getScopeOptionsForAudit } from "../lib/audit-logic";
+import { t } from "../../../lib/i18n";
 
 interface FindingsPanelProps {
   audit: Audit;
@@ -49,7 +50,7 @@ export function FindingsPanel({
     (finding) => finding.compliance_evaluation_id === audit.id,
   );
   const counts = findingCounts(auditFindings);
-  const normalizedQuery = query.trim().toLocaleLowerCase("sv");
+  const normalizedQuery = query.trim().toLowerCase();
 
   const visible = auditFindings.filter((finding) => {
     if (filter === "nc" && !finding.isnc) return false;
@@ -58,7 +59,7 @@ export function FindingsPanel({
       (control) => control.id === finding.compliance_evaluation_requirement_id,
     );
     return `${finding.name} ${finding.description} ${item?.title ?? ""} ${item?.lawTitle ?? ""}`
-      .toLocaleLowerCase("sv")
+      .toLowerCase()
       .includes(normalizedQuery);
   });
 
@@ -76,23 +77,23 @@ export function FindingsPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <h2 id="observations-title" className="text-xl font-semibold text-foreground">
-            Observationer
+            {t("Observations")}
           </h2>
           <div className="flex flex-wrap gap-3 text-sm">
             <span className="inline-flex items-center gap-1.5 ce-text-partial">
               <MessageSquare className="h-4 w-4" />
-              {counts.observations} observationer
+              {counts.observations} {t("observations")}
             </span>
             <span className="inline-flex items-center gap-1.5 ce-text-deviation">
               <AlertTriangle className="h-4 w-4" />
-              {counts.nonconformities} avvikelser
+              {counts.nonconformities} {t("nonconformities")}
             </span>
           </div>
         </div>
         {canEdit && (
           <Button type="button" size="sm" onClick={() => onTargetChange("")}>
             <Plus className="h-4 w-4" />
-            Ny observation
+            {t("New observation")}
           </Button>
         )}
       </div>
@@ -105,16 +106,16 @@ export function FindingsPanel({
               className="h-9 pl-9"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Sök observationer..."
-              aria-label="Sök observationer"
+              placeholder={t("Search observations...")}
+              aria-label={t("Search observations")}
             />
           </div>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Typ av observation">
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t("Observation type")}>
             {(
               [
-                { id: "all", label: "Alla", count: auditFindings.length },
-                { id: "observation", label: "Observationer", count: counts.observations },
-                { id: "nc", label: "Avvikelser", count: counts.nonconformities },
+                { id: "all", label: t("All"), count: auditFindings.length },
+                { id: "observation", label: t("Observations"), count: counts.observations },
+                { id: "nc", label: t("Nonconformities"), count: counts.nonconformities },
               ] as const
             ).map((option) => (
               <Button
@@ -136,8 +137,8 @@ export function FindingsPanel({
         <div className="py-8 text-center text-sm text-muted-foreground">
           <MessageSquare className="mx-auto mb-2 h-6 w-6" />
           {auditFindings.length === 0
-            ? "Inga observationer registrerade."
-            : "Inga observationer matchar dina filter."}
+            ? t("No observations recorded.")
+            : t("No observations match your filters.")}
         </div>
       ) : (
         <div className="space-y-3">
@@ -158,7 +159,7 @@ export function FindingsPanel({
                       ) : (
                         <MessageSquare className="h-3 w-3" />
                       )}
-                      {finding.isnc ? "Avvikelse" : "Observation"}
+                      {finding.isnc ? t("Nonconformity") : t("Observation")}
                     </Badge>
                     <h3 className="break-words text-sm font-semibold text-foreground">
                       {finding.name}
@@ -169,8 +170,8 @@ export function FindingsPanel({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      title="Redigera observation"
-                      aria-label={`Redigera ${finding.name}`}
+                      title={t("Edit observation")}
+                      aria-label={t("Edit :name").replace(":name", finding.name)}
                       onClick={() => setEditing(finding)}
                     >
                       <Pencil className="h-4 w-4" />
@@ -179,8 +180,8 @@ export function FindingsPanel({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      title="Ta bort observation"
-                      aria-label={`Ta bort ${finding.name}`}
+                      title={t("Delete observation")}
+                      aria-label={t("Remove :name").replace(":name", finding.name)}
                       onClick={() => setDeleting(finding)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -190,7 +191,7 @@ export function FindingsPanel({
                 <ExpandableDescription text={finding.description} className="text-sm text-foreground" />
                 {finding.scope_ref_id && (
                   <p className="text-xs text-muted-foreground">
-                    Objekt: {scopeOptions.find((option) => option.id === finding.scope_ref_id)?.name ?? finding.scope_ref_id}
+                    {t("Object")}: {scopeOptions.find((option) => option.id === finding.scope_ref_id)?.name ?? finding.scope_ref_id}
                   </p>
                 )}
                 <p className="mt-3 break-words text-xs text-muted-foreground">
@@ -220,21 +221,22 @@ export function FindingsPanel({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Ta bort observation?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete observation?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Observationen ”{deleting?.name}” tas bort och resultatet räknas om. Bedömningen påverkas inte.
+              {t("Observation ”:name” will be deleted and the result recalculated. The assessment is not affected.")
+                .replace(":name", deleting?.name ?? "")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Avbryt</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleting) {
                   void deleteFinding(deleting.id).then(() => {
-                    onNotify?.("Observationen har tagits bort.", "success");
+                    onNotify?.(t("The observation has been deleted."), "success");
                   }).catch((cause) => {
                     onNotify?.(
-                      cause instanceof Error ? cause.message : "Observationen kunde inte tas bort.",
+                      cause instanceof Error ? cause.message : t("The observation could not be deleted."),
                       "error",
                     );
                   });
@@ -242,7 +244,7 @@ export function FindingsPanel({
                 setDeleting(null);
               }}
             >
-              Ta bort
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -288,15 +290,15 @@ function FindingDialog({
       await saveFinding(audit, draft, existing?.id);
       onNotify?.(
         existing
-          ? "Observationen har uppdaterats."
+          ? t("The observation has been updated.")
           : draft.isnc
-            ? "Avvikelsen har registrerats."
-            : "Observationen har registrerats.",
+            ? t("The nonconformity has been recorded.")
+            : t("The observation has been recorded."),
         "success",
       );
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Observationen kunde inte registreras.");
+      setError(cause instanceof Error ? cause.message : t("The observation could not be recorded."));
     }
   };
 
@@ -309,12 +311,12 @@ function FindingDialog({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{existing ? "Redigera observation" : "Ny observation"}</DialogTitle>
+          <DialogTitle>{existing ? t("Edit observation") : t("New observation")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="min-w-0 space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="finding-department" className="text-sm font-medium text-foreground">
-              Avdelning
+              {t("Department")}
             </label>
             <select
               id="finding-department"
@@ -323,7 +325,7 @@ function FindingDialog({
               onChange={(event) => setDraft({ ...draft, department_id: event.target.value })}
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
             >
-              <option value="">Välj avdelning</option>
+              <option value="">{t("Select department")}</option>
               {departments.map((department) => (
                 <option key={department.id} value={department.id}>{department.name}</option>
               ))}
@@ -331,7 +333,7 @@ function FindingDialog({
           </div>
           <div className="space-y-1.5">
             <label htmlFor="finding-control" className="text-sm font-medium text-foreground">
-              {audit.level === "law" ? "Kravkälla / kontrollpunkt" : "Krav / kontrollpunkt"}
+              {audit.level === "law" ? t("Requirement source / checkpoint") : t("Requirement / checkpoint")}
             </label>
             <select
               id="finding-control"
@@ -342,7 +344,7 @@ function FindingDialog({
               }
               className="h-10 w-full min-w-0 truncate rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="">Välj kontrollpunkt</option>
+              <option value="">{t("Select checkpoint")}</option>
               {audit.items.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.lawTitle} · {item.requirementRef ?? item.lawCode} · {item.title}
@@ -355,7 +357,7 @@ function FindingDialog({
           </div>
           <div className="space-y-1.5">
             <label htmlFor="finding-scope" className="text-sm font-medium text-foreground">
-              Associerat objekt (valfritt)
+              {t("Associated object (optional)")}
             </label>
             <select
               id="finding-scope"
@@ -363,25 +365,25 @@ function FindingDialog({
               onChange={(event) => setDraft({ ...draft, scope_ref_id: event.target.value })}
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
             >
-              <option value="">Inget specifikt objekt</option>
+              <option value="">{t("No specific object")}</option>
               {selectedScopeOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
             <label htmlFor="finding-name" className="text-sm font-medium text-foreground">
-              Rubrik
+              {t("Title")}
             </label>
             <Input
               id="finding-name"
               required
               value={draft.name}
               onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              placeholder="Kort beskrivning av iakttagelsen"
+              placeholder={t("Brief description of the observation")}
             />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="finding-description" className="text-sm font-medium text-foreground">
-              Beskrivning
+              {t("Description")}
             </label>
             <Textarea
               id="finding-description"
@@ -389,7 +391,7 @@ function FindingDialog({
               rows={4}
               value={draft.description}
               onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-              placeholder="Beskriv vad som observerats och eventuella bevis..."
+              placeholder={t("Describe what was observed and any evidence...")}
             />
           </div>
           <div className="flex items-center justify-between gap-3 border-y border-border py-3">
@@ -398,7 +400,7 @@ function FindingDialog({
               className="flex items-center gap-2 text-sm font-medium text-foreground"
             >
               <AlertTriangle className="h-4 w-4 ce-text-deviation" />
-              Avvikelse
+              {t("Nonconformity")}
             </label>
             <Switch
               id="finding-isnc"
@@ -413,11 +415,11 @@ function FindingDialog({
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Avbryt
+              {t("Cancel")}
             </Button>
             <Button type="submit">
               <Plus className="h-4 w-4" />
-              {existing ? "Spara ändringar" : "Registrera observation"}
+              {existing ? t("Save changes") : t("Record observation")}
             </Button>
           </DialogFooter>
         </form>

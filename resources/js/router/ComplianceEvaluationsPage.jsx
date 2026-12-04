@@ -23,7 +23,7 @@ export async function loader({ request, params }) {
 function numericId(value, label) {
     const parsed = Number(value);
     if (!Number.isSafeInteger(parsed) || parsed < 1) {
-        throw new Error(`${label} saknar ett giltigt ID.`);
+        throw new Error(t(":label does not have a valid ID.").replace(":label", t(label)));
     }
     return parsed;
 }
@@ -31,7 +31,7 @@ function numericId(value, label) {
 function evaluationItem(data, auditId, itemId) {
     const audit = data.audits.find(item => item.id === auditId);
     const item = audit?.items.find(entry => entry.id === itemId);
-    if (!audit || !item) throw new Error("Kontrollpunkten hittades inte.");
+    if (!audit || !item) throw new Error(t("The checkpoint was not found."));
     return { audit, item };
 }
 
@@ -42,10 +42,10 @@ async function updateChecklistItem(data, auditId, itemId, patch) {
     if (patch.applicable !== undefined) payload.applicable = patch.applicable;
     if (patch.notes !== undefined) payload.note = patch.notes;
     if (item.sourceLevel) {
-        await axios.patch(`/api/v1/crud/ComplianceEvaluationRequirementSource/${numericId(item.evaluationSourceId, "Kravkällan")}`, payload);
+        await axios.patch(`/api/v1/crud/ComplianceEvaluationRequirementSource/${numericId(item.evaluationSourceId, "The requirement source")}`, payload);
         return;
     }
-    await axios.patch(`/api/v1/crud/ComplianceEvaluationRequirement/${numericId(item.id, "Kravet")}`, payload);
+    await axios.patch(`/api/v1/crud/ComplianceEvaluationRequirement/${numericId(item.id, "The requirement")}`, payload);
 }
 
 export function Component() {
@@ -103,7 +103,7 @@ export function Component() {
 
     const createAudit = async (audit, payload) => {
         const sourceIds = [...new Set(payload.selectedLawIds)];
-        if (sourceIds.length === 0) throw new Error("Välj minst en kravkälla.");
+        if (sourceIds.length === 0) throw new Error(t("Select at least one requirement source."));
 
         const createdResponse = await axios.post("/api/v1/crud/ComplianceEvaluation", {
             name: audit.title,
@@ -112,11 +112,11 @@ export function Component() {
             startdate: audit.plannedDate,
         });
         const created = createdResponse.data;
-        const evaluationId = numericId(created.id, "Utvärderingen");
+        const evaluationId = numericId(created.id, "The evaluation");
 
         try {
             await axios.post(`/api/v1/crud/ComplianceEvaluation/${evaluationId}/generate`, {
-                reqsources: sourceIds.map(sourceId => numericId(sourceId, "Kravkällan")),
+                reqsources: sourceIds.map(sourceId => numericId(sourceId, "The requirement source")),
                 include_requirements: payload.level === "requirement",
             });
 
@@ -129,12 +129,12 @@ export function Component() {
             ];
             await Promise.all(selectedScopeIds.map(scopeId => {
                 const option = scopeOptions.find(item => item.id === scopeId);
-                if (!option) throw new Error("Ett valt omfattningsobjekt hittades inte.");
+                if (!option) throw new Error(t("A selected scope object was not found."));
                 const scopeableId = scopeId.slice(scopeId.indexOf(":") + 1);
                 return axios.post("/api/v1/crud/ComplianceEvaluationScope", {
                     compliance_evaluation_id: evaluationId,
                     scopeable_type: scopeModel(option.category),
-                    scopeable_id: numericId(scopeableId, "Omfattningsobjektet"),
+                    scopeable_id: numericId(scopeableId, "The scope object"),
                 });
             }));
         } catch (error) {
@@ -142,7 +142,7 @@ export function Component() {
                 await axios.delete(`/api/v1/crud/ComplianceEvaluation/${evaluationId}`);
             } catch (cleanupError) {
                 throw new Error(
-                    `${getApiErrorMessage(error)} Utvärderingen sparades delvis och kunde inte tas bort: ${getApiErrorMessage(cleanupError)}`,
+                    `${getApiErrorMessage(error)} ${t("The evaluation was partially saved and could not be deleted: :error").replace(":error", getApiErrorMessage(cleanupError))}`,
                 );
             }
             throw new Error(getApiErrorMessage(error));
@@ -151,22 +151,22 @@ export function Component() {
         const savedData = await loadComplianceEvaluationDetail(String(evaluationId));
         dataRef.current = savedData;
         const savedAudit = savedData.audits.find(item => item.id === String(evaluationId));
-        if (!savedAudit) throw new Error("Utvärderingen sparades men kunde inte läsas in igen.");
+        if (!savedAudit) throw new Error(t("The evaluation was saved but could not be loaded again."));
         return savedAudit;
     };
 
     const updateLawNote = async (auditId, lawId, note) => {
         const audit = dataRef.current.audits.find(item => item.id === auditId);
         const sourceJoinId = audit?.lawSourceJoinIds?.[lawId];
-        if (!sourceJoinId) throw new Error("Kravkällan saknas i utvärderingen.");
-        const id = numericId(sourceJoinId, "Kravkällan");
+        if (!sourceJoinId) throw new Error(t("The requirement source is missing from the evaluation."));
+        const id = numericId(sourceJoinId, "The requirement source");
         await queueWrite(`ComplianceEvaluationRequirementSource:${id}`, () => axios.patch(`/api/v1/crud/ComplianceEvaluationRequirementSource/${id}`, { note }));
     };
 
     const saveChecklistItem = (auditId, itemId, patch) => {
         const { item } = evaluationItem(dataRef.current, auditId, itemId);
         const model = item.sourceLevel ? "ComplianceEvaluationRequirementSource" : "ComplianceEvaluationRequirement";
-        const id = numericId(item.sourceLevel ? item.evaluationSourceId : item.id, item.sourceLevel ? "Kravkällan" : "Kravet");
+        const id = numericId(item.sourceLevel ? item.evaluationSourceId : item.id, item.sourceLevel ? "The requirement source" : "The requirement");
         return queueWrite(`${model}:${id}`, () => updateChecklistItem(dataRef.current, auditId, itemId, patch));
     };
 
@@ -174,24 +174,24 @@ export function Component() {
         const audit = dataRef.current.audits.find(item => item.id === finding.compliance_evaluation_id);
         const target = payload.compliance_evaluation_requirement_id;
         const item = audit?.items.find(entry => entry.id === target);
-        if (!item) throw new Error("Kontrollpunkten för observationen hittades inte.");
+        if (!item) throw new Error(t("The checkpoint for the observation was not found."));
         const relation = target.startsWith("source:")
             ? {
-                compliance_evaluation_requirement_source_id: numericId(target.slice("source:".length), "Kravkällan"),
+                compliance_evaluation_requirement_source_id: numericId(target.slice("source:".length), "The requirement source"),
             }
-            : { compliance_evaluation_requirement_id: numericId(target, "Kravet") };
+            : { compliance_evaluation_requirement_id: numericId(target, "The requirement") };
         const requestPayload = {
             ...relation,
-            department_id: numericId(payload.department_id, "Avdelningen"),
+            department_id: numericId(payload.department_id, "The department"),
             name: payload.name,
             description: payload.description,
             isnc: payload.isnc,
             compliance_evaluation_scope_id: payload.scope_ref_id
-                ? numericId(audit.scopeLinkIds?.[payload.scope_ref_id], "Omfattningsobjektet")
+                ? numericId(audit.scopeLinkIds?.[payload.scope_ref_id], "The scope object")
                 : null,
         };
         const response = isUpdate
-            ? await axios.patch(`/api/v1/crud/ComplianceEvaluationFinding/${numericId(finding.id, "Observationen")}`, requestPayload)
+            ? await axios.patch(`/api/v1/crud/ComplianceEvaluationFinding/${numericId(finding.id, "The observation")}`, requestPayload)
             : await axios.post("/api/v1/crud/ComplianceEvaluationFinding", requestPayload);
         return {
             ...finding,
@@ -203,24 +203,24 @@ export function Component() {
     };
 
     const deleteAudit = async (auditId) => {
-        await axios.delete(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "Utvärderingen")}`);
+        await axios.delete(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}`);
     };
 
     const completeRemainingInLaw = async (auditId, lawId) => {
         const audit = dataRef.current.audits.find(item => item.id === auditId);
-        if (!audit) throw new Error("Utvärderingen hittades inte.");
+        if (!audit) throw new Error(t("The evaluation was not found."));
         await Promise.all(audit.items
             .filter(item => item.lawId === lawId && !item.evaluated)
             .map(item => saveChecklistItem(auditId, item.id, { evaluated: true, applicable: true })));
     };
 
     const updateAuditSummary = async (auditId, summary) => {
-        const id = numericId(auditId, "Utvärderingen");
+        const id = numericId(auditId, "The evaluation");
         await queueWrite(`evaluation:${id}:summary`, () => axios.patch(`/api/v1/crud/ComplianceEvaluation/${id}`, { summary }));
     };
 
     const deleteFinding = async (findingId) => {
-        await axios.delete(`/api/v1/crud/ComplianceEvaluationFinding/${numericId(findingId, "Observationen")}`);
+        await axios.delete(`/api/v1/crud/ComplianceEvaluationFinding/${numericId(findingId, "The observation")}`);
     };
 
     const onViewChange = (view, auditId) => {
@@ -244,7 +244,7 @@ export function Component() {
             onCreateAudit={createAudit}
             onDeleteAudit={deleteAudit}
             onSetAuditState={async (auditId, patch) => {
-                await axios.patch(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "Utvärderingen")}`, patch);
+                await axios.patch(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}`, patch);
             }}
             onEditAudit={async (auditId, patch) => {
                 const scopeOptions = catalogRef.current?.scopeOptions ?? dataRef.current.scopeOptions;
@@ -265,17 +265,17 @@ export function Component() {
                 const scopeChanged = scopeIds.length !== existingScopeIds.length ||
                     scopeIds.some((scopeId, index) => scopeId !== existingScopeIds[index]);
 
-                await axios.patch(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "Utvärderingen")}`, {
+                await axios.patch(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}`, {
                     name: patch.title,
                     description: patch.description,
                     participants: patch.auditor,
                     startdate: patch.plannedDate,
                     scopes: selectedScopeIds.map(scopeId => {
                         const option = scopeOptions.find(item => item.id === scopeId);
-                        if (!option) throw new Error("Ett valt omfattningsobjekt hittades inte.");
+                        if (!option) throw new Error(t("A selected scope object was not found."));
                         return {
                             scopeable_type: scopeModel(option.category),
-                            scopeable_id: numericId(scopeId.slice(scopeId.indexOf(":") + 1), "Omfattningsobjektet"),
+                            scopeable_id: numericId(scopeId.slice(scopeId.indexOf(":") + 1), "The scope object"),
                         };
                     }),
                 });
@@ -284,24 +284,24 @@ export function Component() {
                 const sourcesChanged = sourceIds.length !== existingSourceIds.length ||
                     sourceIds.some((sourceId, index) => sourceId !== existingSourceIds[index]);
                 if (sourcesChanged || scopeChanged || (existingAudit && patch.level !== existingAudit.level)) {
-                    await axios.post(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "Utvärderingen")}/generate`, {
-                        reqsources: sourceIds.map(sourceId => numericId(sourceId, "Kravkällan")),
+                    await axios.post(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}/generate`, {
+                        reqsources: sourceIds.map(sourceId => numericId(sourceId, "The requirement source")),
                         include_requirements: patch.level === "requirement",
                     });
                 }
                 const updated = await loadComplianceEvaluationDetail(auditId);
                 dataRef.current = updated;
-                if (!updated.audits[0]) throw new Error("Utvärderingen sparades men kunde inte läsas in igen.");
+                if (!updated.audits[0]) throw new Error(t("The evaluation was saved but could not be loaded again."));
                 return updated.audits[0];
             }}
             onRegenerateAudit={async (audit) => {
-                await axios.post(`/api/v1/crud/ComplianceEvaluation/${numericId(audit.id, "Utvärderingen")}/generate`, {
-                    reqsources: (audit.selectedLawIds ?? []).map(sourceId => numericId(sourceId, "Kravkällan")),
+                await axios.post(`/api/v1/crud/ComplianceEvaluation/${numericId(audit.id, "The evaluation")}/generate`, {
+                    reqsources: (audit.selectedLawIds ?? []).map(sourceId => numericId(sourceId, "The requirement source")),
                     include_requirements: audit.level === "requirement",
                 });
                 const updated = await loadComplianceEvaluationDetail(audit.id);
                 dataRef.current = updated;
-                if (!updated.audits[0]) throw new Error("Checklistan genererades men kunde inte läsas in igen.");
+                if (!updated.audits[0]) throw new Error(t("The checklist was generated but could not be loaded again."));
                 return updated.audits[0];
             }}
             onUpdateChecklistItem={saveChecklistItem}
@@ -311,9 +311,9 @@ export function Component() {
             onSaveFinding={saveFinding}
             onDeleteFinding={deleteFinding}
             onLoadReport={async (auditId) => {
-                const response = await axios.get(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "Utvärderingen")}/report`);
+                const response = await axios.get(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}/report`);
                 if (typeof response.data?.markdown !== "string" || typeof response.data?.html !== "string") {
-                    throw new Error("Rapporten har ett ogiltigt format.");
+                    throw new Error(t("The report has an invalid format."));
                 }
                 return response.data;
             }}

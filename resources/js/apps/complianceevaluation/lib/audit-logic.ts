@@ -11,6 +11,7 @@ import {
 } from "./audit-data";
 import type { AuditFinding } from "./findings";
 import { createId } from "./utils";
+import { t } from "../../../lib/i18n";
 
 export type AuditLifecycle = "planned" | "in_progress" | "completed";
 
@@ -29,17 +30,17 @@ export interface AuditProgress {
 }
 
 export const STATUS_LABELS: Record<ChecklistStatus, string> = {
-  approved: "Godkänd",
-  failed: "Avvikelse",
-  remark: "Observation",
-  not_applicable: "Ej tillämplig",
-  unanswered: "Ej bedömd",
+  get approved() { return t("Approved"); },
+  get failed() { return t("Nonconformity"); },
+  get remark() { return t("Observation"); },
+  get not_applicable() { return t("Not applicable"); },
+  get unanswered() { return t("Not assessed"); },
 };
 
 export const LIFECYCLE_LABELS: Record<AuditLifecycle, string> = {
-  in_progress: "Pågående",
-  planned: "Planerad",
-  completed: "Avslutad",
+  get in_progress() { return t("In progress"); },
+  get planned() { return t("Planned"); },
+  get completed() { return t("Completed"); },
 };
 
 export function isItemEvaluated(item: ChecklistItem): boolean {
@@ -265,11 +266,11 @@ export interface NewAuditValidationInput {
 }
 
 export function validateNewAudit(input: NewAuditValidationInput): string | null {
-  if (input.title.trim().length < 2) return "Ange ett namn på utvärderingen (minst 2 tecken).";
-  if (input.auditor.trim().length < 2) return "Ange ansvarig utvärderare eller deltagare.";
-  if (!input.plannedDate) return "Välj ett startdatum för utvärderingen.";
+  if (input.title.trim().length < 2) return t("Enter a name for the evaluation (at least 2 characters).");
+  if (input.auditor.trim().length < 2) return t("Enter the responsible evaluator or participant.");
+  if (!input.plannedDate) return t("Select a start date for the evaluation.");
   if (input.selectedLawIds.length === 0) {
-    return "Välj minst en kravkälla att utvärdera.";
+    return t("Select at least one requirement source to evaluate.");
   }
   return null;
 }

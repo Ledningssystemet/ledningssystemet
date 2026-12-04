@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import type { LawDefinition, ScopeCategory } from "../lib/audit-data";
 import { computeAuditProgressForAudit, LIFECYCLE_LABELS } from "../lib/audit-logic";
 import type { CoverageMatrixRow, MatrixCell } from "../lib/audit-program";
+import { t } from "../../../lib/i18n";
 
 interface ProgramMatrixViewProps {
   rows: CoverageMatrixRow[];
@@ -45,7 +46,7 @@ export function ProgramMatrixView({
   if (rows.length === 0 || laws.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-        Inga omfattningsobjekt eller kravkällor matchar aktuella filter.
+        {t("No scope objects or requirement sources match the current filters.")}
       </div>
     );
   }
@@ -66,7 +67,7 @@ export function ProgramMatrixView({
         <thead>
           <tr className="border-b border-border bg-muted/70">
             <th className="sticky left-0 z-10 min-w-[220px] border-r border-border bg-muted px-3 py-2.5 font-semibold text-foreground">
-              Omfattning \ Kravkälla
+              {t("Scope \\ Requirement source")}
             </th>
             {laws.map((law) => {
               const count = lawCoveredCounts.get(law.id) ?? 0;
@@ -87,7 +88,7 @@ export function ProgramMatrixView({
                       count === 0 ? "ce-tone-partial" : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    {count} {count === 1 ? "omfattning" : "omfattningar"}
+                    {count} {count === 1 ? t("scope") : t("scopes")}
                   </span>
                 </th>
               );
@@ -104,8 +105,11 @@ export function ProgramMatrixView({
                     <p className="truncate font-medium text-foreground">{row.scope.name}</p>
                     <p className="text-[10px] text-muted-foreground ce-num">
                       {row.auditCount > 0
-                        ? `${row.auditCount} utv · ${row.coveredLawCount} ${row.coveredLawCount === 1 ? "kravkälla" : "kravkällor"}`
-                        : "Ej inplanerad"}
+                        ? t(":audits eval. · :sources :sourceLabel")
+                            .replace(":audits", String(row.auditCount))
+                            .replace(":sources", String(row.coveredLawCount))
+                            .replace(":sourceLabel", row.coveredLawCount === 1 ? t("requirement source") : t("requirement sources"))
+                        : t("Not scheduled")}
                     </p>
                   </div>
                 </div>
@@ -124,7 +128,10 @@ export function ProgramMatrixView({
                       <PopoverTrigger asChild>
                         <button
                           type="button"
-                          aria-label={`${row.scope.name} mot ${law.title}: ${count} utvärderingar`}
+                          aria-label={t(":scope against :source: :count evaluations").replace(
+                            /:scope|:source|:count/g,
+                            (placeholder) => placeholder === ":scope" ? row.scope.name : placeholder === ":source" ? law.title : String(count),
+                          )}
                           className={`mx-auto flex h-8 w-full min-w-[44px] items-center justify-center rounded border text-xs transition-colors cursor-pointer ce-num ${cellTone(
                             cell.highestState,
                           )}`}
@@ -143,7 +150,7 @@ export function ProgramMatrixView({
                         {count === 0 ? (
                           <div className="space-y-2">
                             <p className="text-xs text-muted-foreground">
-                              Ingen planerad eller pågående utvärdering täcker denna kombination.
+                              {t("No planned or ongoing evaluation covers this combination.")}
                             </p>
                             <Button
                               size="sm"
@@ -156,7 +163,7 @@ export function ProgramMatrixView({
                               }
                             >
                               <Plus className="h-3.5 w-3.5" />
-                              Planera utvärdering
+                              {t("Plan evaluation")}
                             </Button>
                           </div>
                         ) : (

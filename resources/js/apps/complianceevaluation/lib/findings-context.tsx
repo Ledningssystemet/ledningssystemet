@@ -7,6 +7,7 @@ import {
   type FindingDraft,
 } from "./findings";
 import { createId } from "./utils";
+import { t } from "../../../lib/i18n";
 
 interface FindingsContextValue {
   findings: AuditFinding[];
@@ -68,7 +69,7 @@ export function FindingsProvider({
       const existing = findings.find(
         (finding) => finding.id === existingId && finding.compliance_evaluation_id === audit.id,
       );
-      if (existingId && !existing) throw new Error("Observationen hittades inte.");
+      if (existingId && !existing) throw new Error(t("The observation was not found."));
       const next = createFinding(
         audit,
         draft,
@@ -108,6 +109,6 @@ export function FindingsProvider({
 
 export function useFindings() {
   const context = useContext(FindingsContext);
-  if (!context) throw new Error("FindingsProvider saknas.");
+  if (!context) throw new Error("FindingsProvider is missing.");
   return context;
 }

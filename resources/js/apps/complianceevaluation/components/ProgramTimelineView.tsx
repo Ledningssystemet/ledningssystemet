@@ -3,6 +3,7 @@ import { Building2, MapPin, Plus, Wrench } from "lucide-react";
 import { Button } from "./ui/button";
 import { LAWS, type Audit, type LawDefinition, type ScopeCategory } from "../lib/audit-data";
 import { computeAuditProgressForAudit } from "../lib/audit-logic";
+import { t } from "../../../lib/i18n";
 import {
   getAuditLawSummaries,
   parseAuditDateParts,
@@ -22,7 +23,7 @@ const QUARTERS = [
   { label: "Q1", months: "Jan–Mar" },
   { label: "Q2", months: "Apr–Jun" },
   { label: "Q3", months: "Jul–Sep" },
-  { label: "Q4", months: "Okt–Dec" },
+  { label: "Q4", months: "Oct–Dec" },
 ] as const;
 
 const CATEGORY_ORDER = Object.keys(PROGRAM_SCOPE_CATEGORY_LABELS) as (ScopeCategory | "organization")[];
@@ -66,7 +67,7 @@ function AuditPill({
       <p className="mt-0.5 flex items-center justify-between gap-2 text-[11px] opacity-80 ce-num">
         <span className="shrink-0 whitespace-nowrap">{audit.plannedDate.slice(5)}</span>
         <span className="truncate whitespace-nowrap">
-          {lawCount} {lawCount === 1 ? "kravkälla" : "kravkällor"} · {progress.percent}%
+          {lawCount} {lawCount === 1 ? t("requirement source") : t("requirement sources")} · {progress.percent}%
         </span>
       </p>
     </button>
@@ -83,7 +84,7 @@ export function ProgramTimelineView({
   if (rows.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-        Inga omfattningsobjekt matchar aktuella filter.
+        {t("No scope objects match the current filters.")}
       </div>
     );
   }
@@ -123,11 +124,11 @@ export function ProgramTimelineView({
     <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <div style={{ minWidth: `${220 + columns.length * 160}px` }}>
         <div className="grid border-b border-border bg-muted/70 text-xs font-semibold text-muted-foreground" style={gridStyle}>
-          <div className="px-4 py-2.5">Omfattning ({yearLabel})</div>
+          <div className="px-4 py-2.5">{t("Scope")} ({yearLabel})</div>
           {columns.map((q) => (
             <div key={`${q.year}-${q.label}`} className="border-l border-border px-3 py-2.5">
               <span className="text-foreground">{q.label}{q.year !== null ? ` ${q.year}` : ""}</span>
-              <span className="ml-1.5 font-normal">{q.months}</span>
+              <span className="ml-1.5 font-normal">{t(q.months)}</span>
             </div>
           ))}
         </div>
@@ -138,7 +139,7 @@ export function ProgramTimelineView({
               <CategoryIcon category={group.category} />
               <span>{PROGRAM_SCOPE_CATEGORY_LABELS[group.category]}</span>
               <span className="font-normal text-muted-foreground ce-num">
-                ({group.rows.filter((r) => r.totalAudits > 0).length}/{group.rows.length} täckta)
+                ({group.rows.filter((r) => r.totalAudits > 0).length}/{group.rows.length} {t("covered")})
               </span>
             </div>
 
@@ -170,7 +171,7 @@ export function ProgramTimelineView({
                       {isGap && (
                         <div className="mt-1 flex items-center gap-2">
                           <span className="text-[11px] font-medium ce-text-partial">
-                            Ej inplanerad
+                            {t("Not scheduled")}
                           </span>
                           <Button
                             variant="ghost"
@@ -183,7 +184,7 @@ export function ProgramTimelineView({
                             }
                           >
                             <Plus className="h-3 w-3" />
-                            Planera
+                            {t("Plan")}
                           </Button>
                         </div>
                       )}

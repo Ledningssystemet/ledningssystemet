@@ -7,6 +7,7 @@ import {
   type ScopeOption,
 } from "./audit-data";
 import { computeAuditProgress, computeAuditProgressForAudit, isItemEvaluated, type AuditLifecycle } from "./audit-logic";
+import { t } from "../../../lib/i18n";
 
 export interface AuditLawSummary {
   lawId: string;
@@ -60,24 +61,31 @@ export interface TimelineRow {
 export const WHOLE_ORGANIZATION_SCOPE: ProgramScopeOption = {
   id: "__whole_organization__",
   category: "organization",
-  name: "Hela verksamheten",
-  detail: "Utvärderingen saknar avgränsat scope.",
+  get name() { return t("Whole organization"); },
+  get detail() { return t("The evaluation has no defined scope."); },
 };
 
 export const SCOPE_CATEGORY_LABELS: Record<ScopeCategory, string> = {
-  location: "Platser",
-  asset: "Tillgångar",
-  process: "Processer",
-  department: "Avdelningar",
-  informationType: "Informationstyper",
-  supplier: "Leverantörer",
-  processActivity: "Processaktiviteter",
-  customer: "Kunder",
+  get location() { return t("Locations"); },
+  get asset() { return t("Assets"); },
+  get process() { return t("Processes"); },
+  get department() { return t("Departments"); },
+  get informationType() { return t("Information types"); },
+  get supplier() { return t("Suppliers"); },
+  get processActivity() { return t("Process activities"); },
+  get customer() { return t("Customers"); },
 };
 
 export const PROGRAM_SCOPE_CATEGORY_LABELS: Record<ScopeCategory | "organization", string> = {
-  ...SCOPE_CATEGORY_LABELS,
-  organization: "Hela verksamheten",
+  get location() { return SCOPE_CATEGORY_LABELS.location; },
+  get asset() { return SCOPE_CATEGORY_LABELS.asset; },
+  get process() { return SCOPE_CATEGORY_LABELS.process; },
+  get department() { return SCOPE_CATEGORY_LABELS.department; },
+  get informationType() { return SCOPE_CATEGORY_LABELS.informationType; },
+  get supplier() { return SCOPE_CATEGORY_LABELS.supplier; },
+  get processActivity() { return SCOPE_CATEGORY_LABELS.processActivity; },
+  get customer() { return SCOPE_CATEGORY_LABELS.customer; },
+  get organization() { return t("Whole organization"); },
 };
 
 export function getLawAreas(laws: readonly LawDefinition[] = LAWS): string[] {
@@ -110,7 +118,7 @@ export function getAuditLawSummaries(
         lawId: item.lawId,
         lawCode: item.lawCode,
         lawTitle: item.lawTitle,
-        area: lawDef?.area ?? "Övrigt",
+        area: lawDef?.area ?? t("Other"),
         totalItems: 1,
         evaluatedItems: evaluated,
         failedItems: failed,

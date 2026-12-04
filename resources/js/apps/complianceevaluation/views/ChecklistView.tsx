@@ -32,6 +32,7 @@ import {
   STATUS_LABELS,
 } from "../lib/audit-logic";
 import { useAudits } from "../lib/audit-store";
+import { t } from "../../../lib/i18n";
 
 type StatusFilter = "all" | ChecklistStatus;
 
@@ -106,18 +107,18 @@ export function ChecklistView({
     if (!hydrated) {
       return (
         <div className="mx-auto max-w-5xl px-4 py-12 text-sm text-muted-foreground">
-          Laddar utvärdering...
+          {t("Loading evaluation...")}
         </div>
       );
     }
     return (
       <div className="mx-auto max-w-5xl px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold text-foreground">Utvärderingen hittades inte</h1>
+        <h1 className="text-xl font-semibold text-foreground">{t("Evaluation not found")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Den kan ha tagits bort eller ha ett felaktigt ID.
+          {t("It may have been deleted or have an invalid ID.")}
         </p>
         <Button className="mt-4" onClick={onBack}>
-          Tillbaka till översikt
+          {t("Back to overview")}
         </Button>
       </div>
     );
@@ -154,7 +155,7 @@ export function ChecklistView({
   const visibleFlatItems = audit.items.filter(matchesFilter);
 
   const filterOptions: { id: StatusFilter; label: string; count: number }[] = [
-    { id: "all", label: "Alla", count: progress.total },
+    { id: "all", label: t("All"), count: progress.total },
     { id: "unanswered", label: STATUS_LABELS.unanswered, count: progress.unanswered },
     { id: "approved", label: STATUS_LABELS.approved, count: progress.approved },
     { id: "failed", label: STATUS_LABELS.failed, count: progress.failed },
@@ -171,7 +172,7 @@ export function ChecklistView({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          Återgå till översikt
+          {t("Return to overview")}
         </button>
 
         <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -183,7 +184,7 @@ export function ChecklistView({
                 ) : (
                   <ListChecks className="h-3 w-3" />
                 )}
-                {audit.level === "law" ? "Kravkällenivå" : "Kravnivå"}
+                {audit.level === "law" ? t("Requirement source level") : t("Requirement level")}
               </Badge>
               <Badge variant={progress.lifecycle === "completed" ? "ok" : "outline"}>
                 {LIFECYCLE_LABELS[progress.lifecycle]}
@@ -203,10 +204,10 @@ export function ChecklistView({
           </div>
 
           <div className="rounded-lg border border-border bg-card px-4 py-3 text-left sm:text-right">
-            <p className="text-xs text-muted-foreground">Progress</p>
+            <p className="text-xs text-muted-foreground">{t("Progress")}</p>
             <p className="text-2xl font-semibold text-foreground ce-num">{progress.percent}%</p>
             <p className="text-xs text-muted-foreground ce-num">
-              {progress.evaluated} av {progress.total} utvärderade
+              {t(":evaluated of :total evaluated").replace(":evaluated", String(progress.evaluated)).replace(":total", String(progress.total))}
             </p>
           </div>
         </div>
@@ -229,7 +230,7 @@ export function ChecklistView({
                 onClick={() => setLawFilter("all")}
                 className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-accent px-2 py-1 text-xs font-medium text-accent-foreground cursor-pointer"
               >
-                Kravkälla: {activeLawGroup.lawTitle}
+                {t("Requirement source")}: {activeLawGroup.lawTitle}
                 <X className="h-3 w-3" />
               </button>
             )}
@@ -239,7 +240,7 @@ export function ChecklistView({
 
       <section className="space-y-2 rounded-lg border border-border bg-card p-4">
         <label htmlFor="audit-summary" className="text-sm font-semibold text-foreground">
-          Sammanfattning
+          {t("Summary")}
         </label>
         <Textarea
           id="audit-summary"
@@ -247,7 +248,7 @@ export function ChecklistView({
           value={audit.summary}
           readOnly={!canChangeAudit}
           onChange={(e) => updateAuditSummary(audit.id, e.target.value)}
-          placeholder="Redogör för den samlade bedömningen baserat på genomförd utvärdering..."
+          placeholder={t("Describe the overall assessment based on the completed evaluation...")}
         />
       </section>
 
@@ -269,7 +270,7 @@ export function ChecklistView({
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Sök kravkälla, krav eller anteckning..."
+                placeholder={t("Search requirement sources, requirements or notes...")}
                 className="h-9 pl-9 text-sm"
               />
             </div>
@@ -281,7 +282,7 @@ export function ChecklistView({
                   size="sm"
                   onClick={() => setCollapsedLawIds([])}
                 >
-                  Expandera alla
+                  {t("Expand all")}
                 </Button>
                 <Button
                   type="button"
@@ -289,7 +290,7 @@ export function ChecklistView({
                   size="sm"
                   onClick={() => setCollapsedLawIds(groupedByLaw.map((g) => g.lawId))}
                 >
-                  Fäll ihop alla
+                  {t("Collapse all")}
                 </Button>
               </div>
             )}
@@ -297,7 +298,7 @@ export function ChecklistView({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Tabs
-              label="Kontrollpunkternas status"
+              label={t("Checkpoint status")}
               value={statusFilter}
               onValueChange={(next) => {
                 const selected = filterOptions.find(item => item.id === next);
@@ -315,14 +316,14 @@ export function ChecklistView({
                 checked={hideEvaluated}
                 onCheckedChange={(v) => setHideEvaluated(v === true)}
               />
-              Dölj bedömda objekt
+              {t("Hide assessed items")}
             </label>
           </div>
         </div>
 
         {visibleFlatItems.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-            Inga kontrollpunkter matchar nuvarande filter.
+            {t("No checkpoints match the current filters.")}
           </div>
         ) : audit.level === "law" ? (
           <div className="space-y-3">
@@ -375,8 +376,10 @@ export function ChecklistView({
                           </h2>
                         </div>
                         <p className="text-xs text-muted-foreground ce-num">
-                          {groupProgress.evaluated} av {groupProgress.total} krav utvärderade (
-                          {groupProgress.percent}%)
+                          {t(":evaluated of :total requirements evaluated (:percent%)")
+                            .replace(":evaluated", String(groupProgress.evaluated))
+                            .replace(":total", String(groupProgress.total))
+                            .replace(":percent", String(groupProgress.percent))}
                         </p>
                       </div>
                     </button>
@@ -389,13 +392,14 @@ export function ChecklistView({
                         onClick={() => {
                           completeRemainingInLaw(audit.id, group.lawId);
                           onNotify?.(
-                            `Bedömda ${groupProgress.unanswered} krav i ${group.lawTitle}.`,
+                            t("Assessed :count requirements in :name.")
+                              .replace(":count", String(groupProgress.unanswered)).replace(":name", group.lawTitle),
                             "success",
                           );
                         }}
                       >
                         <Check className="h-3.5 w-3.5" />
-                        Bedöm återstående krav
+                        {t("Assess remaining requirements")}
                       </Button>
                     )}
                   </div>
@@ -407,8 +411,8 @@ export function ChecklistView({
                         value={audit.lawNotes[group.lawId] ?? ""}
                         readOnly={!canChangeAudit}
                         onChange={(e) => updateLawNote(audit.id, group.lawId, e.target.value)}
-                        placeholder={`Övergripande anteckning för ${group.lawTitle}...`}
-                        aria-label={`Anteckningar för ${group.lawTitle}`}
+                        placeholder={t("Overall note for :name...").replace(":name", group.lawTitle)}
+                        aria-label={t("Notes for :name").replace(":name", group.lawTitle)}
                         className="bg-card text-xs"
                       />
 

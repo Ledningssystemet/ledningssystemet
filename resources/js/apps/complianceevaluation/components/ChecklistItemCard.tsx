@@ -14,6 +14,7 @@ import {
 } from "../lib/audit-data";
 import { STATUS_LABELS } from "../lib/audit-logic";
 import type { ChecklistItemPatch } from "../lib/audit-store";
+import { t } from "../../../lib/i18n";
 
 interface ChecklistItemCardProps {
   item: ChecklistItem;
@@ -72,7 +73,7 @@ export function ChecklistItemCard({
 
       {lawDef && (
         <div className="mt-3 rounded-md bg-muted/60 px-3 py-2">
-          <p className="text-xs font-medium text-muted-foreground">Centrala krav i kravkällan (stöd):</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("Key requirements in the requirement source (guidance):")}</p>
           <ul className="mt-1 space-y-0.5 text-xs text-foreground">
             {lawDef.requirements.map((req) => (
               <li key={req.id}>
@@ -84,7 +85,7 @@ export function ChecklistItemCard({
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-        <div className="flex flex-wrap items-center gap-4" role="group" aria-label="Utvärdering">
+        <div className="flex flex-wrap items-center gap-4" role="group" aria-label={t("Evaluation")}>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
             <Checkbox
               checked={item.applicable !== false && item.evaluated === true}
@@ -93,7 +94,7 @@ export function ChecklistItemCard({
                 onUpdate({ evaluated: checked === true, applicable: true })
               }
             />
-            Bedömd
+            {t("Assessed")}
           </label>
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
             <Checkbox
@@ -103,7 +104,7 @@ export function ChecklistItemCard({
                 onUpdate({ applicable: checked !== true, evaluated: checked === true })
               }
             />
-            Ej tillämplig
+            {t("Not applicable")}
           </label>
         </div>
 
@@ -115,8 +116,8 @@ export function ChecklistItemCard({
           value={item.notes}
           readOnly={readOnly}
           onChange={(e) => onUpdate({ notes: e.target.value })}
-          placeholder="Anteckningar, bevis eller beskrivning av avvikelse..."
-          aria-label={`Anteckningar för ${item.title}`}
+          placeholder={t("Notes, evidence or description of nonconformity...")}
+          aria-label={t("Notes for :name").replace(":name", item.title)}
           className="text-xs"
         />
       </div>
@@ -126,20 +127,20 @@ export function ChecklistItemCard({
           {observationCount > 0 && (
             <span className="inline-flex items-center gap-1 ce-text-partial">
               <MessageSquare className="h-3.5 w-3.5" />
-              {observationCount} observationer
+              {observationCount} {t("observations")}
             </span>
           )}
           {nonconformityCount > 0 && (
             <span className="inline-flex items-center gap-1 ce-text-deviation">
               <AlertTriangle className="h-3.5 w-3.5" />
-              {nonconformityCount} avvikelser
+              {nonconformityCount} {t("nonconformities")}
             </span>
           )}
         </div>
         {canCreateFinding && (
           <Button type="button" size="sm" variant="outline" onClick={onCreateFinding}>
             <Plus className="h-3.5 w-3.5" />
-            Lägg till observation
+            {t("Add observation")}
           </Button>
         )}
       </div>

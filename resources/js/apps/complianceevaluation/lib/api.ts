@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { Audit, LawDefinition, ScopeOption } from "./audit-data";
 import type { AuditFinding } from "./findings";
+import { t } from "../../../lib/i18n";
 
 type ApiRecord = Record<string, unknown>;
 
@@ -33,14 +34,14 @@ function records(response: unknown): ApiRecord[] {
   const body = response as { data?: unknown };
   const result = Array.isArray(body) ? body : body?.data;
   if (!Array.isArray(result)) {
-    throw new Error("API-svaret innehöll inte en postlista.");
+    throw new Error(t("The API response did not contain a list of records."));
   }
   return result as ApiRecord[];
 }
 
 function id(value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number") {
-    throw new Error("API-svaret saknar ett giltigt ID.");
+    throw new Error(t("The API response does not contain a valid ID."));
   }
   return String(value);
 }
@@ -95,10 +96,10 @@ export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const message = error.response?.data?.message;
     if (typeof message === "string" && message.length > 0) return message;
-    if (error.response?.status === 401) return "Din session har gått ut. Logga in igen.";
-    if (error.response?.status === 403) return "Du saknar behörighet för den här åtgärden.";
+    if (error.response?.status === 401) return t("Your session has expired. Please sign in again.");
+    if (error.response?.status === 403) return t("You do not have permission to perform this action.");
   }
-  return error instanceof Error ? error.message : "Åtgärden kunde inte genomföras.";
+  return error instanceof Error ? error.message : t("The action could not be completed.");
 }
 
 function status(evaluated: boolean, applicable: boolean): Audit["items"][number]["status"] {
@@ -167,7 +168,7 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
       id: sourceId,
       code: text(source.reference),
       title: text(source.name),
-      area: "Kravskälla",
+      area: t("Requirement source"),
       summary: text(source.description),
       requirements: sourceRequirements.map((requirement) => ({
         id: id(requirement.id),
@@ -404,7 +405,7 @@ function lawsFromSources(sources: ApiRecord[]): LawDefinition[] {
     id: id(source.id),
     code: text(source.reference),
     title: text(source.name),
-    area: "Kravkälla",
+    area: t("Requirement source"),
     summary: text(source.description),
     requirements: [],
   }));
@@ -474,7 +475,7 @@ export async function loadApplicableRequirementSourceIds(signal?: AbortSignal): 
   const sources = await list("RequirementSource", {}, signal, "id,not_applicable_at");
   return sources.flatMap((source) => {
     if (!Object.prototype.hasOwnProperty.call(source, "not_applicable_at")) {
-      throw new Error("API-svaret saknar kravkällans tillämplighetsstatus.");
+      throw new Error(t("The API response is missing the requirement source's applicability status."));
     }
     return source.not_applicable_at === null ? [id(source.id)] : [];
   });

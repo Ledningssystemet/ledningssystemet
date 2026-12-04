@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ClipboardCheck, CalendarRange } from "lucide-react";
 import { Tabs } from "../../components/tabs";
 import PageLoading from "../../components/pageloading";
+import { t } from "../../lib/i18n";
 import "../../../css/utilities.css";
 import { INITIAL_AUDITS, LAWS, SCOPE_OPTIONS, type Audit, type LawDefinition, type ScopeOption } from "./lib/audit-data";
 import { EvaluationStoreProvider, type AuditStoreCallbacks } from "./lib/audit-store";
@@ -12,7 +13,7 @@ import { OverviewView } from "./views/OverviewView";
 import { ProgramView } from "./views/ProgramView";
 import { NewEvaluationView, type NewEvaluationPreset } from "./views/NewEvaluationView";
 import { ChecklistView } from "./views/ChecklistView";
-import "./complianceevaluation.css";
+import "./complianceevaluation.scss";
 
 export type ComplianceEvaluationView = "overview" | "program" | "new" | "detail";
 
@@ -35,7 +36,7 @@ export interface ComplianceEvaluationProps extends AuditStoreCallbacks {
   initialAuditId?: string;
   /** Render the module's top navigation bar. Defaults to true. */
   showHeader?: boolean;
-  /** Accessible label for the top navigation. Defaults to "Utvärdering". */
+  /** Accessible label for the top navigation. Defaults to the translated "Evaluation". */
   title?: string;
   /** Persist local edits to localStorage. Set false when syncing with a backend API. */
   persistToLocalStorage?: boolean;
@@ -75,7 +76,7 @@ export function ComplianceEvaluation({
   initialView = "overview",
   initialAuditId,
   showHeader = true,
-  title = "Utvärdering",
+  title = t("Evaluation"),
   persistToLocalStorage = true,
   storageKey,
   defaultAuditor,
@@ -242,8 +243,8 @@ export function ComplianceEvaluation({
                   value={view === "program" ? "program" : view === "new" ? "new" : "overview"}
                   onValueChange={(next) => next === "program" ? goProgram() : goOverview()}
                   items={[
-                    { value: "overview", label: "Översikt", icon: ClipboardCheck, disabled: catalogLoading },
-                    { value: "program", label: "Utvärderingsprogram", icon: CalendarRange, disabled: catalogLoading },
+                    { value: "overview", label: t("Overview"), icon: ClipboardCheck, disabled: catalogLoading },
+                    { value: "program", label: t("Evaluation program"), icon: CalendarRange, disabled: catalogLoading },
                   ]}
                 />
               </div>

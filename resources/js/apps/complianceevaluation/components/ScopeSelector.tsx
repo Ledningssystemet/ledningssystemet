@@ -3,6 +3,7 @@ import { Building2, MapPin, Search, Wrench } from "lucide-react";
 import { Checkbox } from "./ui/checkbox";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { t } from "../../../lib/i18n";
 import {
   SCOPE_OPTIONS,
   type AuditScope,
@@ -23,14 +24,14 @@ const GROUPS: {
   title: string;
   icon: typeof MapPin;
 }[] = [
-  { category: "location", field: "locations", title: "Platser", icon: MapPin },
-  { category: "asset", field: "assets", title: "Tillgångar", icon: Wrench },
-  { category: "process", field: "processes", title: "Processer", icon: Building2 },
-  { category: "department", field: "others", title: "Avdelningar", icon: Building2 },
-  { category: "informationType", field: "others", title: "Informationstyper", icon: Building2 },
-  { category: "supplier", field: "others", title: "Leverantörer", icon: Building2 },
-  { category: "processActivity", field: "others", title: "Processaktiviteter", icon: Building2 },
-  { category: "customer", field: "others", title: "Kunder", icon: Building2 },
+  { category: "location", field: "locations", title: "Locations", icon: MapPin },
+  { category: "asset", field: "assets", title: "Assets", icon: Wrench },
+  { category: "process", field: "processes", title: "Processes", icon: Building2 },
+  { category: "department", field: "others", title: "Departments", icon: Building2 },
+  { category: "informationType", field: "others", title: "Information types", icon: Building2 },
+  { category: "supplier", field: "others", title: "Suppliers", icon: Building2 },
+  { category: "processActivity", field: "others", title: "Process activities", icon: Building2 },
+  { category: "customer", field: "others", title: "Customers", icon: Building2 },
 ];
 
 const FIELD_BY_CATEGORY: Record<ScopeCategory, keyof AuditScope> = {
@@ -104,16 +105,16 @@ export function ScopeSelector({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Sök objekt..."
+            placeholder={t("Search objects...")}
             className="h-9 pl-9 text-sm"
           />
         </div>
         <div className="flex items-center gap-1.5">
           <Button type="button" variant="ghost" size="sm" onClick={selectVisible}>
-            Välj synliga
+            {t("Select visible")}
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={clearVisible}>
-            Rensa synliga
+            {t("Clear visible")}
           </Button>
         </div>
       </div>
@@ -128,7 +129,7 @@ export function ScopeSelector({
               : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
-          Alla
+          {t("All")}
           <span className="ce-num">
             {totalSelected}/{scopeOptions.length}
           </span>
@@ -150,7 +151,7 @@ export function ScopeSelector({
               }`}
             >
               <Icon className="h-3.5 w-3.5 text-primary" />
-              {group.title}
+              {t(group.title)}
               <span className="ce-num">
                 {count}/{total}
               </span>
@@ -189,7 +190,7 @@ export function ScopeSelector({
         })}
         {visibleOptions.length === 0 && (
           <p className="col-span-full rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
-            Inga objekt i omfattningen matchar sökningen.
+            {t("No scope objects match the search.")}
           </p>
         )}
       </div>
