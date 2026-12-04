@@ -302,29 +302,6 @@
    }
 }
 
-.ce-description {
-   white-space: pre-wrap;
-   overflow-wrap: anywhere;
-}
-
-.ce-description-collapsed {
-   display: -webkit-box;
-   -webkit-box-orient: vertical;
-   -webkit-line-clamp: 2;
-   overflow: hidden;
-   text-overflow: ellipsis;
-}
-
-.ce-module,
-.ce-portal {
-   button.ce-description-button {
-      color: var(--bs-link-color) !important;
-      cursor: pointer;
-      font-size: 0.8rem !important;
-      text-decoration: underline dotted !important;
-   }
-}
-
 .ce-text-ok {
    color: hsl(var(--ce-status-ok));
 }

@@ -4,7 +4,7 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Textarea } from "./ui/textarea";
-import { ExpandableDescription } from "./ExpandableDescription";
+import { ExpandableDescription } from "../../../components/ui";
 import {
   LAWS,
   type AuditLevel,

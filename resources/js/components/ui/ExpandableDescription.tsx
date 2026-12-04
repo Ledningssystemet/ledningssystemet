@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { t } from "../../../lib/i18n";
+import { t } from "../../lib/i18n";
 
 export function ExpandableDescription({ text, className = "" }: { text: string; className?: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -18,11 +18,19 @@ export function ExpandableDescription({ text, className = "" }: { text: string; 
 
   return (
     <div>
-      <p ref={ref} className={`ce-description ${expanded ? "" : "ce-description-collapsed"} ${className}`}>
+      <p
+        ref={ref}
+        className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${expanded ? "" : "line-clamp-2"} ${className}`}
+      >
         {text}
       </p>
       {(overflowing || expanded) && (
-        <button type="button" className="ce-description-button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+        <button
+          type="button"
+          className="mt-1 cursor-pointer border-0 bg-transparent p-0 text-xs text-primary underline decoration-dotted hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+        >
           {expanded ? t("Show less") : t("Show more")}
         </button>
       )}

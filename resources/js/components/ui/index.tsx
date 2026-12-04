@@ -7,6 +7,7 @@ import './ui.css';
 
 export { Gantt, type GanttProps, type GanttGroup, type GanttRow } from './Gantt';
 export { Dropzone, type DropzoneProps } from './Dropzone';
+export { ExpandableDescription } from './ExpandableDescription';
 
 export type Option = { id: number; name: string };
 

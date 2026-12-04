@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { Checkbox } from "./ui/checkbox";
-import { ExpandableDescription } from "./ExpandableDescription";
+import { ExpandableDescription } from "../../../components/ui";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { LAWS, type LawDefinition } from "../lib/audit-data";

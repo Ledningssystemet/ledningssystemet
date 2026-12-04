@@ -248,6 +248,12 @@
 .mt-6{
    margin-top: 1.5rem !important;
 }
+.line-clamp-2{
+   overflow: hidden !important;
+   display: -webkit-box !important;
+   -webkit-box-orient: vertical !important;
+   -webkit-line-clamp: 2 !important;
+}
 .block{
    display: block !important;
 }
@@ -1183,6 +1189,9 @@
 .no-underline{
    text-decoration-line: none !important;
 }
+.decoration-dotted{
+   text-decoration-style: dotted !important;
+}
 .underline-offset-4{
    text-underline-offset: 4px !important;
 }
@@ -1273,6 +1282,9 @@
 .duration-300{
    transition-duration: 300ms !important;
 }
+.\[overflow-wrap\:anywhere\]{
+   overflow-wrap: anywhere !important;
+}
 .file\:border-0::file-selector-button{
    border-width: 0px !important;
 }
@@ -1362,6 +1374,9 @@
 }
 .hover\:text-primary:hover{
    color: hsl(var(--primary)) !important;
+}
+.hover\:text-primary\/80:hover{
+   color: hsl(var(--primary) / 0.8) !important;
 }
 .hover\:underline:hover{
    text-decoration-line: underline !important;
@@ -1642,4 +1657,3 @@
 .\[\&_svg\]\:shrink-0 svg{
    flex-shrink: 0 !important;
 }
-

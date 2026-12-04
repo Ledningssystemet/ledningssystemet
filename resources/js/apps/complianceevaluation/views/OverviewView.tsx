@@ -19,7 +19,7 @@ import { Button } from "../components/ui/button";
 import { Tabs } from "../../../components/tabs";
 import { CompactMetaSummary } from "../components/CompactMetaSummary";
 import { ProgressBarSegmented } from "../components/ProgressBarSegmented";
-import { ExpandableDescription } from "../components/ExpandableDescription";
+import { ExpandableDescription } from "../../../components/ui";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
