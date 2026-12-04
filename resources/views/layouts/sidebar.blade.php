@@ -266,9 +266,9 @@
                   </a>
                </li>
             @endif
-            @if(request()->user()->can('index', Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class))
+            @if(request()->user()->can('viewAny', Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class))
                <li class="nav-item" id="nav-complianceevaluation">
-                  <a class="nav-link" href="/assessment/evaluations">
+                  <a class="nav-link" href="/app/compliance-evaluations">
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">approval</span>
                      {{ __("Compliance evaluations") }}

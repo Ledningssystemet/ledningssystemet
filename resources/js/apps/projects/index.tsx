@@ -9,7 +9,7 @@ import { PersonalGantt } from './PersonalGantt';
 import { AnnualWheel } from './AnnualWheel';
 import { Meetings } from './Meetings';
 import { ProjectFiles } from './ProjectFiles';
-import { Badge, Btn, Card, Icon, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { Badge, Btn, Card, ExpandableDescription, Icon, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
 // @ts-ignore
 import './projects.css';
 
@@ -245,7 +245,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                         <div className="pm-project-row-content">
                             <h2 className="pm-project-row-title"><button className="pm-project-link" type="button" onClick={() => { setSelectedId(item.id); setTab('overview'); }}>{item.name}<Icon name="arrow_forward" /></button></h2>
                             <div className="pm-project-row-meta">{nameOf(config.users, item.responsible_user_id)} · {item.start_date}{item.end_date ? ` – ${item.end_date}` : ''}</div>
-                            {item.description && <div className="pm-project-row-description text-break" style={{ whiteSpace: 'pre-wrap' }}>{item.description}</div>}
+                            {item.description && <ExpandableDescription text={item.description} className="pm-project-row-description text-break" />}
                         </div>
                         {(item.archived_at || item.maxrisklevel) && <div className="pm-project-row-badges">{item.archived_at && <Badge>{t('Archived')}</Badge>}{item.maxrisklevel && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${item.maxrisklevel.color} 25%, white)` }}>{item.maxrisklevel.name}</span>}</div>}
                     </li>)}

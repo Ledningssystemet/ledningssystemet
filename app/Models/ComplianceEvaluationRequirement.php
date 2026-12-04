@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class ComplianceEvaluationRequirement extends Model
 {
@@ -52,6 +53,10 @@ class ComplianceEvaluationRequirement extends Model
          if($model->int_compliance_evaluation->finished)
             abort(400, __('A finished evaluation cannot be changed'));
       });
+
+      static::deleting(function ($model) {
+         $model->int_compliance_evaluation_findings()->delete();
+      });
    }
 
    /**
@@ -64,6 +69,8 @@ class ComplianceEvaluationRequirement extends Model
       'obscount',
       'status',
       'requirement_applicable',
+      'requirement_source_id',
+      'requirement_ordinal',
    ];
 
    public function getAccessAttribute($user = null)
@@ -109,13 +116,13 @@ class ComplianceEvaluationRequirement extends Model
             return intval($this->attributes['nccount']);
         }
 
-        if ($this->relationLoaded('int_compliance_evaluation_requirement_findings')) {
-            return $this->getRelation('int_compliance_evaluation_requirement_findings')
+        if ($this->relationLoaded('int_compliance_evaluation_findings')) {
+            return $this->getRelation('int_compliance_evaluation_findings')
                ->where('isnc', true)
                ->count();
         }
 
-       return $this->int_compliance_evaluation_requirement_findings()->where('isnc', true)->count();
+       return $this->int_compliance_evaluation_findings()->where('isnc', true)->count();
    }
    
    public function getObscountAttribute()
@@ -124,13 +131,13 @@ class ComplianceEvaluationRequirement extends Model
             return intval($this->attributes['obscount']);
         }
 
-        if ($this->relationLoaded('int_compliance_evaluation_requirement_findings')) {
-            return $this->getRelation('int_compliance_evaluation_requirement_findings')
+        if ($this->relationLoaded('int_compliance_evaluation_findings')) {
+            return $this->getRelation('int_compliance_evaluation_findings')
                ->where('isnc', false)
                ->count();
         }
 
-       return $this->int_compliance_evaluation_requirement_findings()->where('isnc', false)->count();
+       return $this->int_compliance_evaluation_findings()->where('isnc', false)->count();
    }
    
    public function getRequirementApplicableAttribute()
@@ -139,7 +146,47 @@ class ComplianceEvaluationRequirement extends Model
          return $this->getRelation('int_requirement')?->applicable;
       }
 
-      return $this->int_requirement->applicable;
+      return $this->int_requirement?->applicable;
+   }
+
+   public function getRequirementSourceIdAttribute()
+   {
+      return $this->int_requirement?->requirement_source_id;
+   }
+
+   public function getRequirementOrdinalAttribute()
+   {
+      return $this->int_requirement?->ordinal;
+   }
+
+   public function scopeVisibleTo(Builder $query, User $user): Builder
+   {
+      return $query->with('int_requirement:id,applicable,requirement_source_id,ordinal')
+         ->withCount([
+            'int_compliance_evaluation_findings as nccount' => fn ($q) => $q->where('isnc', true),
+            'int_compliance_evaluation_findings as obscount' => fn ($q) => $q->where('isnc', false),
+         ]);
+   }
+
+   public static function getAllowedFilters(): array
+   {
+      return [
+         AllowedFilter::exact('id'),
+         AllowedFilter::exact('compliance_evaluation_id'),
+         AllowedFilter::exact('requirement_id'),
+         AllowedFilter::exact('cers_id'),
+         AllowedFilter::exact('evaluated'),
+         AllowedFilter::exact('applicable'),
+         AllowedFilter::partial('name'),
+         AllowedFilter::partial('reference'),
+         AllowedFilter::partial('description'),
+         AllowedFilter::partial('governance'),
+         AllowedFilter::partial('note'),
+         AllowedFilter::partial('created_at'),
+         AllowedFilter::partial('updated_at'),
+         AllowedFilter::callback('requirement_source_id', fn (Builder $query, $value) =>
+            $query->whereHas('int_requirement', fn (Builder $requirement) => $requirement->where('requirement_source_id', $value))),
+      ];
    }
    
    /**
@@ -165,6 +212,8 @@ class ComplianceEvaluationRequirement extends Model
       'obscount',
       'status',
       'requirement_applicable',
+      'requirement_source_id',
+      'requirement_ordinal',
    ];
 
    
@@ -189,35 +238,6 @@ class ComplianceEvaluationRequirement extends Model
    ];
 
    /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      return (__CLASS__)::join('requirements', 'requirements.id', '=', 'requirement_id')
-         ->where('compliance_evaluation_id', request()->input('compliance_evaluation_id', 0))
-         ->where(function (Builder $query) {
-            $query->when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
-               $query->where('compliance_evaluation_requirement.name', 'LIKE', '%'.request()->input('search').'%')
-                     ->orWhere('compliance_evaluation_requirement.reference', 'LIKE', '%'.request()->input('search').'%')
-                     ->orWhere('compliance_evaluation_requirement.note', 'LIKE', '%'.request()->input('search').'%');
-            });
-         })
-         ->when("1" == request()->input('hideevaluated', 0), function (Builder $query){
-               $query->where('evaluated',false);
-         })
-         ->when(0 < request()->input('requirement_source_id', 0), function (Builder $query){
-               $query->where('requirements.requirement_source_id', request()->input('requirement_source_id', 0));
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->orderBy('requirements.requirement_source_id')
-         ->orderBy('requirements.ordinal')
-         ->orderBy('requirements.id')
-         ->paginate(request()->query('per_page'), ['compliance_evaluation_requirement.*']);
-   }   
-    
-   /**
     * Validation rules
     *
     * @var array<int, string>
@@ -231,9 +251,9 @@ class ComplianceEvaluationRequirement extends Model
    /**
      * Get compliance evaluations
      */
-   public function int_compliance_evaluation_requirement_findings() : HasMany
+   public function int_compliance_evaluation_findings() : MorphMany
    {
-      return $this->hasMany(ComplianceEvaluationRequirementFinding::class);
+      return $this->morphMany(ComplianceEvaluationFinding::class, 'findable');
    }
    
    /**
@@ -252,5 +272,3 @@ class ComplianceEvaluationRequirement extends Model
       return $this->belongsTo(Requirement::class, 'requirement_id');
    }
 }
-
-

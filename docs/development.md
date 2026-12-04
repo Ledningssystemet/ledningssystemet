@@ -51,9 +51,59 @@ that also scans the host's sources.
 In the separate consumer regression project, check the table, dialogs, primary
 actions and authentication screens on light backgrounds, including focus and
 hover states and the generated stylesheet when used from the npm package.
+Compliance evaluations use the shared button styles and Tabs component, and
+import the generated utilities directly, including when the module is consumed
+without first visiting a table page. Check the four-column summary and
+right-aligned actions on desktop, stacked layout on mobile, status counts,
+overview/program navigation and checklist actions. The app router uses
+PageLoading during initial loading and route navigation; the evaluation module
+also uses it while loading the creation/program catalog. Check that the blocking
+dialog closes on both success and failure and that loading errors remain visible.
 For multi-select fields, check that long option lists remain within the viewport
 and can be scrolled with a mouse, touch and keyboard, including inside dialogs
 and near viewport edges. Check selecting, deselecting and clearing options.
+For compliance evaluations, verify that requirement-source rows can be selected
+from anywhere in the row, the checked state remains visible, and the edit dialog
+does not leave excess blank space below its save button.
+For compliance evaluations, also check newly generated requirements are
+applicable and unevaluated, manually marking and unmarking "Ej tillämplig",
+expandable descriptions with line breaks, multiline participants, centered
+observation dialogs, and program rows limited to planned scope objects plus
+"Hela verksamheten" when evaluations have no scope.
+Verify that program coverage uses all applicable requirement sources in the
+system as its denominator and shows covered and uncovered source counts for the
+active filters. The program matrix should still show requirement sources against scope objects
+and contain only sources used by evaluations. Opening the program may load
+requirement-source IDs and applicability status, but must not request the full
+requirement-source catalog. Creating or editing an evaluation must still load
+the full catalog, including after visiting the program.
+Verify that evaluations without a selected scope appear under "Hela
+verksamheten" in both the annual plan and coverage matrix, and that planning
+from that row creates an evaluation without assigning a scope object.
+Check the timeline with evaluations in different years and the same quarter:
+each appears under its own year and quarter, only quarters from the first to
+the last evaluation are shown, intervening quarters remain visible, and the
+columns scroll horizontally. Check year, status, scope and
+gap filters, empty results, and top-aligned content in rows of different heights.
+Check that overview, program, checklist, findings and selection controls use
+"kravkälla" and "krav" for sources and requirements, including singular and
+plural counts, empty states, search prompts and accessible labels.
+Check the evaluation module in English and Swedish, including validation and
+API errors, accessible labels, dynamic counts, notifications and timeline
+labels. In a consuming application, verify the package's JavaScript translations
+are loaded and host JSON translations override package translations. The bundled
+sample catalog and sample evaluations represent Swedish source data rather than
+interface labels; real requirement sources and evaluation content must remain
+unchanged when the interface language changes.
+Also check editing basic evaluation details, completing and archiving an
+evaluation, restoring it from the archive, and regeneration being rejected
+after work begins. Exercise all risk context categories and verify that an
+observation can only reference an object in its evaluation; the associated
+object should be retained when closing the evaluation. Check the report for
+both source-level and requirement-level checklists, multiline text, escaped
+input, and report-only printing. Run the migration on an isolated database and
+verify the package from a consuming application; changing an already-run
+migration does not apply its new columns automatically.
 Authentication uses its own Tailwind class definitions rather than importing
 table styles. Also check password and SSO login, password reset, two-factor
 authentication and MFA enrollment, including checkbox and disabled states.
@@ -86,3 +136,7 @@ in a consuming application; report explicitly if that verification was not run.
 
 See [Contributing](../CONTRIBUTING.md) for expectations when changing behavior
 and [Architecture](architecture.md) for the main entry points.
+
+For recurring project activities, verify yearly schedules create one activity
+on the selected month and day each year and appear in that month of the annual
+wheel. Confirm existing daily, weekly and monthly schedules are unchanged.

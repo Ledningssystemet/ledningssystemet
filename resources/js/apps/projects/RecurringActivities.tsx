@@ -21,7 +21,7 @@ export function recurrencePayload(form: ReturnType<typeof recurrenceValues>) {
         frequency: form.frequency,
         weekday: form.frequency === 'weekly' ? Number(form.weekday) : null,
         months: form.months,
-        day_of_month: form.frequency === 'monthly' && form.day_of_month !== '' ? Number(form.day_of_month) : null,
+        day_of_month: ['monthly', 'yearly'].includes(form.frequency) && form.day_of_month !== '' ? Number(form.day_of_month) : null,
     };
 }
 
@@ -45,13 +45,21 @@ export function RecurringActivityForm({ item, project, config, run, onSaved, onC
         <ActivityFields form={activity} onChange={setActivity} config={config} dates={false} />
         <Label text={t('Recurrence')}><Select value={form.frequency} onChange={event => {
             const frequency = event.target.value;
-            if (frequency === 'daily' || frequency === 'weekly' || frequency === 'monthly') setForm({ ...form, frequency });
-        }}><option value="daily">{t('Daily')}</option><option value="weekly">{t('Weekly')}</option><option value="monthly">{t('Monthly')}</option></Select></Label>
+            if (frequency === 'daily' || frequency === 'weekly' || frequency === 'monthly' || frequency === 'yearly') {
+                setForm({ ...form, frequency, months: frequency === 'yearly' ? [form.months[0] ?? 1] : form.months });
+            }
+        }}><option value="daily">{t('Daily')}</option><option value="weekly">{t('Weekly')}</option><option value="monthly">{t('Monthly')}</option><option value="yearly">{t('Yearly')}</option></Select></Label>
         {form.frequency === 'weekly' && <Label text={t('Weekday')}><Select value={form.weekday} onChange={event => setForm({ ...form, weekday: event.target.value })}>
             {weekdays.map((day, index) => <option key={day} value={index + 1}>{t(day)}</option>)}
         </Select></Label>}
-        {form.frequency === 'monthly' && <>
-            <Label text={t('Months')}><Select required multiple value={form.months.map(String)} onChange={event => setForm({ ...form, months: Array.from(event.target.selectedOptions, option => Number(option.value)) })}>
+        {(form.frequency === 'monthly' || form.frequency === 'yearly') && <>
+            <Label text={t(form.frequency === 'yearly' ? 'Month' : 'Months')}><Select required multiple={form.frequency === 'monthly'}
+                value={form.frequency === 'yearly' ? String(form.months[0] ?? 1) : form.months.map(String)} onChange={event => setForm({
+                ...form,
+                months: form.frequency === 'yearly'
+                    ? [Number(event.target.value)]
+                    : Array.from(event.target.selectedOptions, option => Number(option.value)),
+            })}>
                 {monthNames.map((month, index) => <option key={month} value={index + 1}>{t(month)}</option>)}
             </Select></Label>
             <Label text={t('Day of month')}><Select value={form.day_of_month} onChange={event => setForm({ ...form, day_of_month: event.target.value })}>

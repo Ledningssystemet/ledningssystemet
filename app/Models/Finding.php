@@ -125,7 +125,7 @@ static::creating(function ($model) {
       
       // Prevent deletion if user did not wrote it by themselves and that it was not part of a compliance evaluation
       static::deleting(function ($model) {
-         if((null != $model->compliance_evaluation_requirement_finding_id) ||
+         if((null != $model->compliance_evaluation_finding_id) ||
             ($model->created_by != auth()->user()->id))
             abort(400, __("You cannot delete a finding that you have not written yourself or that is part of a compliance evaluation"));
       });
@@ -218,6 +218,11 @@ static::creating(function ($model) {
             case 'Ledningssystemet\Ledningssystemet\\Models\\Process':
             case 'Ledningssystemet\Ledningssystemet\\Models\\Asset':
             case 'Ledningssystemet\Ledningssystemet\\Models\\Supplier':
+            case 'Ledningssystemet\Ledningssystemet\\Models\\Department':
+            case 'Ledningssystemet\Ledningssystemet\\Models\\InformationType':
+            case 'Ledningssystemet\Ledningssystemet\\Models\\ProcessActivity':
+            case 'Ledningssystemet\Ledningssystemet\\Models\\Site':
+            case 'Ledningssystemet\Ledningssystemet\\Models\\Customer':
                break;
             default:
                abort(400, __("Invalid context type"));
@@ -265,7 +270,7 @@ static::creating(function ($model) {
       'rootcause',
       'immediateaction',
       'preventativeaction',
-      'compliance_evaluation_requirement_finding_id',
+      'compliance_evaluation_finding_id',
       'created_at',
       'updated_at',
       'context_type',
@@ -428,9 +433,9 @@ static::creating(function ($model) {
       return $this->belongsTo(Department::class, 'department_id');
    }
 
-   public function int_compliance_evaluation_requirement_finding() : BelongsTo
+   public function int_compliance_evaluation_finding() : BelongsTo
    {
-      return $this->belongsTo(ComplianceEvaluationRequirementFinding::class, 'compliance_evaluation_requirement_finding_id');
+      return $this->belongsTo(ComplianceEvaluationFinding::class, 'compliance_evaluation_finding_id');
   }
 
    /**
