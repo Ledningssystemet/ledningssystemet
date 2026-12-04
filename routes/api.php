@@ -238,6 +238,12 @@ Route::get('/v1/permissions', function () {
             'enabled' => \Ledningssystemet\Ledningssystemet\Support\Modules::active('processes'),
             'canView' => Gate::allows('index', \Ledningssystemet\Ledningssystemet\Models\GhgFactor::class),
          ],
+         'complianceevaluations' => [
+            'canView' => Gate::allows('viewAny', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class),
+            'canCreate' => Gate::allows('create', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class),
+            'canCreateFinding' => Gate::allows('create', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluationFinding::class),
+            'findingsEnabled' => \Ledningssystemet\Ledningssystemet\Support\Modules::active('finding'),
+         ],
       ],
    ]);
 })->middleware(NoStore::class)->name('api.v1.permissions.index');

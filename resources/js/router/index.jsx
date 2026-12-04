@@ -5,8 +5,9 @@ import {
 } from 'react-router-dom';
 import { t } from '../lib/i18n';
 import ErrorPage from '../components/errorpage';
+import PageLoading from '../components/pageloading';
 
-const pagePaths = new Set(['/app/projects', '/app/ghgcalculator']);
+const pagePaths = new Set(['/app/projects', '/app/ghgcalculator', '/app/compliance-evaluations']);
 
 async function loadPermissions({ request }) {
     try {
@@ -67,13 +68,9 @@ function AppLayout() {
     }, [location.pathname]);
 
     return <div aria-busy={navigation.state !== 'idle'}>
-        {navigation.state !== 'idle' && <p role="status">{t('Loading data…')}</p>}
+        {navigation.state !== 'idle' && <PageLoading />}
         <Outlet />
     </div>;
-}
-
-function LoadingPage() {
-    return <p role="status">{t('Loading data…')}</p>;
 }
 
 function createAppRouter() {
@@ -83,7 +80,7 @@ function createAppRouter() {
         loader: loadPermissions,
         shouldRevalidate: () => false,
         ErrorBoundary: PageError,
-        HydrateFallback: LoadingPage,
+        HydrateFallback: PageLoading,
         children: [
             {
                 path: 'projects',
@@ -93,6 +90,11 @@ function createAppRouter() {
             {
                 path: 'ghgcalculator',
                 lazy: () => import('./GhgCalculatorPage.jsx'),
+                ErrorBoundary: PageError,
+            },
+            {
+                path: 'compliance-evaluations/:id?',
+                lazy: () => import('./ComplianceEvaluationsPage.jsx'),
                 ErrorBoundary: PageError,
             },
             {
@@ -113,7 +115,8 @@ export default function AppRouter() {
             const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
             if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
             const url = new URL(link.href, window.location.href);
-            if (url.origin !== window.location.origin || !pagePaths.has(url.pathname.replace(/\/$/, ''))) return;
+            const path = url.pathname.replace(/\/$/, '');
+            if (url.origin !== window.location.origin || (!pagePaths.has(path) && !/^\/app\/compliance-evaluations\/\d+$/.test(path))) return;
             event.preventDefault();
             void router.navigate(`${url.pathname.slice('/app'.length)}${url.search}${url.hash}`);
         };

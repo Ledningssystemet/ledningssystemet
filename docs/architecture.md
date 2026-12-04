@@ -82,12 +82,28 @@ translations, mobile layout, both links and host-provided error view overrides.
 
 ## React application pages
 
-`/app/projects` and `/app/ghgcalculator` share `resources/views/app.blade.php`,
+`/app/projects`, `/app/ghgcalculator` and `/app/compliance-evaluations` share `resources/views/app.blade.php`,
 which retains the existing header, sidebar and extension slots and mounts
 `<app-router>`. The component registry loads the React Router entry lazily;
 each route then loads its page module lazily. Links between these two pages
 use client navigation, including sidebar links, while links outside the app
 continue to use normal browser navigation. Browser back/forward is supported.
+
+The compliance evaluation page uses the shared table and UI components and the
+CRUD API. `/app/compliance-evaluations/{id}` opens the checklist; the former
+`/assessment/evaluations` and `/assessment/evaluate/{id}` URLs redirect while
+retaining query parameters. The overview groups unfinished evaluations by
+start date into ongoing (today or earlier) and planned (future); finished
+evaluations appear separately, with archived evaluations hidden by default and
+an option to show them. The checklist preserves source and requirement
+notes, assessment state, findings, reports and finish/reopen/archive actions.
+Evaluation scope is optional; evaluations may be created without scope objects.
+Existing scope objects can be cleared unless findings depend on them.
+Bulk approval processes every unevaluated requirement in the selected source,
+preserves its existing note and reports individual failures. Reference options
+are loaded through CRUD, and the finding module flag and creation capabilities
+come from the existing permissions response. Permission changes still require
+an app reload.
 
 Authenticated GET requests under `/app` receive the common application shell;
 `/app` redirects to projects. The router fetches `/api/v1/permissions` once

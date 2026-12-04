@@ -421,7 +421,7 @@ class ReportCentralController extends Controller
          $nccount = 0;
          $observationcount = 0;
          
-         foreach($req->int_compliance_evaluation_requirement_findings as $findingobj)
+         foreach($req->int_compliance_evaluation_findings as $findingobj)
          {
             $findingobjattrs = $findingobj->getOriginal();
             $findingobjattrs['finding-name'] = $findingobjattrs['name'];
