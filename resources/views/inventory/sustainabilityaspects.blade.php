@@ -168,22 +168,22 @@ $(function(){
 @foreach(Ledningssystemet\Ledningssystemet\Models\SustainabilityMetric::orderBy('name')->get() as $sm)
                var selectedLevel = null;
                var isIncluded = null;
-               Object.values(data.record.sustainability_metrics).forEach((obj) => {
-                  if(obj.id == {{ $sm->id }})
-                  {
-                     isIncluded = true;
-                     if(obj.level && obj.level.sustainability_metric_level_id)
-                        selectedLevel = obj.level.sustainability_metric_level_id;
-                  }
-               });
-               
+               if(data.record && data.record.sustainability_metrics) {
+                  Object.values(data.record.sustainability_metrics).forEach((obj) => {
+                     if (obj.id == {{ $sm->id }}) {
+                        isIncluded = true;
+                        if (obj.level && obj.level.sustainability_metric_level_id)
+                           selectedLevel = obj.level.sustainability_metric_level_id;
+                     }
+                  });
+               }
                if(isIncluded)
                {
                   retobj.append($('<div />')
                      .addClass('jtable-input-field-container')
                      .append($('<div />')
                         .addClass('jtable-input-label')
-                        .text(@php echo(json_encode($sm->name)); @endphp))
+                        .text(<?php echo(json_encode($sm->name)); ?>))
                      .append($('<div />')
                         .addClass('jtable-input jtable-dropdown-input')
                         .append($('<select />')
@@ -194,7 +194,7 @@ $(function(){
                            .append($('<option />')
                               .attr('value', {{ $level->id }})
                               .attr('selected', selectedLevel && (selectedLevel == {{ $level->id }}))
-                              .text(@php echo(json_encode($level->name)); @endphp + ' ({{$level->multiplier}})')
+                              .text(<?php echo(json_encode($level->name)); ?> + ' ({{$level->multiplier}})')
                               
                            )
 @endforeach                           

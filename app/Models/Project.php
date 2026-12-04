@@ -423,7 +423,7 @@ class Project extends Model
             abort(400, __("There are risks that has not been assessed"));
       }
       if ($this->int_activities()->whereNull('completed_at')->exists())
-         abort(400, __("There are risks with un-finished control activities"));
+         abort(400, __("There are un-finished project activities that needs to be completed before the project can be archived"));
       
       $this->archived_at = date("Y-m-d H:i:s");
       $this->save();

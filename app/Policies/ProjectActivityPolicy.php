@@ -49,7 +49,7 @@ class ProjectActivityPolicy extends ModelPolicy
      */
     public function update(User $user, ProjectActivity|RecurringProjectActivity $projectActivity): bool
     {
-         return $projectActivity->int_project->canWrite($user);
+         return $user->hasAnyPermission(['superadmin.edit']) || $projectActivity->int_project->canWrite($user);
     }
 
     /**
@@ -57,7 +57,7 @@ class ProjectActivityPolicy extends ModelPolicy
      */
     public function delete(User $user, ProjectActivity|RecurringProjectActivity $projectActivity): bool
     {
-        return $projectActivity->int_project->canWrite($user);
+        return $user->hasAnyPermission(['superadmin.edit']) || $projectActivity->int_project->canWrite($user);
     }
 
     /**

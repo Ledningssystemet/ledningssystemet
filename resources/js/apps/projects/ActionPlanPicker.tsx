@@ -113,12 +113,17 @@ export function ProjectActions({ actions, project, risks, workPackages = [], con
     actions: Action[]; project: Project; risks: Risk[]; workPackages?: WorkPackage[]; config: Configuration; run: Run;
 }) {
     const [editing, setEditing] = useState<Action | 'new' | null>(null);
+    const [showCompleted, setShowCompleted] = useState(false);
     const editable = !project.archived_at && project.access.write;
     const canUpdateActivities = !project.archived_at;
     return <><Card><SectionTitle title={t('Activities')} action={editable && config.canCreateAction && <Btn onClick={() => setEditing('new')}>{t('Add new activity')}</Btn>} />
+        {actions.some(item => item.completed_at) && <label className="form-check mb-3">
+            <input className="form-check-input me-2" type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)} />
+            {t('Show completed activities')}
+        </label>}
         {editing && <ActivityForm key={editing === 'new' ? 'new' : editing.id} item={editing === 'new' ? undefined : editing} project={project} risks={risks} config={config} run={run} onSaved={() => setEditing(null)} onCancel={() => setEditing(null)} />}
         <ActivityTable
-            actions={actions}
+            actions={showCompleted ? actions : actions.filter(item => !item.completed_at)}
             blockedActivityIds={new Set(workPackages.filter(item => item.completed_at).flatMap(item => item.activities.map(activity => activity.id)))}
             config={config}
             onEdit={editable ? setEditing : undefined}

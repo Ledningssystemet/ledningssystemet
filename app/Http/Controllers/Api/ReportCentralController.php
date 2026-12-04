@@ -715,9 +715,7 @@ class ReportCentralController extends Controller
 
    static function monthsToText($months)
    {
-      if (null == $months)
-         return "-";
-      else if ($months < 3)
+      if (null == $months || ($months < 3))
          return __("Not retained");
       else if ($months > (25 * 12))
          return __("Retained");
