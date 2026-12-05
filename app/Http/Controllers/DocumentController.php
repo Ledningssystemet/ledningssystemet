@@ -80,7 +80,6 @@ class DocumentController extends Controller
       });
       foreach($fks as $fk)
       {
-         dd($model, $fks);
          // Get key for matching array value
          $srckey = array_search($fk->srctable, $models);
 
