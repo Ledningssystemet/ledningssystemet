@@ -68,8 +68,10 @@ $(function(){
 @if(Auth::user()->can('create', \Ledningssystemet\Ledningssystemet\Models\Control::class))
          createAction: '/api/v1/items/Control',
 @endif         
+@if(Auth::user()->can('update', new \Ledningssystemet\Ledningssystemet\Models\Control()))
          updateAction: '/api/v1/items/Control',
          deleteAction: '/api/v1/items/Control',
+@endif
       },
       fields: {
          id: {
@@ -220,7 +222,8 @@ $(function(){
             create: false,
             display: function (data) {
                var retval = $('<span />');
-               if (!data.record.not_applicable_at && ({{ auth()->user()->id }} == data.record.responsible_user_id)) {
+               if ({{ auth()->user()->can('update', new \Ledningssystemet\Ledningssystemet\Models\Control()) ? 'true' : 'false' }} &&
+                  !data.record.not_applicable_at && ({{ auth()->user()->id }} == data.record.responsible_user_id)) {
                   retval.append($('<button />')
                      .addClass('btn btn-primary btn-sm text-light')
                      .text('{{ __('Review') }}')
