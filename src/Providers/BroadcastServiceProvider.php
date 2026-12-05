@@ -14,7 +14,9 @@ class BroadcastServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Broadcast::routes();
+        Broadcast::routes([
+            'middleware' => ['web', 'auth', 'usersenabled', 'mfa.enforced'],
+        ]);
 
         // Use a path relative to this package rather than base_path(), since
         // when this package is required as a Composer dependency (e.g. by
