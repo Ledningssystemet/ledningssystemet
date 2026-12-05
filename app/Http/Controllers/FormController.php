@@ -132,6 +132,7 @@ class FormController extends Controller
       }
 
       // Loop through all proxy server forms to ensure that we have all forms locally, otherwise they shall be deleted
+      $orphanedFormIds = [];
       foreach($formdata as $externalform){
          $localform = Form::where('server_form_id', $externalform['id'])->first();
          if(null == $localform)
@@ -141,11 +142,15 @@ class FormController extends Controller
 
             // Delete form from external proxy
             FormController::exchangeProxyRequest('DELETE', '/ledningssystemet/forms/' . $externalform['id']);
+            $orphanedFormIds[$externalform['id']] = true;
          }
       }
 
       // Check if there are any finished forms that shall be downloaded, or where users shall be synchronized
       foreach($formdata as $externalform){
+         if(isset($orphanedFormIds[$externalform['id']]))
+            continue;
+
          if($externalform['finished_at'] != null)
          {
             $form = FormController::exchangeProxyRequest('GET', '/ledningssystemet/forms/' . $externalform['id']);
@@ -183,6 +188,7 @@ class FormController extends Controller
             if(null == $formModel)
             {
                \Log::error('Form ' . $externalform['id'] . ' could not be found locally. Data: ' . json_encode($externalform));
+               continue;
             }
 
             $users = $externalform['users'];
