@@ -2,8 +2,6 @@
 
 namespace Ledningssystemet\Ledningssystemet\Models;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -93,14 +91,14 @@ class Requirement extends Model
 
    public function getNeedsapprovalAttribute()
    {
-      $reqsourceapproved = Cache::rememberForever('requirement_source.approved.'.$this->requirement_source_id, function() {
-         return DB::table('requirement_sources')->select(['approved_at'])->where('id', $this->requirement_source_id)->first()->approved_at;
-      });
+      $source = $this->relationLoaded('int_requirement_source')
+         ? $this->int_requirement_source
+         : $this->int_requirement_source()->first(['approved_at']);
 
-      if(null == $reqsourceapproved)
+      if(null === $source || null === $source->approved_at)
          return true;
 
-      return strtotime($reqsourceapproved) < strtotime($this->updated_at);
+      return strtotime($source->approved_at) < strtotime($this->updated_at);
    }
 
 
@@ -164,6 +162,7 @@ class Requirement extends Model
    public static function index(User $user)
    {
       $returnCollection = (__CLASS__)::where('requirement_source_id', request()->input('requirement_source_id'))
+         ->with('int_requirement_source')
          ->when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
             $query->where('name', 'LIKE', '%'.request()->input('search').'%')
                    ->orWhere('reference', 'LIKE', '%'.request()->input('search').'%')
