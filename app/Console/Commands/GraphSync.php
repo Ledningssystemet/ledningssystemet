@@ -9,6 +9,7 @@ use Ledningssystemet\Ledningssystemet\Models\Site;
 use Ledningssystemet\Ledningssystemet\Models\User as AppUser;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Microsoft\Graph\Core\Tasks\PageIterator;
 use Microsoft\Graph\Generated\Groups\GroupsRequestBuilderGetRequestConfiguration;
@@ -18,8 +19,8 @@ use Microsoft\Graph\Generated\Models\Group;
 use Microsoft\Graph\Generated\Models\User;
 use Microsoft\Graph\Generated\Users\UsersRequestBuilderGetRequestConfiguration;
 use Microsoft\Graph\GraphServiceClient;
-use Microsoft\Kiota\Abstractions\ApiException;
 use Microsoft\Kiota\Authentication\Oauth\ClientCredentialContext;
+use Throwable;
 
 /**
  * Synchronizes users, departments and group membership with Microsoft Graph using the
@@ -40,29 +41,43 @@ class GraphSync extends Command
          return Command::SUCCESS;
       }
 
-      $this->info('Connecting to Microsoft Graph');
-      $this->graphClient = $this->createGraphClient();
-
+      $phase = 'connect';
       try {
+         $this->info('Connecting to Microsoft Graph');
+         $this->graphClient = $this->createGraphClient();
+
+         $phase = 'fetch_users';
          $this->info('Synchronizing user list');
          $users = $this->fetchUsers();
+
+         $phase = 'sync_users';
          $this->syncUsers($users);
 
          if (config('ledningssystemet.graph_management_sync', false)) {
+            $phase = 'sync_managers';
             $this->info('Synchronizing manager hierarchy');
             $this->syncManagers();
          }
 
+         $phase = 'fetch_groups';
          $this->info('Synchronizing groups');
          $groups = $this->fetchGroups();
+
+         $phase = 'sync_groups';
          $this->syncGroups($groups);
 
+         $phase = 'sync_group_memberships';
          $this->info('Synchronizing group memberships');
          $this->syncGroupMemberships();
 
+         $phase = 'sync_role_assignments';
          $this->syncRoleAssignments();
-      } catch (ApiException $e) {
-         $this->error('Failed to communicate with Microsoft Graph: ' . $e->getMessage());
+      } catch (Throwable $e) {
+         Log::error('Microsoft Graph synchronization failed.', [
+            'phase' => $phase,
+            'exception' => get_class($e),
+         ]);
+         $this->error("Microsoft Graph synchronization failed during {$phase}.");
          return Command::FAILURE;
       }
 
