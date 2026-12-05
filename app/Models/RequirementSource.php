@@ -313,7 +313,19 @@ class RequirementSource extends Model
    {
       return [
          'name' => 'required',
-         'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
+         'responsible_user_id' => [
+            'nullable',
+            'exists:Ledningssystemet\Ledningssystemet\Models\User,id',
+            function ($attribute, $value, $fail) {
+               if ((string) $value === (string) $this->getOriginal('responsible_user_id')) {
+                  return;
+               }
+
+               if (null !== $value && !User::whereKey($value)->where('enabled', true)->exists()) {
+                  $fail(__('The selected responsible user must be enabled.'));
+               }
+            },
+         ],
          'reference' => 'required',
          'description' => 'nullable',
          'max_sanction_fee' => 'sometimes|nullable|numeric|min:0',
