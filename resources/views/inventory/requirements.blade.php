@@ -320,7 +320,7 @@ $(function(){
                            },
                         },
                         rowLoaded: function (event, data) {
-                           if(!reqsourcedata.record.not_applicable_at && data.record.needsapproval)
+                           if(data.record.needsapproval && ({{ auth()->user()->id }} == reqsourcedata.record.responsible_user_id))
                            {
                              $(event.target).find('.jtable-data-row[data-record-key="' + data.record.id + '"]').addClass('needsapproval');
                            }

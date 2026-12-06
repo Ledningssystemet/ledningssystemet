@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB; 
-use Illuminate\Support\Facades\Cache;
 use Ledningssystemet\Ledningssystemet\Traits\HasNotifications;
 use Ledningssystemet\Ledningssystemet\Traits\HasTags;
 use Ledningssystemet\Ledningssystemet\Traits\HasMessages;
@@ -346,10 +345,7 @@ class RequirementSource extends Model
       if(auth()->user()->id != $this->responsible_user_id)
          abort(400, __('Only the responsible user can approve the requirement source'));
 
-      $approvedAt = date("Y-m-d H:i:s");
-      DB::table('requirement_sources')->where('id', $this->id)->update(['approved_at' => $approvedAt]);
-      $this->approved_at = $approvedAt;
-      Cache::forget('requirement_source.approved.'.$this->id);
+      DB::table('requirement_sources')->where('id', $this->id)->update(['approved_at' => date("Y-m-d H:i:s")]);
 
       ActivityLog::addMessage(__("The requirement source was approved by")." ".auth()->user()->name, $this);
    }
