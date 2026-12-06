@@ -135,7 +135,7 @@ class DocumentVersion extends Model
          ->when(1 == intval(request()->input('pending_approval', 0)), function (Builder $query) {
             $query->whereNull('document_versions.approved_at')
                ->whereNotNull('document_versions.finished_at')
-               ->where('document_versions.approver_id', '!=', 'library_documents.responsible_user_id');
+               ->whereColumn('document_versions.approver_id', '!=', 'library_documents.responsible_user_id');
          })
          ->select('document_versions.*')
          ->get();
