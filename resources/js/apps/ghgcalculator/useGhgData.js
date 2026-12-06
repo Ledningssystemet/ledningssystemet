@@ -145,9 +145,9 @@ export function useGhgData({ from, to } = {}) {
             process_performance_metrics_id: process_performance_metrics_id || null,
             postprocessing_function: postprocessing_function ?? null,
         });
-        setFactors(prev => prev.map(factor => factor.id === id ? res.data : factor));
+        await refreshFactors();
         return res.data;
-    }, []);
+    }, [refreshFactors]);
 
     const removeReport = useCallback(async (id) => {
         await axios.delete(`/api/v1/items/GhgFactorReport/${id}`);

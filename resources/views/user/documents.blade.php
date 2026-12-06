@@ -165,14 +165,14 @@ $(function(){
             list: true,
             header: true,
             display: function(data){
-               return data.record.library_document.name + ' v' + data.record.major_version + '.' + data.record.minor_version;
+               return $('<span />').text(data.record.library_document.name + ' v' + data.record.major_version + '.' + data.record.minor_version);
             }
          },
          description: {
             title: '{{ __('Description') }}',
             list: true,
             display: function(data){
-               return data.record.library_document.description;
+               return $('<span />').text(data.record.library_document.description ?? '');
             }
          },
          responsible_user_id: {
