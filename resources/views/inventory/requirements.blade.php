@@ -14,9 +14,6 @@
 }
 </style>
 <script>
-var requirementSourceUserNames = @json(\Ledningssystemet\Ledningssystemet\Models\User::pluck('name', 'id'));
-var requirementSourceActiveUserIds = @json(\Ledningssystemet\Ledningssystemet\Models\User::where('enabled', true)->pluck('id'));
-
 $(function(){
    $('#tableContainer').jtable({
       title: '{{ __("Requirement sources") }}',
@@ -86,20 +83,6 @@ $(function(){
          updateAction: '/api/v1/items/RequirementSource',
          deleteAction: '/api/v1/items/RequirementSource',
       },
-      formCreated: function(event, data) {
-         if (!data.record || !data.record.responsible_user_id)
-            return;
-
-         var userId = data.record.responsible_user_id;
-         if (requirementSourceActiveUserIds.includes(Number(userId)))
-            return;
-
-         var select = $(data.form).find('select[name="responsible_user_id"]');
-         if (!select.find('option').filter(function() { return this.value == userId; }).length) {
-            select.append($('<option />').val(userId).text(requirementSourceUserNames[userId] || userId));
-         }
-         select.val(userId);
-      },
       fields: {
          id: {
             key: true,
@@ -164,13 +147,9 @@ $(function(){
             required: true,
             listClass: 'd-inline-block col-12',
             defaultValue: {{ auth()->user()->id }},
-            display: function(data) {
-               var name = requirementSourceUserNames[data.record.responsible_user_id];
-               return $('<span />').text(name || '{{ __("None assigned") }}');
-            },
             options: [
                {Value: null, DisplayText: '{{ __("None assigned") }}'},
-                  @foreach(Ledningssystemet\Ledningssystemet\Models\User::where('enabled', true)->orderBy('name')->get()->each->setAppends([]) as $obj)
+                  @foreach(Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
                {
                   Value: {{$obj ->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp  },
                @endforeach
