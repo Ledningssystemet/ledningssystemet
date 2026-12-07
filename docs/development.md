@@ -67,9 +67,15 @@ from anywhere in the row, the checked state remains visible, and the edit dialog
 does not leave excess blank space below its save button.
 For compliance evaluations, also check newly generated requirements are
 applicable and unevaluated, manually marking and unmarking "Ej tillämplig",
-expandable descriptions with line breaks, multiline participants, centered
-observation dialogs, and program rows limited to planned scope objects plus
-"Hela verksamheten" when evaluations have no scope.
+expandable descriptions with line breaks, and source-level checklist descriptions
+that include the applicability assessment and source requirements above the
+assessment controls, including each requirement's description, applicability,
+governance description and associated control names. For requirement-level
+checklists, verify expandable descriptions include the requirement description,
+applicability, governance description and names of associated controls. Also
+check multiline participants, centered observation dialogs, and program rows
+limited to planned scope objects plus "Hela verksamheten" when evaluations have
+no scope.
 Verify that program coverage uses all applicable requirement sources in the
 system as its denominator and shows covered and uncovered source counts for the
 active filters. The program matrix should still show requirement sources against scope objects

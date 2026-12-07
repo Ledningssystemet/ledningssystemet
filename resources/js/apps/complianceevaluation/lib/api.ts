@@ -8,8 +8,8 @@ type ApiRecord = Record<string, unknown>;
 const LIST_FIELDS = {
   ComplianceEvaluation: "id,name,description,participants,startdate,created_at,finished,archived,summary,requirement_sources,statistics",
   RequirementSource: "id,name,reference,description",
-  Requirement: "id,requirement_source_id,name,reference,description",
-  ComplianceEvaluationRequirement: "id,compliance_evaluation_id,requirement_id,cers_id,name,reference,description,note,evaluated,applicable,requirement_source_id",
+  Requirement: "id,requirement_source_id,name,reference,description,applicable,governance,controls",
+  ComplianceEvaluationRequirement: "id,compliance_evaluation_id,requirement_id,cers_id,name,reference,description,governance,note,evaluated,applicable,requirement_applicable,controls,requirement_source_id",
   ComplianceEvaluationScope: "id,compliance_evaluation_id,scopeable_type,scopeable_id",
   ComplianceEvaluationFinding: "id,compliance_evaluation_requirement_id,compliance_evaluation_requirement_source_id,compliance_evaluation_scope_id,department_id,name,description,isnc,created_at",
   Site: "id,name,description",
@@ -55,6 +55,49 @@ function bool(value: unknown, fallback: boolean): boolean {
   if (value === 1 || value === "1") return true;
   if (value === 0 || value === "0") return false;
   return fallback;
+}
+
+function optionalBool(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  if (value === 1 || value === "1") return true;
+  if (value === 0 || value === "0") return false;
+  return undefined;
+}
+
+function controlNames(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((control) => {
+    if (typeof control !== "object" || control === null || !("name" in control)) return [];
+    const name = text(control.name).trim();
+    return name ? [name] : [];
+  });
+}
+
+function lawsFromCatalog(sources: ApiRecord[], requirements: ApiRecord[]): LawDefinition[] {
+  const requirementsBySource = new Map<string, ApiRecord[]>();
+  for (const requirement of requirements) {
+    const sourceId = id(requirement.requirement_source_id);
+    const grouped = requirementsBySource.get(sourceId) ?? [];
+    grouped.push(requirement);
+    requirementsBySource.set(sourceId, grouped);
+  }
+
+  return sources.map((source) => ({
+    id: id(source.id),
+    code: text(source.reference),
+    title: text(source.name),
+    area: t("Requirement source"),
+    summary: text(source.description),
+    requirements: (requirementsBySource.get(id(source.id)) ?? []).map((requirement) => ({
+      id: id(requirement.id),
+      ref: text(requirement.reference),
+      title: text(requirement.name),
+      guidance: text(requirement.description),
+      applicable: optionalBool(requirement.applicable),
+      governance: text(requirement.governance),
+      controls: controlNames(requirement.controls),
+    })),
+  }));
 }
 
 async function list(
@@ -153,31 +196,7 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
       listOptionalModel("Customer", signal),
     ]);
 
-  const requirementLists = new Map<string, ApiRecord[]>();
-  for (const requirement of requirements) {
-    const sourceId = id(requirement.requirement_source_id);
-    const grouped = requirementLists.get(sourceId) ?? [];
-    grouped.push(requirement);
-    requirementLists.set(sourceId, grouped);
-  }
-
-  const laws: LawDefinition[] = sources.map((source) => {
-    const sourceId = id(source.id);
-    const sourceRequirements = requirementLists.get(sourceId) ?? [];
-    return {
-      id: sourceId,
-      code: text(source.reference),
-      title: text(source.name),
-      area: t("Requirement source"),
-      summary: text(source.description),
-      requirements: sourceRequirements.map((requirement) => ({
-        id: id(requirement.id),
-        ref: text(requirement.reference),
-        title: text(requirement.name),
-        guidance: text(requirement.description),
-      })),
-    };
-  });
+  const laws = lawsFromCatalog(sources, requirements);
 
   const scopeOptions: ScopeOption[] = [];
   for (const [category, rows] of [
@@ -237,6 +256,9 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
       lawTitle: text(source?.name),
       requirementId: id(row.requirement_id),
       requirementRef: text(row.reference),
+      requirementApplicable: optionalBool(row.requirement_applicable),
+      governance: text(row.governance),
+      controls: controlNames(row.controls),
       title: text(row.name),
       guidance: text(row.description),
       status: status(evaluated, applicable),
@@ -265,6 +287,8 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
         lawId: id(source.id),
         lawCode: text(source.reference),
         lawTitle: text(source.name),
+        sourceDescription: laws.find((law) => law.id === id(source.id))?.summary,
+        sourceRequirements: laws.find((law) => law.id === id(source.id))?.requirements,
         title: text(source.name),
         guidance: text(source.description),
         status: status(evaluated, applicable),
@@ -488,11 +512,12 @@ export async function loadComplianceEvaluationCatalog(
   laws: LawDefinition[];
   scopeOptions: ScopeOption[];
 }> {
-  const [sources, scopeOptions] = await Promise.all([
+  const [sources, requirements, scopeOptions] = await Promise.all([
     list("RequirementSource", {}, signal),
+    list("Requirement", {}, signal),
     existingScopes ?? loadComplianceEvaluationScopes(signal),
   ]);
-  return { laws: lawsFromSources(sources), scopeOptions };
+  return { laws: lawsFromCatalog(sources, requirements), scopeOptions };
 }
 
 export async function loadComplianceEvaluationDetail(
@@ -537,9 +562,9 @@ export async function loadComplianceEvaluationDetail(
     id(source.evaluation_source_id),
     source,
   ]));
-  const laws = lawsFromSources(sourceLinks);
   const includeRequirements = sourceLinks.some((source) => bool(source.include_requirements, true));
 
+  const lawById = new Map(catalog.laws.map((law) => [law.id, law]));
   audit.items = includeRequirements
     ? requirements.map((row) => {
       const source = sourceByJoinId.get(id(row.cers_id));
@@ -552,6 +577,9 @@ export async function loadComplianceEvaluationDetail(
         lawTitle: text(source?.name),
         requirementId: id(row.requirement_id),
         requirementRef: text(row.reference),
+        requirementApplicable: optionalBool(row.requirement_applicable),
+        governance: text(row.governance),
+        controls: controlNames(row.controls),
         title: text(row.name),
         guidance: text(row.description),
         status: status(bool(row.evaluated, false), bool(row.applicable, true)),
@@ -567,6 +595,8 @@ export async function loadComplianceEvaluationDetail(
       lawId: id(source.id),
       lawCode: text(source.reference),
       lawTitle: text(source.name),
+      sourceDescription: lawById.get(id(source.id))?.summary,
+      sourceRequirements: lawById.get(id(source.id))?.requirements,
       title: text(source.name),
       guidance: text(source.description),
       status: status(bool(source.evaluated, false), bool(source.applicable, true)),

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "../../lib/i18n";
 
-export function ExpandableDescription({ text, className = "" }: { text: string; className?: string }) {
+export function ExpandableDescription({ text, className = "" }: { text: React.ReactNode; className?: string }) {
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
