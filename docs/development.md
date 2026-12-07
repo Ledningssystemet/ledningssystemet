@@ -51,6 +51,9 @@ that also scans the host's sources.
 In the separate consumer regression project, check the table, dialogs, primary
 actions and authentication screens on light backgrounds, including focus and
 hover states and the generated stylesheet when used from the npm package.
+For project meetings, verify each agenda item has a save action, saving a new or
+existing meeting keeps the editor open, repeated saves use the latest revision,
+and success or failure is reported without closing the meeting.
 Compliance evaluations use the shared button styles and Tabs component, and
 import the generated utilities directly, including when the module is consumed
 without first visiting a table page. Check the four-column summary and

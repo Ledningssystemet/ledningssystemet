@@ -88,16 +88,28 @@ export function MeetingEditor({ meeting, initialValues, project, config, actions
     const [readySection, setReadySection] = useState<string | null>(null);
     const [mentionError, setMentionError] = useState<string | null>(null);
     const [mentionAttempt, setMentionAttempt] = useState(0);
+    const [saveSucceeded, setSaveSucceeded] = useState(false);
     const dirty = useRef(false);
     const locked = !!project.archived_at || (!!meeting && !meeting.access.update);
     const members = [...project.users, ...config.users.filter(user => user.id === project.responsible_user_id)]
         .filter((member, index, all) => all.findIndex(other => other.id === member.id) === index);
-    const change = (values: MeetingValues) => { setForm(values); dirty.current = true; onDirty(true); };
+    const change = (values: MeetingValues) => { setForm(values); setSaveSucceeded(false); dirty.current = true; onDirty(true); };
     useEffect(() => {
         const beforeUnload = (event: BeforeUnloadEvent) => { if (dirty.current) event.preventDefault(); };
         window.addEventListener('beforeunload', beforeUnload);
         return () => { window.removeEventListener('beforeunload', beforeUnload); onDirty(false); };
     }, [onDirty]);
+    useEffect(() => {
+        setForm(initialValues ?? {
+            name: meeting?.name ?? '', date: meeting?.date ?? todayDate(), location: meeting?.location ?? '',
+            agenda: meeting?.agenda ?? [newAgendaItem()],
+        });
+        dirty.current = false;
+        onDirty(false);
+        setSaveSucceeded(false);
+        setActivitySection(null);
+        setReadySection(null);
+    }, [meeting?.id, initialValues, onDirty]);
     useEffect(() => {
         if (!targetMention || readySection !== targetMention.agenda_item_id || targetMention.project_meeting_id !== meeting?.id) return;
         const section = document.getElementById(`meeting-section-${targetMention.agenda_item_id}`);
@@ -125,10 +137,11 @@ export function MeetingEditor({ meeting, initialValues, project, config, actions
         else onCancel();
     };
     const save = async (complete: boolean) => {
+        setSaveSucceeded(false);
         if (await onSave({ ...form, name: form.name.trim(), location: form.location?.trim() || null }, complete)) {
             dirty.current = false;
             onDirty(false);
-            onCancel();
+            setSaveSucceeded(true);
         }
     };
     const valid = !!form.name.trim() && !!form.date && form.agenda.every(section => !!section.title.trim());
@@ -137,6 +150,7 @@ export function MeetingEditor({ meeting, initialValues, project, config, actions
         {mentionError && <div role="alert" className="alert alert-danger">{t('Could not acknowledge mention')} {mentionError}{' '}
             <Btn variant="outline" onClick={() => setMentionAttempt(value => value + 1)}>{t('Retry')}</Btn>
         </div>}
+        {saveSucceeded && <p role="status" className="alert alert-success">{t('Meeting saved.')}</p>}
         {meeting?.completed_at && <p role="status"><Badge tone="ok">{t('The meeting is completed and locked')}</Badge></p>}
         <fieldset disabled={busy || locked}>
             <div className="row">
@@ -148,6 +162,7 @@ export function MeetingEditor({ meeting, initialValues, project, config, actions
         <fieldset disabled={busy}>
             <MeetingAgenda items={form.agenda} members={members} actions={actions} config={config} locked={locked || busy}
                 targetSectionId={targetMention?.agenda_item_id} onSectionReady={setReadySection}
+                canSave={valid && !activitySection} onSave={() => void save(false)}
                 onToggleActivity={onToggleActivity}
                 onOpenMeeting={id => {
                     if (dirty.current) confirmAction('Discard unsaved meeting changes?', () => onOpenMeeting(id), 'Unsaved changes');
@@ -254,7 +269,7 @@ export function Meetings({ project, config, onDirty, onActivityChanged, initialL
         {loading ? <p role="status">{t('Loading data…')}</p> : <fieldset disabled={busy}>
             {busy && <p role="status">{t('Saving…')}</p>}
             {selected === 'new' && !draft ? <NewMeetingSetup project={project} onPrepared={setDraft} onCancel={() => setSelected(null)} />
-                : selected ? <MeetingEditor key={selected === 'new' ? 'new' : selected.id} meeting={selected === 'new' ? null : selected}
+                : selected ? <MeetingEditor meeting={selected === 'new' ? null : selected}
                 initialValues={selected === 'new' ? draft?.values : undefined}
                 project={project} config={config} actions={actions} busy={busy} onDirty={onDirty}
                 targetMention={targetMention} onMentionAcknowledged={setTargetMention}
@@ -273,12 +288,14 @@ export function Meetings({ project, config, onDirty, onActivityChanged, initialL
                     if (previous) { setSelected(previous); setDraft(null); }
                     else setError(t('Previous meeting is no longer available'));
                 }}
-                onSave={(values, complete) => run(() => {
+                onSave={(values, complete) => run(async () => {
                     const payload = { ...values, project_id: project.id, ...(complete ? { completed_at: new Date().toISOString() } : {}) };
-                    return selected === 'new' ? create('ProjectMeeting', {
+                    const response = selected === 'new' ? await create('ProjectMeeting', {
                         ...payload, project_meeting_agenda_template_id: draft?.project_meeting_agenda_template_id ?? null,
                         include_follow_up: draft?.include_follow_up ?? false, follow_up_meeting_id: draft?.follow_up_meeting_id ?? null,
-                    }) : update('ProjectMeeting', selected.id, { ...payload, revision: selected.revision });
+                    }) : await update('ProjectMeeting', selected.id, { ...payload, revision: selected.revision });
+                    setSelected(response.data);
+                    setDraft(null);
                 })}
                 onCreateActivity={async payload => {
                     let created: Action | null = null;
