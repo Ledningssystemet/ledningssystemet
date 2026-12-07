@@ -14,6 +14,9 @@ export interface LawRequirement {
   ref: string;
   title: string;
   guidance: string;
+  applicable?: boolean;
+  governance?: string;
+  controls?: string[];
 }
 
 export interface LawDefinition {
@@ -46,8 +49,13 @@ export interface ChecklistItem {
   lawId: string;
   lawCode: string;
   lawTitle: string;
+  sourceDescription?: string;
+  sourceRequirements?: LawRequirement[];
   requirementId?: string;
   requirementRef?: string;
+  requirementApplicable?: boolean;
+  governance?: string;
+  controls?: string[];
   title: string;
   guidance: string;
   status: ChecklistStatus;

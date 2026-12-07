@@ -41,6 +41,94 @@ export function ChecklistItemCard({
   canCreateFinding = true,
 }: ChecklistItemCardProps) {
   const lawDef = level === "law" ? laws.find((l) => l.id === item.lawId) : undefined;
+  const sourceRequirements =
+    lawDef?.requirements.length ? lawDef.requirements : item.sourceRequirements ?? [];
+  const sourceDescription = item.guidance || item.sourceDescription || lawDef?.summary || "";
+  const description = level === "law"
+    ? (
+      <>
+        {sourceDescription}
+        {"\n\n"}
+        <strong>{t("Applicability assessment")}:</strong>{" "}
+        {item.applicable === false
+          ? t("Not applicable")
+          : item.evaluated
+            ? t("Applicable")
+            : t("Not assessed")}
+        {sourceRequirements.length > 0 && (
+          <>
+            {"\n\n"}
+            <strong>{t("Key requirements in the requirement source:")}</strong>
+            {sourceRequirements.map((req) => (
+              <React.Fragment key={req.id}>
+                {"\n\n"}
+                <span className="font-semibold ce-num">{req.ref}</span> —{" "}
+                <strong>{req.title}</strong>
+                {req.guidance && (
+                  <>
+                    {"\n"}
+                    <strong>{t("Description")}:</strong> {req.guidance}
+                  </>
+                )}
+                {req.applicable !== undefined && (
+                  <>
+                    {"\n"}
+                    <strong>{t("Requirement applicability")}:</strong>{" "}
+                    {req.applicable ? t("Applicable") : t("Not applicable")}
+                  </>
+                )}
+                {req.governance && (
+                  <>
+                    {"\n"}
+                    <strong>{t("Governance description")}:</strong> {req.governance}
+                  </>
+                )}
+                {req.controls && req.controls.length > 0 && (
+                  <>
+                    {"\n"}
+                    <strong>{t("Associated controls")}:</strong> {req.controls.join(", ")}
+                  </>
+                )}
+              </React.Fragment>
+            ))}
+          </>
+        )}
+      </>
+    )
+    : level === "requirement"
+      ? (
+        <>
+          {item.guidance}
+          {item.requirementApplicable !== undefined && (
+            <>
+              {"\n\n"}
+              <strong>{t("Requirement applicability")}:</strong>{" "}
+              {item.requirementApplicable ? t("Applicable") : t("Not applicable")}
+            </>
+          )}
+          {item.governance && (
+            <>
+              {"\n\n"}
+              <strong>{t("Governance description")}</strong>
+              {"\n"}
+              {item.governance}
+            </>
+          )}
+          {item.controls && item.controls.length > 0 && (
+            <>
+              {"\n\n"}
+              <strong>{t("Associated controls")}</strong>
+              {item.controls.map((control, index) => (
+                <React.Fragment key={`${control}-${index}`}>
+                  {"\n"}
+                  {control}
+                </React.Fragment>
+              ))}
+            </>
+          )}
+        </>
+      )
+      : item.guidance;
 
   const statusBadgeVariant =
     item.status === "approved"
@@ -63,26 +151,13 @@ export function ChecklistItemCard({
             </span>
             <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
           </div>
-          <ExpandableDescription text={item.guidance} className="text-xs leading-relaxed text-muted-foreground" />
+          <ExpandableDescription text={description} className="text-xs leading-relaxed text-muted-foreground" />
         </div>
 
         <Badge variant={statusBadgeVariant} className="shrink-0 self-start">
           {STATUS_LABELS[item.status]}
         </Badge>
       </div>
-
-      {lawDef && (
-        <div className="mt-3 rounded-md bg-muted/60 px-3 py-2">
-          <p className="text-xs font-medium text-muted-foreground">{t("Key requirements in the requirement source (guidance):")}</p>
-          <ul className="mt-1 space-y-0.5 text-xs text-foreground">
-            {lawDef.requirements.map((req) => (
-              <li key={req.id}>
-                <span className="font-medium ce-num">{req.ref}</span> — {req.title}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
         <div className="flex flex-wrap items-center gap-4" role="group" aria-label={t("Evaluation")}>
