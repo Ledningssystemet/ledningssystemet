@@ -435,17 +435,19 @@ class ControlAction extends Model
          )
          $scopeUndefined = false;
 
-      $returnCollection = (__CLASS__)::where(function (Builder $query) {
-            $showHandled = 1 == request()->input('showhandled', 0);
-            $showPending = 1 == request()->input('showpending', $showHandled ? 0 : 1);
 
-            if ($showHandled && !$showPending)
-               $query->whereNotNull('finished_at');
-            else if (!$showHandled && $showPending)
-               $query->whereNull('finished_at');
-            else if (!$showHandled && !$showPending)
-               $query->where('control_actions.id', 0);
-         })
+      $returnCollection = (__CLASS__)::where(function (Builder $query) {
+         // Pending/handled filter?
+         if ((1 == request()->input('showhandled', 0)) &&
+            (0 == request()->input('showpending', 1)))
+            $query->whereNotNull('finished_at');
+         else if ((0 == request()->input('showhandled', 0)) &&
+            (1 == request()->input('showpending', 1)))
+            $query->whereNull('finished_at');
+         else if ((0 == request()->input('showhandled', 0)) &&
+            (0 == request()->input('showpending', 1)))
+            $query->where('control_actions.id', 0);
+      })
          ->when((1 == request()->input('showmyonly', 0)) || ($scopeUndefined && !auth()->user()->hasAnyPermission(['allcontrolactions.read'])), function (Builder $query) {
             $query->where('responsible_id', auth()->user()->id);
          })

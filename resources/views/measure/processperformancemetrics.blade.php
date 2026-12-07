@@ -52,6 +52,12 @@ $(function(){
             checked: false,
             text: '{{ __('Show only my metrics') }}',
          },
+         showarchived: {
+            type: 'checkbox',
+            value: '1',
+            checked: false,
+            text: '{{ __('Show archived metrics') }}',
+         },
          @include('components.customproperty', ['classname' => 'Ledningssystemet\Ledningssystemet\Models\ProcessPerformanceMetric', 'showFilter' => true])
       },
       actions: {
@@ -281,6 +287,36 @@ $(function(){
                return $('<hr />'); 
             }
          },
+         archive: {
+            title: '',
+            list: true,
+            edit: false,
+            create: false,
+            footer: true,
+            display: function (data) {
+               var retval = $('<div />');
+
+               if (!data.record.archived_at && (data.record.responsible_user_id == {{ auth()->user()->id }})) {
+                  retval.append($('<button />')
+                     .css({'margin-right': '10px'})
+                     .addClass('btn btn-sm btn-outline-primary')
+                     .text('{{ __("Archive metric") }}')
+                     .click(function () {
+                        confirmDialog('{{ __("Archive metric") }}', '{{ __("Are you sure that you want to archive this metric?") }}', function () {
+                           ajaxGet('/api/v1/items/ProcessPerformanceMetric/' + data.record.id+'/archive', function () {
+                              $('#tableContainer').jtable('reload');
+                           });
+                        }, {warning: true});
+                     })
+                     .prepend($('<span />')
+                        .addClass('material-symbols-rounded')
+                        .text('archive'))
+                  );
+               }
+
+               return retval;
+            }
+         },
          reports: {
             title: '',
             type: 'command',
@@ -306,7 +342,7 @@ $(function(){
                      $('#tableContainer').jtable('closeChildTable', retobj.closest('.accordion-body').find('.accordion-footer'));
                      return;
                   }
-                  
+
                    $('#tableContainer').jtable('openChildTable',
                      retobj.closest('.accordion-body').find('.accordion-footer'),
                      {
@@ -315,8 +351,8 @@ $(function(){
                         paging: true,
                         actions: {
                            listAction: '/api/v1/items/ProcessPerformanceMetricReport?process_performance_metric_id='+sourcedata.record.id,
-                           createAction: '/api/v1/items/ProcessPerformanceMetricReport',
-                           deleteAction: '/api/v1/items/ProcessPerformanceMetricReport',
+                           createAction: sourcedata?.record?.access?.update ? '/api/v1/items/ProcessPerformanceMetricReport' : null,
+                           deleteAction: sourcedata?.record?.access?.update ? '/api/v1/items/ProcessPerformanceMetricReport' : null,
                         },
                         fields: {
                            process_performance_metric_id: {

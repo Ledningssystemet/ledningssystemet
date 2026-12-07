@@ -223,7 +223,7 @@ $(function(){
                if (!data.record.not_applicable_at && ({{ auth()->user()->id }} == data.record.responsible_user_id)) {
                   retval.append($('<button />')
                      .addClass('btn btn-primary btn-sm text-light')
-                     .text('{{ __('Review') }}')
+                     .text('{{ __('Reviewed') }}')
                      .prepend($('<span>check</span>')
                         .addClass('material-symbols-rounded'))
                      .click(function (clickevent) {

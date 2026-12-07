@@ -51,6 +51,9 @@ that also scans the host's sources.
 In the separate consumer regression project, check the table, dialogs, primary
 actions and authentication screens on light backgrounds, including focus and
 hover states and the generated stylesheet when used from the npm package.
+For project meetings, verify each agenda item has a save action, saving a new or
+existing meeting keeps the editor open, repeated saves use the latest revision,
+and success or failure is reported without closing the meeting.
 Compliance evaluations use the shared button styles and Tabs component, and
 import the generated utilities directly, including when the module is consumed
 without first visiting a table page. Check the four-column summary and
@@ -76,6 +79,8 @@ applicability, governance description and names of associated controls. Also
 check multiline participants, centered observation dialogs, and program rows
 limited to planned scope objects plus "Hela verksamheten" when evaluations have
 no scope.
+Deleting an evaluation must require confirmation; canceling preserves it, while
+confirming deletes it and reports any errors.
 Verify that program coverage uses all applicable requirement sources in the
 system as its denominator and shows covered and uncovered source counts for the
 active filters. The program matrix should still show requirement sources against scope objects
@@ -113,6 +118,18 @@ migration does not apply its new columns automatically.
 Authentication uses its own Tailwind class definitions rather than importing
 table styles. Also check password and SSO login, password reset, two-factor
 authentication and MFA enrollment, including checkbox and disabled states.
+
+The standalone application's broadcast authorization route requires an
+authenticated, enabled user who meets the configured MFA requirements.
+Composer host applications that enable broadcasting must apply the same
+middleware to their own broadcast route, for example by registering the
+package's `BroadcastServiceProvider` instead of separately registering the
+same route through `withBroadcasting` or `withRouting(channels: ...)`.
+This protects authorization for private and presence channels; public
+channels do not use the broadcast authorization route.
+In the separate consumer regression project, check guest requests, enabled
+and disabled users, MFA enforcement, and authorization for the intended
+channel, with and without route caching.
 
 ## Verification and formatting
 

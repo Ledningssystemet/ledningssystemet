@@ -90,12 +90,6 @@ export function FindingsPanel({
             </span>
           </div>
         </div>
-        {canEdit && (
-          <Button type="button" size="sm" onClick={() => onTargetChange("")}>
-            <Plus className="h-4 w-4" />
-            {t("New observation")}
-          </Button>
-        )}
       </div>
 
       {auditFindings.length > 0 && (

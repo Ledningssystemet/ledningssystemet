@@ -279,7 +279,7 @@ $(function(){
 
                               options: [
 @foreach(\Ledningssystemet\Ledningssystemet\Models\ProcessPerformanceMetric::where('quantitative', true)->orderBy('name')->get()->each->setAppends([]) as $obj)
-                                 { Value: {{ $obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp },
+                                 { Value: {{ $obj->id}}, DisplayText: @php echo(json_encode($obj->name.($obj->archived_at ? ' (' . __("Archived") . ')' : ''))); @endphp, Disabled: @php echo($obj->archived_at ? 'true' : 'false'); @endphp },
 @endforeach                           
                               ],
                            },

@@ -166,11 +166,13 @@ function SectionEditor({ item, members, actions, config, locked, onChange, onCre
     </div>;
 }
 
-export function MeetingAgenda({ items, members, actions, config, locked, onChange, onCreateActivity, onOpenMeeting, onToggleActivity, targetSectionId, onSectionReady }: {
+export function MeetingAgenda({ items, members, actions, config, locked, canSave, onChange, onCreateActivity, onOpenMeeting, onToggleActivity, onSave, targetSectionId, onSectionReady }: {
     items: AgendaItem[]; members: Option[]; actions: Action[]; config: Configuration; locked: boolean;
+    canSave: boolean;
     onChange: (items: AgendaItem[]) => void; onCreateActivity: (sectionId: string) => void;
     onOpenMeeting: (id: number) => void;
     onToggleActivity: (activity: Action) => void;
+    onSave: () => void;
     targetSectionId?: string; onSectionReady?: (id: string) => void;
 }) {
     const change = (item: AgendaItem) => onChange(items.map(previous => previous.id === item.id ? item : previous));
@@ -208,6 +210,9 @@ export function MeetingAgenda({ items, members, actions, config, locked, onChang
                     {!locked && <Btn variant="ghost" aria-label={t('Unlink activity')} onClick={() => change({ ...item, activity_ids: item.activity_ids.filter(value => value !== id) })}><Icon name="link_off" /></Btn>}
                 </li>;
             })}</ul>
+            {!locked && <div className="d-flex justify-content-end border-top pt-3">
+                <Btn disabled={!canSave} onClick={onSave}>{t('Save')}</Btn>
+            </div>}
         </Card></div>)}
         {!locked && <Btn variant="outline" onClick={() => onChange([...items, newAgendaItem()])}><Icon name="add" />{t('Add section')}</Btn>}
     </section>;
