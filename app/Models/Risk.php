@@ -23,7 +23,6 @@ use Illuminate\Validation\Rule;
 use Ledningssystemet\Ledningssystemet\Traits\HasTags;
 use Ledningssystemet\Ledningssystemet\Traits\HasMessages;
 use Ledningssystemet\Ledningssystemet\Traits\HasNotifications;
-use Ledningssystemet\Ledningssystemet\Http\Controllers\UserNotificationController;
 use Ledningssystemet\Ledningssystemet\Models\Concerns\DefersRelationAttributeSync;
 
 class Risk extends Model

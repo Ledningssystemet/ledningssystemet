@@ -213,6 +213,7 @@ export function Component() {
                     'findingscount', 'formcount', 'incidentscount', 'information_typescount',
                     'objectivescount', 'processescount', 'process_performance_metricscount',
                     'projectcount', 'projectactivitycount', 'riskscount', 'supplierscount',
+                    'status'
                 ],
                 allowedFilters: filters.map(filter => filter.key),
                 sort: ['name'],

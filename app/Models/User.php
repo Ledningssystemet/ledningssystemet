@@ -150,7 +150,7 @@ static::creating(function ($model) {
       if($this->external_id)
          return ['icon' => 'cloud', 'level' => 'info', 'text' => __('External user')];
       
-      return ['icon' => 'check', 'level' => 'info', 'text' => ''];
+      return null;
    }
    
    public function getDepartmentsAttribute()
@@ -402,6 +402,7 @@ static::creating(function ($model) {
       'issuetoken',
       'reassign',
       'resetpasssword',
+      'sendStatusEmail',
    ];
   
    /** Allowed filters for CRUD listing, including the user search and custom-property filters. */
@@ -879,5 +880,125 @@ static::creating(function ($model) {
       }
 
       return "";
-   }      
+   }
+
+   /**
+    * Send the status e-mail to this user regardless of the user's weekday preferences.
+    * May be called from the console, by a system administrator or by the user itself.
+    *
+    * @param array{sections: array, dueItems: array}|null $content Precalculated content from getStatusEmailContent()
+    */
+   public function sendStatusEmail(?array $content = null)
+   {
+      $actor = auth()->user();
+      if ($actor ? ((int) $actor->id !== (int) $this->id && !$actor->hasAnyPermission(['systemadministrator.edit'])) : !app()->runningInConsole())
+         abort(403);
+
+      $content ??= $this->getStatusEmailContent();
+
+      \Illuminate\Support\Facades\Mail::to($this->email)->send(
+         new \Ledningssystemet\Ledningssystemet\Mail\StatusOverview($this, $content['sections'], $content['dueItems'])
+      );
+
+      return "";
+   }
+
+   /**
+    * Collect the content of the status e-mail for this user.
+    *
+    * @return array{sections: array<string, array>, dueItems: array<int, array{level: string, text: string}>}
+    */
+   public function getStatusEmailContent(): array
+   {
+      return [
+         'sections' => $this->getStatusEmailSections(),
+         'dueItems' => $this->getStatusEmailDueItems(),
+      ];
+   }
+
+   /**
+    * Collect status issues for the user, grouped by section header.
+    * Sections without issues are omitted.
+    *
+    * @return array<string, array>
+    */
+   private function getStatusEmailSections(): array
+   {
+      $sectionModels = [
+         'Inventory' => [
+            RequirementSource::class,
+            Process::class,
+            InformationType::class,
+            Asset::class,
+            Customer::class,
+            Supplier::class,
+            Agreement::class,
+            Control::class,
+            ProcessSustainabilityAspect::class,
+            Chemical::class,
+         ],
+         'Assess and mitigate' => [
+            Project::class,
+            Risk::class,
+            ComplianceEvaluation::class,
+            Finding::class,
+            Incident::class,
+            ControlAction::class,
+         ],
+         'Measure and improve' => [
+            ProcessPerformanceMetric::class,
+            Objective::class,
+         ],
+         'Employee management' => [
+            Employee::class,
+            EmployeeRole::class,
+            Competence::class,
+         ],
+         'Coordination' => [
+            Activity::class,
+            LibraryDocument::class,
+         ],
+         'Application settings' => [
+            Site::class,
+            Department::class,
+            Role::class,
+         ],
+      ];
+
+      $sections = [];
+      foreach ($sectionModels as $header => $models) {
+         $issues = [];
+         foreach ($models as $model) {
+            if (method_exists($model, 'getItemsStatus'))
+               $issues = array_merge($issues, $model::getItemsStatus(null, $this, true));
+         }
+         if (0 < count($issues)) {
+            $sections[$header] = $issues;
+         }
+      }
+
+      return $sections;
+   }
+
+   /**
+    * Collect overdue or near due activities and control actions for the user.
+    *
+    * @return array<int, array{level: string, text: string}>
+    */
+   private function getStatusEmailDueItems(): array
+   {
+      $limit = date("Y-m-d", strtotime("+7 DAYS"));
+      $objects = Activity::where('responsible_user_id', $this->id)->whereNull('completed_at')->where('due', '<', $limit)->orderBy('due')->get()
+         ->concat(ControlAction::where('responsible_id', $this->id)->whereNull('finished_at')->where('due', '<', $limit)->orderBy('due')->get());
+
+      $items = [];
+      foreach ($objects as $obj) {
+         $items[] = [
+            'level' => strtotime($obj->due . ' 23:59:59') < time() ? 'danger' : 'info',
+            'text' => $obj::getPrettyName() . ' ' . $obj->name . ', ' . __("due") . ' ' . $obj->due,
+         ];
+      }
+
+      return $items;
+   }
 }

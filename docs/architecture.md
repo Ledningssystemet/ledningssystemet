@@ -268,6 +268,19 @@ render-only column with `apiField: false` if its key is not an API field, and
 list its actual dependencies in `dataSource.fields`. Child tables build their
 own field selections. All requested fields must be allowed by the model.
 
+Items may expose `status: { icon, level, text }`, where `level` is `info`,
+`warning` or `danger`. Include `status` in `dataSource.fields` when the model
+supports it; the table does not request it from every model automatically.
+All three views show a colored Material Symbols Rounded icon immediately after
+the title, with `text` as its tooltip and accessible label. ItemDetails shows
+the text in a matching colored div above actions and fields, including during
+inline editing. The table imports the existing icon font for npm consumers.
+Missing, null or differently shaped status values do not produce an indicator.
+Existing `config.status` callbacks remain independent and unchanged.
+Consumer regression coverage should include all three levels and views, hover
+text, multiline and escaped status text, missing status, inline editing,
+custom title renderers, nested tables and font/style loading from the npm package.
+
 The table view can export all configured table data columns, including hidden
 columns, as a UTF-8 CSV with a BOM and semicolon separators for Excel. The export
 includes all rows matching the active search and filters, in the current sort
@@ -309,7 +322,20 @@ assignable. The systemadmin user form edits `status_email_days` as a regular
 multi-select field, while notification channels are managed from the
 "Notification channels" row command.
 `ledningssystemet:sendstatusmail` reads the settings via
-`User::getUserCommunicationPreferences()`.
+`User::getUserCommunicationPreferences()` and only sends on enabled weekdays when
+there is something to report. The actual sending is done by
+`User::sendStatusEmail()`, which always sends regardless of the weekday
+preferences. It is also exposed as the CRUD custom action
+`POST /api/v1/items/User/{id}/sendStatusEmail` and may be invoked from the
+console, by a user with `systemadministrator.edit` or by the user itself
+(`UserPolicy::view` therefore also allows users to view their own record).
+The notification and status-overview email views use table-based layouts and
+inline styles for compatibility with Outlook and other email clients.
+The status overview uses a responsive 640px layout with colors based on each
+status level; issue links and the separate overdue/near-due list remain intact.
+In the consumer regression project, check Swedish and English status emails
+with and without due items, linked and unlinked issues, all status levels, and
+long names and counts on desktop and mobile, including Outlook rendering.
 
 ## BPMN conversion
 

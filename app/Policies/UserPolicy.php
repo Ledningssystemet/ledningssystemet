@@ -13,7 +13,7 @@ class UserPolicy extends ModelPolicy
 
     public function view(User $user, User $model): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+        return ((int) $user->id === (int) $model->id) || $user->hasAnyPermission(['systemadministrator.edit']);
     }
 
     public function create(User $user): bool

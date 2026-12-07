@@ -68,9 +68,9 @@ class AccessGroup extends SpatieRole
    public function getStatusAttribute()
    {
       if ($this->external_provider_group_id)
-         return ['icon' => 'cloud', 'level' => 'info', 'text' => ''];
+         return ['icon' => 'cloud', 'level' => 'info', 'text' => __('Cloud synchronized')];
 
-      return ['icon' => '', 'level' => '', 'text' => ''];
+      return null;
    }
 
    public function getUsersAttribute()

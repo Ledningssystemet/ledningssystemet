@@ -38,7 +38,7 @@ export function Component() {
             dataSource: {
                 baseUrl: urls.crud,
                 model: 'AccessGroup',
-                fields: ['access', 'users', 'permission_ids', 'risk_level_id', 'external_provider_group_id'],
+                fields: ['access', 'users', 'permission_ids', 'risk_level_id', 'external_provider_group_id', 'status'],
                 sort: ['name'],
                 headers: { 'X-CSRF-TOKEN': csrfToken },
             },
