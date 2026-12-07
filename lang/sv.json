@@ -1833,7 +1833,7 @@
    "Deleting": "Tar bort",
    "Can not delete {0} of {1} records!": "Kan inte ta bort {0} av {1} poster!",
    "Deleting {0} of {1} records, processing...": "Tar bort {0} av {1} poster, bearbetar...",
-   "unhandled findings without assigned responsible user": "ej hanterade observationer utan tilldelad ansvarig",
+   "Unhandled findings without assigned responsible user": "Ej hanterade observationer utan tilldelad ansvarig",
    "This observation has not been assigned a responsible user": "Denna observation har inte tilldelats någon ansvarig användare",
    "There must be a responsible user assigned before a finding can be marked as finished": "Det måste finnas en ansvarig användare tilldelad innan en observation kan markeras som hanterad",
    "You may not mark a finding as finished if you are not the responsible user": "Du kan inte markera en observation som hanterad om du inte är den ansvariga användaren",
@@ -2001,5 +2001,9 @@
    "Cloud synchronized": "Molnsynkroniserad",
    "Send status E-mail now": "Skicka status E-post nu",
    "Status message sent": "Statusmeddelande skickat",
-   "The status message has been sent successfully.": "Statusmeddelandet har skickats framgångsrikt."
+   "The status message has been sent successfully.": "Statusmeddelandet har skickats framgångsrikt.",
+   "Archive metric": "Arkivera processmått",
+   "Are you sure that you want to archive this metric?": "Är du säker på att du vill arkivera detta processmått?",
+   "Show archived metrics": "Visa arkiverade processmått",
+   "The metric has been archived": "Processmåttet har arkiverats"
 }

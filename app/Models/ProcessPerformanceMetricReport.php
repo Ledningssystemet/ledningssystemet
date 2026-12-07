@@ -49,7 +49,16 @@ class ProcessPerformanceMetricReport extends Model
 
       static::saving(function ($model) {
          $model->reported_by_id = (null == request()->user()) ? null : request()->user()->id;
+
+         if($model->int_process_performance_metric->archived_at)
+            abort(400, __("Cannot modify an archived metric"));
+
          Validator::make($model->toArray(), $model->getValidationRules())->validate();
+      });
+
+      static::deleting(function ($model) {
+         if($model->int_process_performance_metric->archived_at)
+            abort(400, __("Cannot modify an archived metric"));
       });
    }
    

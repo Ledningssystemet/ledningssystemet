@@ -59,7 +59,7 @@ class Finding extends Model
       {
          $count = (null == $departments) ? Finding::whereNull('finished_at')->whereNull('responsible_user_id')->count() : Finding::whereNull('finished_at')->whereIn('department_id', $departments)->whereNull('responsible_user_id')->count();
          if($count)
-            $retval[] = ['level' => 'danger', 'count' => $count, 'text' => __("unhandled findings without assigned responsible user"), 'url' => ((($user != null) && $user->can('index',  get_called_class())) || (null != auth()->user()) && (auth()->user()->can('index', get_called_class()))) ? url()->query('/assessment/findings') : null];
+            $retval[] = ['level' => 'danger', 'count' => $count, 'text' => __("Unhandled findings without assigned responsible user"), 'url' => ((($user != null) && $user->can('index',  get_called_class())) || (null != auth()->user()) && (auth()->user()->can('index', get_called_class()))) ? url()->query('/assessment/findings') : null];
       }
 
       return $retval;
