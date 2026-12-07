@@ -21,6 +21,16 @@ import { CompactMetaSummary } from "../components/CompactMetaSummary";
 import { ProgressBarSegmented } from "../components/ProgressBarSegmented";
 import { ExpandableDescription } from "../../../components/ui";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { ScopeSelector } from "../components/ScopeSelector";
@@ -73,6 +83,7 @@ export function OverviewView({
   const [tab, setTab] = useState<TabFilter>("in_progress");
   const [report, setReport] = useState<{ markdown: string; html: string } | null>(null);
   const [reportLoadingId, setReportLoadingId] = useState<string | null>(null);
+  const [deletingAudit, setDeletingAudit] = useState<Audit | null>(null);
   const [editDraft, setEditDraft] = useState<{
     audit: Audit;
     title: string;
@@ -360,14 +371,7 @@ export function OverviewView({
                         variant="outline"
                         size="sm"
                         className="text-destructive"
-                        onClick={async () => {
-                          try {
-                            await deleteAudit(audit.id);
-                            onNotify?.(t('Deleted ":title"').replace(":title", audit.title), "success");
-                          } catch (error) {
-                            onNotify?.(error instanceof Error ? error.message : t("The evaluation could not be deleted."), "error");
-                          }
-                        }}
+                        onClick={() => setDeletingAudit(audit)}
                         aria-label={t("Remove :name").replace(":name", audit.title)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -521,6 +525,39 @@ export function OverviewView({
           </form>}
         </DialogContent>
       </Dialog>
+      <AlertDialog
+        open={deletingAudit !== null}
+        onOpenChange={(open) => { if (!open) setDeletingAudit(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("Delete evaluation?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('Evaluation ":name" will be permanently deleted.')
+                .replace(":name", deletingAudit?.title ?? "")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!deletingAudit) return;
+                void deleteAudit(deletingAudit.id).then(() => {
+                  onNotify?.(t('Deleted ":title"').replace(":title", deletingAudit.title), "success");
+                }).catch((error) => {
+                  onNotify?.(
+                    error instanceof Error ? error.message : t("The evaluation could not be deleted."),
+                    "error",
+                  );
+                });
+                setDeletingAudit(null);
+              }}
+            >
+              {t("Delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

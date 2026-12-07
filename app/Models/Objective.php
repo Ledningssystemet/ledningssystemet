@@ -97,7 +97,7 @@ class Objective extends Model
       if(null == $user)
          return null;
 
-      return ['create' => $user->can('create', $this), 'read' => $user->can('view', $this), 'update' => $user->can('update', $this), 'delete' => $user->can('delete', $this)];
+      return ['create' => $user->can('create', $this), 'read' => $user->can('view', $this), 'update' => $user->can('update', $this) && !$this->archived_at, 'delete' => $user->can('delete', $this)];
    }
 
    

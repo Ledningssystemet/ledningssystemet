@@ -2,6 +2,7 @@
 
 namespace Ledningssystemet\Ledningssystemet\Models;
 
+use Illuminate\Support\Facades\DB;
 use Ledningssystemet\Ledningssystemet\Traits\HasCustomProperties;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +50,7 @@ class ProcessPerformanceMetric extends Model
          : null;
 
       $scope = self::query()
+         ->whereNull('archived_at')
          ->when($user, fn (Builder $q) => $q->where('responsible_user_id', $user->id));
 
       $withoutAssignment = self::whereNull('responsible_user_id')->count();
@@ -181,8 +183,10 @@ class ProcessPerformanceMetric extends Model
          // Convert value for saving
          unset($model->min);
          unset($model->max);
-         
-         
+
+         if($model->archived_at)
+            abort(400, __("Cannot modify an archived metric"));
+
          Validator::make($model->toArray(), $model->getValidationRules())->validate();
       });
    }
@@ -213,12 +217,15 @@ class ProcessPerformanceMetric extends Model
       if(null == $user)
          return null;
 
-      return ['create' => $user->can('create', $this), 'read' => $user->can('view', $this), 'update' => $user->can('update', $this), 'delete' => $user->can('delete', $this)];
+      return ['create' => $user->can('create', $this), 'read' => $user->can('view', $this), 'update' => $user->can('update', $this) && !$this->archived_at, 'delete' => $user->can('delete', $this)];
    }
 
    
    public function getStatusAttribute()
    {
+      if($this->archived_at)
+         return ['icon' => 'archive', 'level' => 'info', 'text' => __("The metric has been archived")];
+
       if(!$this->responsible_user_id)
          return ['icon' => 'warning', 'level' => 'danger', 'text' => __("A responsible user has not been assigned")];
 
@@ -425,6 +432,7 @@ class ProcessPerformanceMetric extends Model
       'postprocessing_function_parameter1',
       'alarm_threshold',
       'tags',
+      'archived_at'
    ];
 
 
@@ -487,6 +495,9 @@ class ProcessPerformanceMetric extends Model
                $query->where('tags.id', intval(request()->input('tag_id', 0)));
             });
          })
+         ->when((0 == intval(request()->input('showarchived', 0))), function (Builder $query) {
+            $query->whereNull('archived_at');
+         })
          ->when(0 < count(array_filter(array_keys(request()->all()), function($var){ return (0 === strpos($var,'customproperty_')); })), function(Builder $query){ (__CLASS__)::getIndexQuery($query); })
          ->orderBy('name');
 
@@ -510,6 +521,10 @@ class ProcessPerformanceMetric extends Model
          'precision' => 'numeric|min:0|max:9',
       ];
    }
+
+   public $actions = [
+      'archive',
+   ];
    
    /**
     * Get the processes associated with the object
@@ -533,6 +548,24 @@ class ProcessPerformanceMetric extends Model
     public function int_process_performance_metric_reports() : HasMany
     {
        return $this->hasMany(ProcessPerformanceMetricReport::class, 'process_performance_metric_id');
-    }       
+    }
 
+   /**
+    * Archive the metric
+    */
+   public function archive()
+   {
+      // Ensure correct authorization
+      if(!request()->user()->can('update', $this))
+         abort(403);
+
+      // Ensure current user is the risk owner
+      if(auth()->user()->id != $this->responsible_user_id)
+         abort(400, __('Only the responsible user can archive a metric'));
+
+      if(null != $this->archived_at)
+         abort(400, __('The metric has already been archived'));
+
+      DB::table('process_performance_metrics')->where('id', $this->id)->update(['archived_at' => date("Y-m-d H:i:s")]);
+   }
 }

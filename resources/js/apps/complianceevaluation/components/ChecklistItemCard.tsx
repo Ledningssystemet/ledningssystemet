@@ -83,7 +83,7 @@ export function ChecklistItemCard({
                     <strong>{t("Governance description")}:</strong> {req.governance}
                   </>
                 )}
-                {req.controls && req.controls.length > 0 && (
+                {item.applicable !== false && req.applicable === true && req.controls && req.controls.length > 0 && (
                   <>
                     {"\n"}
                     <strong>{t("Associated controls")}:</strong> {req.controls.join(", ")}
@@ -114,7 +114,7 @@ export function ChecklistItemCard({
               {item.governance}
             </>
           )}
-          {item.controls && item.controls.length > 0 && (
+          {item.applicable !== false && item.requirementApplicable === true && item.controls && item.controls.length > 0 && (
             <>
               {"\n\n"}
               <strong>{t("Associated controls")}</strong>

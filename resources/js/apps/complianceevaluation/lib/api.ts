@@ -68,6 +68,7 @@ function controlNames(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((control) => {
     if (typeof control !== "object" || control === null || !("name" in control)) return [];
+    if ("not_applicable_at" in control && control.not_applicable_at !== null && control.not_applicable_at !== undefined) return [];
     const name = text(control.name).trim();
     return name ? [name] : [];
   });
