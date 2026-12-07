@@ -13,9 +13,11 @@ use Ledningssystemet\Ledningssystemet\Http\Middleware\VerifyCsrfToken;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         commands: __DIR__.'/../routes/console.php',
-        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', [
+        'middleware' => ['web', 'auth', 'usersenabled', 'mfa.enforced'],
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
         $middleware->replace(

@@ -114,6 +114,18 @@ Authentication uses its own Tailwind class definitions rather than importing
 table styles. Also check password and SSO login, password reset, two-factor
 authentication and MFA enrollment, including checkbox and disabled states.
 
+The standalone application's broadcast authorization route requires an
+authenticated, enabled user who meets the configured MFA requirements.
+Composer host applications that enable broadcasting must apply the same
+middleware to their own broadcast route, for example by registering the
+package's `BroadcastServiceProvider` instead of separately registering the
+same route through `withBroadcasting` or `withRouting(channels: ...)`.
+This protects authorization for private and presence channels; public
+channels do not use the broadcast authorization route.
+In the separate consumer regression project, check guest requests, enabled
+and disabled users, MFA enforcement, and authorization for the intended
+channel, with and without route caching.
+
 ## Verification and formatting
 
 Test cases may be created and run locally in `tests/`, but must remain
