@@ -348,6 +348,8 @@
     "Update":  "Update",
     "ID of object to update":  "ID of object to update",
     "Delete":  "Delete",
+    "Delete evaluation?":  "Delete evaluation?",
+    "Evaluation \":name\" will be permanently deleted.":  "Evaluation \":name\" will be permanently deleted.",
     "ID of object to delete":  "ID of object to delete",
     "ID of object":  "ID of object",
     "Could not find the requested item":  "Could not find the requested item",

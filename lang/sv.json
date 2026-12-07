@@ -39,6 +39,8 @@
    "Create evaluation": "Skapa utvärdering",
    "Delete observation": "Ta bort observation",
    "Delete observation?": "Ta bort observation?",
+   "Delete evaluation?": "Ta bort utvärderingen?",
+   "Evaluation \":name\" will be permanently deleted.": "Utvärderingen \":name\" kommer att raderas permanent.",
    "Deleted \":title\"": "Tog bort \":title\"",
    "Describe the overall assessment based on the completed evaluation...": "Redogör för den samlade bedömningen baserat på genomförd utvärdering...",
    "Describe what was observed and any evidence...": "Beskriv vad som observerats och eventuella bevis...",

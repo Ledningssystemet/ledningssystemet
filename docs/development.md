@@ -79,6 +79,8 @@ applicability, governance description and names of associated controls. Also
 check multiline participants, centered observation dialogs, and program rows
 limited to planned scope objects plus "Hela verksamheten" when evaluations have
 no scope.
+Deleting an evaluation must require confirmation; canceling preserves it, while
+confirming deletes it and reports any errors.
 Verify that program coverage uses all applicable requirement sources in the
 system as its denominator and shows covered and uncovered source counts for the
 active filters. The program matrix should still show requirement sources against scope objects
