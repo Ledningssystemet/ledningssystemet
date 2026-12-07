@@ -6,6 +6,7 @@ import type { DetailSection, Item, ModuleConfig, SortState } from "../helpers/ty
 import { btnOutline, cbCls } from "../helpers/styles";
 import { t } from "../../../lib/i18n";
 import { translate } from "../helpers/translate";
+import { ServerItemStatus } from "./ServerItemStatus";
 
 type Props = {
   items: Item[];
@@ -105,7 +106,7 @@ export function DataTableView(props: Props) {
                     )}
                   </td>
                 )}
-                {columns.map((key) => <td key={key} className="px-3 py-2">{renderValue(key, item[key], item)}</td>)}
+                {columns.map((key) => <td key={key} className="px-3 py-2">{renderValue(key, item[key], item)}{key === config.titleKey && <ServerItemStatus item={item} />}</td>)}
                 {extraColumns > 0 && (
                   <td className="px-3 py-2"><div className="flex flex-wrap gap-1">
                     {childSections.map((section) => {

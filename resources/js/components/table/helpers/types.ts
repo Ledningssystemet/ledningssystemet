@@ -135,6 +135,7 @@ export interface RowCommand {
   badge?: (item: Item) => string | number | undefined;
 }
 export interface ItemStatus { tone: Tone; label: string; messages?: string[] }
+export interface ServerItemStatus { icon: string; level: "info" | "warning" | "danger"; text: string }
 export interface FormState { hidden?: string[]; disabled?: string[]; required?: string[]; values?: Record<string, any> }
 /** FK-38: dynamisk anpassad egenskap. */
 export interface CustomProperty {

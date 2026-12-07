@@ -2,6 +2,7 @@ import React, { type ReactNode } from "react";
 import { ItemForm } from "../forms/ItemForm";
 import type { ColumnConfig, DetailSection, Item, ModuleConfig } from "../helpers/types";
 import { badgeTone } from "../helpers/tones";
+import { ServerItemStatus } from "./ServerItemStatus";
 
 type Props = {
   config: ModuleConfig;
@@ -21,6 +22,7 @@ type Props = {
 export function ItemDetails({ config, item, listColumns, editing, inlineEditing, tagSuggestions, renderActions, renderCommands, renderValue, renderChildTable, onCancelEdit, onSave }: Props) {
   return (
     <div className="flex flex-col gap-4">
+      <ServerItemStatus item={item} details />
       <div className="flex justify-end empty:hidden">{renderActions(item)}</div>
       {inlineEditing && editing?.id === item.id ? (
         <ItemForm tagSuggestions={tagSuggestions} config={config} item={editing} isNew={false} onCancel={onCancelEdit} onSave={onSave} />

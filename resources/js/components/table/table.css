@@ -88,6 +88,23 @@
    vertical-align: middle;
 }
 
+.ls-table .ls-item-status-icon {
+   display: inline-flex;
+   margin-left: 0.5rem;
+   padding: 0.125rem;
+   border-radius: 0.25rem;
+   vertical-align: middle;
+}
+
+.ls-table .ls-item-status-icon .material-symbols-rounded {
+   float: none;
+   font-size: 1.125rem;
+}
+
+.ls-table .ls-item-status-message {
+   white-space: pre-line;
+}
+
 .ls-table .ls-list-item {
    margin-bottom: 0.6rem;
    border: 0;
