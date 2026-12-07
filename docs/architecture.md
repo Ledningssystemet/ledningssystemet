@@ -268,6 +268,19 @@ render-only column with `apiField: false` if its key is not an API field, and
 list its actual dependencies in `dataSource.fields`. Child tables build their
 own field selections. All requested fields must be allowed by the model.
 
+Items may expose `status: { icon, level, text }`, where `level` is `info`,
+`warning` or `danger`. Include `status` in `dataSource.fields` when the model
+supports it; the table does not request it from every model automatically.
+All three views show a colored Material Symbols Rounded icon immediately after
+the title, with `text` as its tooltip and accessible label. ItemDetails shows
+the text in a matching colored div above actions and fields, including during
+inline editing. The table imports the existing icon font for npm consumers.
+Missing, null or differently shaped status values do not produce an indicator.
+Existing `config.status` callbacks remain independent and unchanged.
+Consumer regression coverage should include all three levels and views, hover
+text, multiline and escaped status text, missing status, inline editing,
+custom title renderers, nested tables and font/style loading from the npm package.
+
 The table view can export all configured table data columns, including hidden
 columns, as a UTF-8 CSV with a BOM and semicolon separators for Excel. The export
 includes all rows matching the active search and filters, in the current sort

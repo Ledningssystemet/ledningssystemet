@@ -150,7 +150,7 @@ static::creating(function ($model) {
       if($this->external_id)
          return ['icon' => 'cloud', 'level' => 'info', 'text' => __('External user')];
       
-      return ['icon' => 'check', 'level' => 'info', 'text' => ''];
+      return null;
    }
    
    public function getDepartmentsAttribute()

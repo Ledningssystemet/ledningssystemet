@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Item, ModuleConfig } from "../helpers/types";
 import { t } from "../../../lib/i18n";
+import { ServerItemStatus } from "./ServerItemStatus";
 
 type Props = {
   items: Item[];
@@ -22,7 +23,7 @@ export function ListView({ items, config, renderStatus, renderDetails }: Props) 
             <Accordion.Header className="ls-list-header">
               <Accordion.Trigger className="ls-list-title">
                 <span className="ls-list-copy">
-                  <span className="ls-list-name">{item[config.titleKey]}</span>
+                  <span className="ls-list-name">{item[config.titleKey]}<ServerItemStatus item={item} /></span>
                   {config.subtitleKeys.length > 0 && (
                     <span className="ls-list-subtitle">{config.subtitleKeys.map((key) => item[key]).filter(Boolean).join(" · ")}</span>
                   )}
