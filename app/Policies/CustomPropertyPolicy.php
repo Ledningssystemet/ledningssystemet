@@ -9,12 +9,12 @@ class CustomPropertyPolicy extends ModelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit']);
+        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
     }
 
     public function view(User $user, CustomProperty $model): bool
     {
-        return $user->hasAnyPermission(['appsettings.edit']);
+        return $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);
     }
 
     public function create(User $user): bool
@@ -29,7 +29,7 @@ class CustomPropertyPolicy extends ModelPolicy
 
     public function delete(User $user, CustomProperty $model): bool
     {
-        return $user->can('update', $model);
+        return $user->hasAnyPermission(['appsettings.edit']);
     }
 
     public function restore(User $user, CustomProperty $model): bool

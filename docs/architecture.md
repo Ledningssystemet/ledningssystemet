@@ -322,7 +322,20 @@ assignable. The systemadmin user form edits `status_email_days` as a regular
 multi-select field, while notification channels are managed from the
 "Notification channels" row command.
 `ledningssystemet:sendstatusmail` reads the settings via
-`User::getUserCommunicationPreferences()`.
+`User::getUserCommunicationPreferences()` and only sends on enabled weekdays when
+there is something to report. The actual sending is done by
+`User::sendStatusEmail()`, which always sends regardless of the weekday
+preferences. It is also exposed as the CRUD custom action
+`POST /api/v1/items/User/{id}/sendStatusEmail` and may be invoked from the
+console, by a user with `systemadministrator.edit` or by the user itself
+(`UserPolicy::view` therefore also allows users to view their own record).
+The notification and status-overview email views use table-based layouts and
+inline styles for compatibility with Outlook and other email clients.
+The status overview uses a responsive 640px layout with colors based on each
+status level; issue links and the separate overdue/near-due list remain intact.
+In the consumer regression project, check Swedish and English status emails
+with and without due items, linked and unlinked issues, all status levels, and
+long names and counts on desktop and mobile, including Outlook rendering.
 
 ## BPMN conversion
 

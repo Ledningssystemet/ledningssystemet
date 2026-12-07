@@ -116,15 +116,6 @@
                   {{ __("Activities") }}
                </a>
             </li>
-            @if(auth()->user()->hasAnyPermission(['documentpublisher.edit']) || \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('responsible_user_id', auth()->user()->id)->exists())
-               <li class="nav-item" id="nav-mylibrarydocument">
-                  <a class="nav-link" href="/user/documents">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">docs</span>
-                     {{ __("My documents") }}
-                  </a>
-               </li>
-            @endif
             <div data-ui-slot="sidebar.groups.mycontributions.bottom"></div>
          </ul>
       </li>
@@ -302,7 +293,7 @@
                   </a>
                </li>
             @endif
-            @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\Activity::class))
+            @if(request()->user()->can('appsettings.edit'))
                <li class="nav-item" id="nav-activity">
                   <a class="nav-link" href="/assessment/activities">
                      <div class="nav-item-status"></div>

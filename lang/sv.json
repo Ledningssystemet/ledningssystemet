@@ -1999,5 +1999,8 @@
    "Incident re-opened": "Incident återöppnad",
    "External reporting": "Extern rapportering",
    "Write information about any decisions on how to communicate this incident, e.g. reporting to authorities": "Skriv information om eventuella beslut om hur denna incident ska kommuniceras, t.ex. rapportering till myndigheter",
-   "Cloud synchronized": "Molnsynkroniserad"
+   "Cloud synchronized": "Molnsynkroniserad",
+   "Send status E-mail now": "Skicka status E-post nu",
+   "Status message sent": "Statusmeddelande skickat",
+   "The status message has been sent successfully.": "Statusmeddelandet har skickats framgångsrikt."
 }

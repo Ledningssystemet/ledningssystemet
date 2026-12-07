@@ -1,7 +1,13 @@
 <?php
 if (Request::isMethod('post'))
 {
-   
+   // Check if user calls for a test message to be sent
+   if(request()->input('send_test_message', 0))
+   {
+      auth()->user()->sendStatusEmail(auth()->user()->getStatusEmailContent());
+      abort(200);
+   }
+
    auth()->user()->setUserCommunicationPreferences(array(
       'monday' => 1 == request()->input('monday', 0),
       'tuesday' => 1 == request()->input('tuesday', 0),
@@ -12,6 +18,7 @@ if (Request::isMethod('post'))
       'sunday' => 1 == request()->input('sunday', 0),
    ));
 }
+
 ?>
 @extends('layouts.master')
 
@@ -26,7 +33,16 @@ if (Request::isMethod('post'))
       }
    </style>
    <script>
-   $(function(){
+      function sendStatusEmail() {
+         ajaxPost(
+            '{{ url()->current() }}',
+            { send_test_message: 1 },
+            function(){
+               showDialog('{{ __("Status message sent") }}', '{{ __("The status message has been sent successfully.") }}');
+            });
+      }
+
+      $(function(){
       $('#notificationChannelsTable').jtable({
          title: '{{ __("Notification channels") }}',
          tableId: 'notificationstable',
@@ -100,12 +116,14 @@ if (Request::isMethod('post'))
    <h3>{{ __("E-mail notification settings") }}</h3>
 <?php
    $userpreferences = auth()->user()->getUserCommunicationPreferences();
-?>   
+?>
    <div class="notifications container row">
       <div class="d-inline-block container col-12 col-6">
+         <div class="info">{{ __("These settings adjust how often you want to get status overviews from the system") }}</div>
+         <button class="btn btn-sm btn-outline-secondary mb-3" onClick="sendStatusEmail()">{{ __("Send status E-mail now") }}</button>
+
          <form method="POST">
             <input type="hidden" name="_token" value="{{ csrf_token() }}" />
-            <div class="info">{{ __("These settings adjust how often you want to get status overviews from the system") }}</div>
             <div class="form-check form-switch">
               <input class="form-check-input" type="checkbox" value="1" name="monday" id="flexCheckMonday" <?php echo($userpreferences['monday'] ? "checked" : ""); ?> />
               <label class="form-check-label" for="flexCheckMonday">
