@@ -30,7 +30,7 @@ final class ProcessChartBpmn
 
    private const ARTIFACTS = ['startEvent', 'endEvent', 'exclusiveGateway', 'textAnnotation'];
 
-   public static function fromXml(string $xml, ?int $processId = null): array
+   public static function fromXml(string $xml, ?int $processId = null, bool $includeBpmnIds = false, bool $resolveEntityIds = true): array
    {
       $document = new DOMDocument;
       $previous = libxml_use_internal_errors(true);
@@ -248,10 +248,19 @@ final class ProcessChartBpmn
          $data['documentation'] = $documentation;
       }
 
-      $encoded = self::encodeChartData($data, $processId);
+      $encoded = self::encodeChartData($data, $processId, $includeBpmnIds, $resolveEntityIds);
       self::compareBpmnXml($xml, self::toXml($encoded));
 
       return $encoded;
+   }
+
+   public static function toXmlForPersistence(array $data, ?string $previousXml = null, ?int $processId = null): string
+   {
+      $previous = $previousXml === null ? [] : self::fromXml($previousXml, $processId, includeBpmnIds: true, resolveEntityIds: false);
+      $xml = self::toXml($data);
+      return $processId === null
+         ? ProcessChartIdentifiers::assign($xml, $data, $previous)
+         : ProcessChartIdentifiers::forProcess($xml, $data, $previous, $processId);
    }
 
    /**
@@ -466,7 +475,7 @@ final class ProcessChartBpmn
       return $document->saveXML();
    }
 
-   private static function encodeChartData(array $data, ?int $processId): array
+   private static function encodeChartData(array $data, ?int $processId, bool $includeBpmnIds, bool $resolveEntityIds): array
    {
       $objects = [];
       $ids = [];
@@ -474,8 +483,11 @@ final class ProcessChartBpmn
       $lookups = [];
       foreach ($data['objects'] as $id => $object) {
          $chartId = self::chartIdFor((string)$id, $ids, $nextId);
-         $databaseId = self::findEntityId($object['type'], $object['name'], $processId, $lookups);
+         $databaseId = $resolveEntityIds ? self::findEntityId($object['type'], $object['name'], $processId, $lookups) : null;
          $objects[$chartId] = ['type' => $object['type']];
+         if ($includeBpmnIds) {
+            $objects[$chartId]['bpmnId'] = (string)$id;
+         }
          if (array_key_exists('documentation', $object)) {
             $objects[$chartId]['documentation'] = $object['documentation'];
          }
@@ -501,6 +513,9 @@ final class ProcessChartBpmn
             }
          }
          $graphics[$chartId] = $entry;
+         if ($includeBpmnIds) {
+            $graphics[$chartId]['bpmnId'] = (string)$id;
+         }
       }
 
       $relations = [];
