@@ -10,7 +10,7 @@ declare global {
 }
 
 export type Id = number;
-export type Option = { id: Id; name: string; enabled?: boolean };
+export type Option = { id: Id; name: string; description?: string | null; enabled?: boolean };
 type UserOption = Option & { access_groups: { id: Id }[] };
 type AccessGroupOption = { id: Id; risk_level_id: Id | null };
 export type ProjectBootstrap = {
@@ -180,10 +180,10 @@ export async function configuration(
     signal?: AbortSignal,
 ): Promise<Configuration> {
     const [projectTypes, controls, probabilities, consequences, riskLevels] = await Promise.all([
-        collection<Option>('ProjectType', { 'fields[project_types]': 'id,name', sort: 'name' }, signal),
-        collection<Option>('Control', { 'fields[controls]': 'id,name', sort: 'name' }, signal),
-        collection<Option & { ordinal: number }>('ProbabilityLevel', { 'fields[probability_levels]': 'id,name,ordinal', sort: '-ordinal' }, signal),
-        collection<Option & { ordinal: number }>('ConsequenceLevel', { 'fields[consequence_levels]': 'id,name,ordinal', sort: 'ordinal' }, signal),
+        collection<Option>('ProjectType', { 'fields[project_types]': 'id,name,description', sort: 'name' }, signal),
+        collection<Option>('Control', { 'fields[controls]': 'id,name,description', sort: 'name' }, signal),
+        collection<Option & { ordinal: number }>('ProbabilityLevel', { 'fields[probability_levels]': 'id,name,description,ordinal', sort: '-ordinal' }, signal),
+        collection<Option & { ordinal: number }>('ConsequenceLevel', { 'fields[consequence_levels]': 'id,name,description,ordinal', sort: 'ordinal' }, signal),
         collection<RiskLevelOption>('RiskLevel', { 'fields[risk_levels]': 'id,name,color,ordinal,risk_mappings' }, signal),
     ]);
     const riskLevelAccessGroups = new Set(bootstrap.accessGroups.filter(group => group.risk_level_id !== null).map(group => group.id));

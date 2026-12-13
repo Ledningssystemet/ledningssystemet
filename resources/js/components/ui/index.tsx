@@ -9,14 +9,14 @@ export { Gantt, type GanttProps, type GanttGroup, type GanttRow } from './Gantt'
 export { Dropzone, type DropzoneProps } from './Dropzone';
 export { ExpandableDescription } from './ExpandableDescription';
 
-export type Option = { id: number; name: string };
+export type Option = { id: number; name: string; description?: string | null };
 
 export function Icon({ name }: { name: string }) {
     return <span className="material-symbols-rounded ls-icon" aria-hidden="true">{name}</span>;
 }
 
 export function Options({ items, empty = true }: { items: Option[]; empty?: boolean }) {
-    return <>{empty && <option value="">{t('None')}</option>}{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</>;
+    return <>{empty && <option value="">{t('None')}</option>}{items.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}</option>)}</>;
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -77,7 +77,7 @@ export function MultiSelect2({ items, values, onChange, label }: {
     }, [valueKey]);
 
     return <select ref={selectRef} className="form-select ls-field" aria-label={label} multiple defaultValue={values.map(String)}>
-        {items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {items.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}</option>)}
     </select>;
 }
 export function Label({ text, children }: { text: string; children: ReactNode }) {

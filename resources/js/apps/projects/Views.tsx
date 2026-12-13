@@ -35,7 +35,7 @@ export function ProjectHeader({ project, projects, config, tab, loading, onSelec
     return <header className="pm-header">
         <select className="pm-project-select" aria-label={t('Select project')} value={project?.id ?? ''} disabled={loading} onChange={event => onSelect(Number(event.target.value) || null)}>
             <option value="">{t('All projects')}</option>
-            {projects.map(item => <option key={item.id} value={item.id}>{item.name}{item.archived_at ? ` (${t('Archived')})` : ''}</option>)}
+            {projects.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}{item.archived_at ? ` (${t('Archived')})` : ''}</option>)}
         </select>
         <div className="pm-header-main">
             <div className="pm-header-copy">
