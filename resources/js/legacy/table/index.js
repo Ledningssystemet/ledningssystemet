@@ -151,6 +151,7 @@ import 'jquery-ui-sortable';
       _lastPostData: null, //Last posted data on load method (object)
 
       _cache: null, //General purpose cache dictionary (object)
+      _initializationEventRaised: false,
 
       /************************************************************************
        * CONSTRUCTOR AND INITIALIZATION METHODS                                *
@@ -159,6 +160,30 @@ import 'jquery-ui-sortable';
       /* Contructor.
         *************************************************************************/
       _create: function () {
+
+         /*
+          * Native DOM event, also emitted for child tables. Register listeners before
+          * jtable initialization; detached containers require a listener on the container.
+          * Mutate detail.options synchronously (do not replace it). Listeners run in
+          * registration order, before translation, field normalization or DOM creation.
+          * detail.table is the widget instance; its DOM and internal state are not yet
+          * initialized, so methods requiring them must only be called after initialization.
+          *
+          * document.addEventListener('jtable:configuring', function (event) {
+          *    var options = event.detail.options;
+          *    if (options.tableId !== 'customerTable') return;
+          *    options.fields.customer_reference = { title: 'Customer reference' };
+          * });
+          *
+          * For extra callbacks without replacing existing ones, use jQuery events
+          * such as $(event.target).on('jtableformcreated.customer', handler).
+          */
+         // Clone arrays as well as objects so extensions do not mutate shared configuration.
+         this.options = $.extend(true, {}, this.options);
+         this.element[0].dispatchEvent(new this.window[0].CustomEvent('jtable:configuring', {
+            bubbles: true,
+            detail: { options: this.options, table: this }
+         }));
 
          // Perform translation
          if (('undefined' != typeof window) &&
@@ -220,6 +245,30 @@ import 'jquery-ui-sortable';
 
             jtableSerializePatched = true;
          }
+      },
+
+      _init: function () {
+         // jQuery UI calls _init after all _create overrides, and again on option updates.
+         if (this._initializationEventRaised) {
+            return;
+         }
+
+         this._initializationEventRaised = true;
+         /*
+          * Native DOM event with the same payload and bubbling as jtable:configuring.
+          * The widget and its DOM are ready, but records may not have been loaded yet.
+          * Use jtablerecordsloaded for data readiness and jtable:configuring for fields.
+          *
+          * document.addEventListener('jtable:initialized', function (event) {
+          *    var table = event.detail.table;
+          *    if (table.options.tableId !== 'customerTable') return;
+          *    // Call widget methods or customize the initialized DOM here.
+          * });
+          */
+         this.element[0].dispatchEvent(new this.window[0].CustomEvent('jtable:initialized', {
+            bubbles: true,
+            detail: { options: this.options, table: this }
+         }));
       },
 
       /* Use Bootstrap
