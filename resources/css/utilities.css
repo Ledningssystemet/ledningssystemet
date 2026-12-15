@@ -69,9 +69,6 @@
 .pointer-events-none{
    pointer-events: none !important;
 }
-.\!visible{
-   visibility: visible !important;
-}
 .visible{
    visibility: visible !important;
 }
@@ -123,6 +120,9 @@
 }
 .right-4{
    right: 1rem !important;
+}
+.top-0{
+   top: 0px !important;
 }
 .top-1\/2{
    top: 50% !important;
@@ -274,6 +274,9 @@
 }
 .grid{
    display: grid !important;
+}
+.contents{
+   display: contents !important;
 }
 .hidden{
    display: none !important;
@@ -434,9 +437,6 @@
 .min-w-\[82px\]{
    min-width: 82px !important;
 }
-.min-w-\[880px\]{
-   min-width: 880px !important;
-}
 .min-w-\[var\(--radix-select-trigger-width\)\]{
    min-width: var(--radix-select-trigger-width) !important;
 }
@@ -532,9 +532,6 @@
 .grid-cols-2{
    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
-.grid-cols-\[220px_repeat\(4\2c minmax\(160px\2c 1fr\)\)\]{
-   grid-template-columns: 220px repeat(4,minmax(160px,1fr)) !important;
-}
 .flex-col{
    flex-direction: column !important;
 }
@@ -613,11 +610,6 @@
 .gap-y-2{
    row-gap: 0.5rem !important;
 }
-.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){
-   --tw-space-y-reverse: 0 !important;
-   margin-top: calc(0.125rem * calc(1 - var(--tw-space-y-reverse))) !important;
-   margin-bottom: calc(0.125rem * var(--tw-space-y-reverse)) !important;
-}
 .space-y-1 > :not([hidden]) ~ :not([hidden]){
    --tw-space-y-reverse: 0 !important;
    margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse))) !important;
@@ -688,9 +680,6 @@
 }
 .whitespace-pre-wrap{
    white-space: pre-wrap !important;
-}
-.text-nowrap{
-   text-wrap: nowrap !important;
 }
 .break-words{
    overflow-wrap: break-word !important;
@@ -1037,9 +1026,6 @@
 }
 .text-center{
    text-align: center !important;
-}
-.align-middle{
-   vertical-align: middle !important;
 }
 .align-bottom{
    vertical-align: bottom !important;
@@ -1657,3 +1643,4 @@
 .\[\&_svg\]\:shrink-0 svg{
    flex-shrink: 0 !important;
 }
+

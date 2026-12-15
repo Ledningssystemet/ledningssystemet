@@ -21,6 +21,7 @@ type RiskLevelOption = RiskLevel & { risk_mappings: { probability_level_id: Id; 
 export type Access = { create: boolean; read: boolean; update: boolean; delete: boolean };
 export type Participant = Option & { readonly: boolean };
 export type RiskLevel = Option & { color: string; ordinal: number };
+export type ProjectStatus = { icon: string; level: 'info' | 'warning' | 'danger'; text: string };
 export type Project = {
     id: Id;
     name: string;
@@ -31,13 +32,14 @@ export type Project = {
     start_date: string;
     end_date: string | null;
     archived_at: string | null;
+    status: ProjectStatus;
     users: Participant[];
     riskcount: number;
     maxrisklevel: RiskLevel | null;
     riskdistribution: Record<string, Record<string, { count: number }>>;
     access: Access & { write: boolean; manageparticipants: boolean };
 };
-export type ProjectSummary = Pick<Project, 'id' | 'name' | 'description' | 'responsible_user_id' | 'responsible_user_name' | 'start_date' | 'end_date' | 'archived_at' | 'maxrisklevel' | 'users'>;
+export type ProjectSummary = Pick<Project, 'id' | 'name' | 'description' | 'responsible_user_id' | 'responsible_user_name' | 'start_date' | 'end_date' | 'archived_at' | 'status' | 'maxrisklevel' | 'users' | 'access'>;
 export type ProjectRisk = {
     id: Id;
     name: string;
@@ -48,7 +50,6 @@ export type ProjectRisk = {
     scenariodescription: string | null;
     consequencedescription: string | null;
     note: string | null;
-    risk_controls: Option[];
     assessed_at: string | null;
     risk_level: RiskLevel | null;
     access: Access;
@@ -154,6 +155,13 @@ export type MeetingMention = {
 
 export type ProjectMeetingLink = { projectId: Id; meetingId: Id; mentionId: Id };
 
+export function projectActivityTabLink(search: string): Id | null {
+    const params = new URLSearchParams(search);
+    const projectId = Number(params.get('project'));
+    if (params.get('tab') !== 'activities' || !Number.isSafeInteger(projectId) || projectId < 1) return null;
+    return projectId;
+}
+
 export function projectMeetingLink(search: string): ProjectMeetingLink | null {
     const params = new URLSearchParams(search);
     const ids = ['project', 'meeting', 'mention'].map(key => Number(params.get(key)));
@@ -223,7 +231,7 @@ export async function item<T>(model: string, id: Id, signal?: AbortSignal): Prom
 
 export function projectList(signal?: AbortSignal): Promise<ProjectSummary[]> {
     return collection<ProjectSummary>('Project', {
-        'fields[projects]': 'id,name,description,responsible_user_id,responsible_user_name,start_date,end_date,archived_at,maxrisklevel,users',
+        'fields[projects]': 'id,name,description,responsible_user_id,responsible_user_name,start_date,end_date,archived_at,status,maxrisklevel,users,access',
         sort: 'name',
     }, signal);
 }
@@ -242,6 +250,19 @@ export function errorMessage(error: unknown): string {
         if (typeof data?.message === 'string' && data.message) return data.message;
     }
     return error instanceof Error ? error.message : t('Could not fetch data');
+}
+
+export async function runTableOperation(run: Run, operation: () => Promise<unknown>, fallback: string): Promise<void> {
+    let failure: unknown;
+    const saved = await run(async () => {
+        try {
+            return await operation();
+        } catch (error) {
+            failure = error;
+            throw error;
+        }
+    });
+    if (!saved) throw new Error(failure ? errorMessage(failure) : t(fallback));
 }
 
 export const dateValue = (value: string | null) => value?.slice(0, 10) ?? '';

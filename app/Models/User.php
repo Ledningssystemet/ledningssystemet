@@ -925,6 +925,10 @@ static::creating(function ($model) {
    private function getStatusEmailSections(): array
    {
       $sectionModels = [
+         'Projects' => [
+            Project::class,
+            ProjectActivity::class,
+         ],
          'Inventory' => [
             RequirementSource::class,
             Process::class,

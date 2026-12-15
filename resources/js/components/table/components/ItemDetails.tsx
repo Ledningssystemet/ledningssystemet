@@ -22,7 +22,7 @@ type Props = {
 export function ItemDetails({ config, item, listColumns, editing, inlineEditing, tagSuggestions, renderActions, renderCommands, renderValue, renderChildTable, onCancelEdit, onSave }: Props) {
   return (
     <div className="flex flex-col gap-4">
-      <ServerItemStatus item={item} details />
+      {!config.hideStatusMessage && <ServerItemStatus item={item} details />}
       <div className="flex justify-end empty:hidden">{renderActions(item)}</div>
       {inlineEditing && editing?.id === item.id ? (
         <ItemForm tagSuggestions={tagSuggestions} config={config} item={editing} isNew={false} onCancel={onCancelEdit} onSave={onSave} />
@@ -33,7 +33,7 @@ export function ItemDetails({ config, item, listColumns, editing, inlineEditing,
           ))}
           <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
             {listColumns.filter((column) => column.key !== config.titleKey && !(config.hiddenFields?.(item) ?? []).includes(column.key)).map((column) => (
-              <div className="mb-3" key={column.key}><dt className="text-xs uppercase tracking-wide text-muted-foreground">{column.label}</dt><dd className="text-sm">{renderValue(column.key, item[column.key], item)}</dd></div>
+              <div className={`mb-3 ${column.fullWidth ? "sm:col-span-2" : ""}`} key={column.key}><dt className="text-xs uppercase tracking-wide text-muted-foreground">{column.label}</dt><dd className="text-sm">{renderValue(column.key, item[column.key], item)}</dd></div>
             ))}
           </dl>
           {config.detailSections.map((section) => (

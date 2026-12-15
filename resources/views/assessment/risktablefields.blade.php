@@ -135,12 +135,11 @@
             listClass: 'd-inline-block col-12 col-md-4',
             defaultValue: {{ auth()->user()->id }},
             options: [
-@foreach(Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->select(['id', 'name'])->get()->each->setAppends([]) as $obj)
-   @if(null != $obj->risklevel())
-               { Value: {{$obj->id}}, DisplayText: <?php echo(json_encode($obj->name)); ?> },
-   @endif
-@endforeach
-            ]
+               { Value: null, DisplayText: '{{ __("None assigned") }}', Disabled: true },
+               @foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
+                  { Value: {{$obj->id}}, DisplayText: <?php echo(json_encode($obj->name)); ?>, Disabled: {{ ($obj->enabled && (null != $obj->risklevel())) ? "false" : "true" }} },
+               @endforeach
+            ],
          },
          hr0: {
             list: true,

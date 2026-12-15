@@ -26,13 +26,24 @@ boundary and consumer regression scenarios.
 ## Frontend permissions
 
 `GET /api/v1/permissions` returns the authenticated user's `permissions` array
-of permission names, `currentUserId`, and `pages` with policy-derived
-capabilities. `pages.projects` contains `canView` and `canCreate`;
-`pages.ghgcalculator` contains `canView` and the processes module's `enabled`
-state. `pages.complianceevaluations` contains `canView`, `canCreate`,
-`canCreateFinding` and `findingsEnabled`. These capabilities honor Gate overrides, including superadmin access.
-The response remains `Cache-Control: no-store`. Existing consumers of the
-`permissions` array remain compatible.
+of permission names, `currentUserId`, `models`, and `modules`. `modules`
+contains the enabled state of every module registered in `Modules::LABELS`.
+`models` maps the camel-cased package model name
+to its `viewAny` and `create` Gate results, for example
+`"project": {"viewAny": true, "create": false}`. A model is omitted when
+both are false. Instance permissions such as `update` and `delete` must be
+obtained from the individual record and enforced by the API. Gate overrides,
+including superadmin access, apply. Some policies depend on request parameters;
+their results describe this request only and do not determine access to every
+project or future request.
+
+The previous `pages` property has been removed; consumers must migrate to
+`models` and `modules`. The response remains `Cache-Control: no-store`, but
+its content is cached server-side forever per user, token and request input.
+The application's database listener flushes the cache on writes it observes;
+external writers, in-flight transactions and host policies depending on other
+request context may require explicit cache invalidation. Do not treat cached
+presentation capabilities as authorization.
 
 The `/app` router requests this endpoint once when the app loads and reuses the
 result until the app is reloaded. Permission changes may not be reflected in the
@@ -307,10 +318,14 @@ Accept: application/json
 ```
 
 `users` is required and is the **entire replacement list**, not additions.
-Omitted participants are removed; `{"users":[]}` removes all participants.
+Omitted participants are removed; `{"users":[]}` removes all participants except
+the responsible user.
 Each entry requires an existing, unique user `id` and a `readonly` boolean
 (`true` for read-only access, `false` for write access). Do not include the project
-responsible user: that user's access is managed separately. Invalid input returns
+responsible user in the request: the responsible user remains a project participant
+with write access. When changing a project's `responsible_user_id`, the new
+responsible user must already be in `project_user`; the project's create operation
+adds its responsible user as a participant automatically. Invalid input returns
 422; callers other than the project responsible user receive 403.
 
 ## ControlAction sources

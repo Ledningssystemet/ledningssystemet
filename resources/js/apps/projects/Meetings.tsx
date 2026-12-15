@@ -4,6 +4,7 @@ import { action, collection, confirmAction, create, errorMessage, item, remove, 
 import { MeetingAgenda, newAgendaItem } from './MeetingAgenda';
 import { ActivityFields, activityPayload, activityValues } from './ActionPlanPicker';
 import { Badge, Btn, Card, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { ProjectTable } from './ProjectTable';
 
 type MeetingValues = Pick<Meeting, 'name' | 'date' | 'location' | 'agenda'>;
 type MeetingDraft = {
@@ -308,13 +309,15 @@ export function Meetings({ project, config, onDirty, onActivityChanged, initialL
                     return created;
                 }} />
                 : <Card><SectionTitle title={t('Meetings')} action={!project.archived_at && project.access.write && <Btn onClick={() => { setDraft(null); setSelected('new'); }}>{t('New meeting')}</Btn>} />
-                    {!meetings.length && <p className="text-muted">{t('No meetings')}</p>}
-                    <ul className="list-unstyled">{meetings.map(meeting => <li key={meeting.id} className="d-flex flex-wrap align-items-center justify-content-between gap-3 border-top py-3">
-                        <div><h3 className="h5">{meeting.name}</h3><span className="text-muted">{meeting.date} · {meeting.location}</span>{' '}<Badge tone={meeting.completed_at ? 'ok' : 'info'}>{t(meeting.completed_at ? 'Finished' : 'Planned')}</Badge></div>
-                        <div className="d-flex gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
+                    <ProjectTable title={t('Meetings')} rows={meetings} searchKeys={['name', 'location']} columns={[
+                        { key: 'name', label: t('Name'), value: meeting => meeting.name, sortable: true },
+                        { key: 'date', label: t('Date'), value: meeting => meeting.date, sortable: true },
+                        { key: 'location', label: t('Location'), value: meeting => meeting.location },
+                        { key: 'status', label: t('Status'), value: meeting => t(meeting.completed_at ? 'Finished' : 'Planned'), render: meeting => <Badge tone={meeting.completed_at ? 'ok' : 'info'}>{t(meeting.completed_at ? 'Finished' : 'Planned')}</Badge> },
+                        { key: 'actions', label: t('Actions'), value: () => '', render: meeting => <div className="d-flex gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
                             {meeting.access.delete && <Btn variant="ghost" onClick={() => confirmAction('Delete this meeting and its mentions?', () => { void run(() => remove('ProjectMeeting', meeting.id)); }, 'Delete meeting')}>{t('Delete')}</Btn>}
-                        </div>
-                    </li>)}</ul>
+                        </div> },
+                    ]} />
                 </Card>}
         </fieldset>}
     </div>;

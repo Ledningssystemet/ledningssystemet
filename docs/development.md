@@ -51,9 +51,95 @@ that also scans the host's sources.
 In the separate consumer regression project, check the table, dialogs, primary
 actions and authentication screens on light backgrounds, including focus and
 hover states and the generated stylesheet when used from the npm package.
+For project deep links, verify `/app/projects?project=<id>&tab=activities`
+selects the project and opens its Activities tab, while meeting mention links
+continue to open the corresponding meeting.
+For project tables, check all three view modes, searching, sorting, pagination,
+CSV export and empty states in the project overview, activities, recurring
+activities, meetings, files and participants. Check the responsible-user, archived, own-project and
+completed-activity filters, including after creating or changing records.
+Create, edit and delete projects through the table's standard dialogs in every
+view; verify required fields, default responsible user and start date,
+project-type options, API validation failures, and that failed saves leave the
+dialog open. Verify the responsible user is included as a writable project
+participant and that editing offers only current participants as responsible.
+Check archive and unarchive actions, deletion only when allowed, and row actions
+for responsible users, writable and read-only participants, and superadmins.
+Run the participant backfill migration on
+an isolated database and verify existing responsible users are writable
+participants afterward.
+Open projects and meetings, download files, and exercise activity, recurrence
+and file actions with writable, read-only and archived projects. Verify that
+participant CRUD uses the standard table dialogs, immediately persists each
+add/edit/delete, and does not offer update or delete actions for the responsible
+user. Verify the responsible user cannot be made read-only or removed through
+the participant API, and that a non-participant cannot be assigned as responsible
+through the project API.
+In the consumer project, migrate permissions consumers from `pages` to `models`
+and `modules`; check missing models, host policy overrides, separate users and
+tokens, request-dependent policies, database changes and reloading the app.
+For activities and recurring activities, create, edit and delete through the
+table dialogs in all three views. Check default values, validation and API
+failures, linked risks, completion/reopening, work-package restrictions and
+row-level permissions. Confirm saving a table row refreshes its data without
+replacing the project detail view with a full-page loading state. Confirm
+recurrence deletion keeps existing activities,
+and test daily, weekly, monthly and yearly form fields, including switching
+frequency and selecting the last day of a month. Check that creation refreshes
+the generated activity, that failed operations leave their dialog open, and
+that these tables do not offer unsupported bulk operations.
+Read-only tables must not offer bulk editing or deletion.
+In all three views, open projects using the table's row command. In master/detail
+and list views, exercise the same row actions
+and activity details as in table view. In master/detail view, filtering or
+changing pages must not leave the details of an invisible record selected.
+The project overview defaults to master/detail when opened. Verify that project
+status icons are shown in the table module's views, including risk-warning and
+archived statuses.
+The project visualization defaults to "No overview"; the personal Gantt chart
+and year wheel are shown only after selecting them.
+Check that the project name column has adequate width in table view, including
+on narrow screens where the table can scroll horizontally.
 For project meetings, verify each agenda item has a save action, saving a new or
 existing meeting keeps the editor open, repeated saves use the latest revision,
 and success or failure is reported without closing the meeting.
+For project risks, search and open entries in each table view, then create,
+edit, approve, reassess and delete as permitted. Verify the selected risk
+matrix cell, probability/consequence labels, unassessed risks, linked activities
+and retry after a partially failed save. Verify project risks no longer expose
+control associations. From the treatment section, select several existing
+editable activities and link them to a risk with the explicit action; verify
+their other risk links remain unchanged and no empty-state message is shown.
+Completed activities in the link selector must be visible but disabled and
+must not be linkable. Approved risks must not offer activity linking or
+creation, and the CRUD API must reject newly linking activities to them while
+still allowing existing links to be preserved. Activities linked to approved
+risks cannot be unlinked through activity editing or deleted until the risk is
+reopened for reassessment; the interface must disable those removal options.
+For an unassessed risk, verify a linked activity can be unlinked without
+deleting it, or deleted from the project when the user has permission. Check
+the approval action is at the bottom of the details and matches the table
+action button size. Create a
+treatment activity from a risk
+and verify its bordered, icon-bearing button opens the activity form in a modal
+and that the saved activity is linked to the risk and appears in project
+activities. Check that risk action buttons use the table module's bordered,
+icon-bearing style.
+the overview matrix counts and colors as well. Check that risk details keep
+readable widths in master/detail view and that approve/reassess actions are
+shown in the assessment section, with the risk status shown there instead of
+as a separate warning banner. Verify risk details are grouped into
+Description, Assessment and Treatment, and that create/edit forms expose the
+same three sections. Risk owner choices must be limited to project participants.
+For the shared risk matrix, exercise non-square and empty axes, different axis
+orders, headers, counts, selected cells, links and selection by keyboard.
+Import it from the npm package and verify its styles without visiting projects.
+For shared file management, test project and supplier/customer/agreement files,
+including multiple uploads, retry, download, editing and deletion. Check project
+description-only editing versus name editing for supported inventory objects,
+per-file permissions, read-only and archived objects, errors and changing the
+selected object while requests are in flight. Verify the npm import and styles
+in the consumer app. The inventory pages have not yet migrated to the component.
 Compliance evaluations use the shared button styles and Tabs component, and
 import the generated utilities directly, including when the module is consumed
 without first visiting a table page. Check the four-column summary and
@@ -65,6 +151,9 @@ dialog closes on both success and failure and that loading errors remain visible
 For multi-select fields, check that long option lists remain within the viewport
 and can be scrolled with a mouse, touch and keyboard, including inside dialogs
 and near viewport edges. Check selecting, deselecting and clearing options.
+For shared React select fields, verify the search field filters matching options,
+selection still updates controlled values and form submissions, and disabled
+options remain unavailable.
 For compliance evaluations, verify that requirement-source rows can be selected
 from anywhere in the row, the checked state remains visible, and the edit dialog
 does not leave excess blank space below its save button.
@@ -160,6 +249,11 @@ in a consuming application; report explicitly if that verification was not run.
 See [Contributing](../CONTRIBUTING.md) for expectations when changing behavior
 and [Architecture](architecture.md) for the main entry points.
 
-For recurring project activities, verify yearly schedules create one activity
-on the selected month and day each year and appear in that month of the annual
-wheel. Confirm existing daily, weekly and monthly schedules are unchanged.
+For recurring project activities, verify completing an instance immediately
+creates one unfinished instance for the next scheduled date, and creating a
+recurrence immediately creates its first instance. Completing that instance
+continues the series. Cover daily, weekly, monthly and yearly schedules,
+including month-end dates, and verify yearly activities appear in the selected
+month of the annual wheel. Confirm the daily scheduler still creates a due
+instance when the previous unfinished instance was deleted, and does not
+create a duplicate when an active instance already exists.

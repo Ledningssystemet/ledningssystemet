@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { confirmAction, create, dateValue, nameOf, remove, t, todayDate, update, type Action, type Configuration, type Project, type Risk, type Run, type WorkPackage } from './api';
-import { Badge, Btn, Card, Input, Label, Options, SectionTitle, Select, Textarea } from '../../components/ui';
+import { confirmAction, create, dateValue, nameOf, remove, runTableOperation, t, todayDate, update, type Action, type Configuration, type Project, type Risk, type Run, type WorkPackage } from './api';
+import { Badge, Card, Input, Label, Options, Select, Textarea } from '../../components/ui';
 import { RecurringActivities } from './RecurringActivities';
+import { ProjectTable } from './ProjectTable';
+import type { Item } from '../../components/table/helpers/types';
 
 export const activityValues = (item: Action | undefined, currentUserId: number) => {
     const today = todayDate();
@@ -60,45 +62,49 @@ export function ActivityFields({ form, onChange, config, risks, dates = true }: 
     </div>;
 }
 
-function ActivityTable({ actions, config, blockedActivityIds, onEdit, onToggle, onRemove }: {
-    actions: Action[]; config: Configuration; onEdit?: (item: Action) => void;
-    blockedActivityIds: Set<number>;
-    onToggle?: (item: Action) => void; onRemove?: (item: Action) => void;
+function ActivityTable({ actions, project, risks, config, blockedActivityIds, run }: {
+    actions: Action[]; project: Project; risks: Risk[]; config: Configuration;
+    blockedActivityIds: Set<number>; run: Run;
 }) {
-    return <div className="table-responsive"><table className="table align-middle">
-        <thead><tr>{['Name', 'Responsible', 'Start date', 'Due', 'Estimated cost', 'Estimated hours', 'Status', 'Actions'].map(label => <th key={label} scope="col">{t(label)}</th>)}</tr></thead>
-        <tbody>{actions.map(item => <tr key={item.id}>
-            <td className="text-break">{item.name}{item.recurring_project_activity_id && <Badge>{t('Recurring project activity')}</Badge>}<div className="text-muted small" style={{ whiteSpace: 'pre-wrap' }}>{item.description}</div><div className="d-flex flex-wrap gap-1 mt-1">{item.risks.map(risk => <Badge key={risk.id}>RISK-{risk.id}: {risk.name}</Badge>)}</div>{blockedActivityIds.has(item.id) && <p className="text-muted small mt-1">{t('Reopen all completed work packages containing this activity before reopening it')}</p>}</td>
-            <td>{nameOf(config.users, item.responsible_user_id)}</td>
-            <td className="text-nowrap">{dateValue(item.startdate)}</td>
-            <td className="text-nowrap">{dateValue(item.due)}</td>
-            <td>{item.estimated_cost ?? '—'}</td>
-            <td>{item.estimated_hours ?? '—'}</td>
-            <td><Badge tone={item.completed_at ? 'ok' : 'warn'}>{t(item.completed_at ? 'Finished' : 'Planned')}</Badge></td>
-            <td><div className="d-flex flex-wrap gap-2">
-                {onEdit && item.access.update && !item.completed_at && <Btn variant="outline" onClick={() => onEdit(item)}>{t('Edit')}</Btn>}
-                {onToggle && item.access.update && <Btn disabled={blockedActivityIds.has(item.id)} onClick={() => onToggle(item)}>{t(item.completed_at ? 'Reopen' : 'Finish')}</Btn>}
-                {onRemove && item.access.delete && <Btn variant="ghost" disabled={blockedActivityIds.has(item.id)} onClick={() => onRemove(item)}>{t('Delete')}</Btn>}
-            </div></td>
-        </tr>)}</tbody>
-    </table>{!actions.length && <p className="text-muted">{t('No actions')}</p>}</div>;
-}
-
-export function ActivityForm({ item, project, risks, config, run, onSaved, onCancel }: {
-    item?: Action; project: Project; risks: Risk[]; config: Configuration; run: Run; onSaved: () => void; onCancel: () => void;
-}) {
-    const [form, setForm] = useState(activityValues(item, config.currentUserId));
-
-    return <form className="border rounded p-3 my-3" onSubmit={async event => {
-        event.preventDefault();
-        const saved = item
-            ? await run(() => update('ProjectActivity', item.id, activityPayload(form, project.id)))
-            : await run(() => create('ProjectActivity', activityPayload(form, project.id, false)));
-        if (saved) onSaved();
-    }}>
-        <ActivityFields form={form} onChange={setForm} config={config} risks={item ? risks : undefined} />
-        <div className="d-flex gap-2"><Btn type="submit" disabled={!form.name.trim()}>{t('Save')}</Btn><Btn variant="ghost" onClick={onCancel}>{t('Cancel')}</Btn></div>
-    </form>;
+    const editable = !project.archived_at && project.access.write;
+    const approvedRiskIds = new Set(risks.filter(risk => risk.assessed_at).map(risk => risk.id));
+    const hasApprovedRisk = (item: Action) => item.risks.some(risk => approvedRiskIds.has(risk.id));
+    const save = async (item: Item, previous?: Action) => {
+        const values: ActivityValues = {
+            name: item.name, description: item.description ?? '', responsible_user_id: String(item.responsible_user_id ?? ''),
+            startdate: item.startdate ?? '', due: item.due ?? '', estimated_cost: String(item.estimated_cost ?? ''),
+            estimated_hours: String(item.estimated_hours ?? ''), risks: (item.risks ?? []).map(Number),
+        };
+        const payload = previous && config.canReadRisks ? activityPayload(values, project.id) : activityPayload(values, project.id, false);
+        await runTableOperation(run, () => previous ? update('ProjectActivity', previous.id, payload) : create('ProjectActivity', payload), 'Could not save.');
+    };
+    const activityDetails = (item: Action) => <span className="text-break">{item.recurring_project_activity_id && <Badge>{t('Recurring project activity')}</Badge>}<span className="d-block text-muted small" style={{ whiteSpace: 'pre-wrap' }}>{item.description}</span><span className="d-flex flex-wrap gap-1 mt-1">{item.risks.map(risk => <Badge key={risk.id}>RISK-{risk.id}: {risk.name}</Badge>)}</span>{blockedActivityIds.has(item.id) && <span className="d-block text-muted small mt-1">{t('Reopen all completed work packages containing this activity before reopening it')}</span>}</span>;
+    return <ProjectTable title={t('Activities')} rows={actions} searchKeys={['name', 'description']} crud={{
+        defaults: activityValues(undefined, config.currentUserId),
+        permissions: {
+            create: editable && !!config.canCreateAction,
+            update: item => editable && item.access.update && !item.completed_at,
+            delete: item => editable && item.access.delete && !blockedActivityIds.has(item.id) && !hasApprovedRisk(item),
+        },
+        onCreated: item => save(item),
+        onUpdated: (item, previous) => save(item, previous),
+        onDeleted: async item => {
+            await runTableOperation(run, () => remove('ProjectActivity', item.id), 'Could not delete.');
+        },
+    }} commands={[
+        { label: t('Finish'), visible: item => !project.archived_at && item.access.update && !item.completed_at && !blockedActivityIds.has(item.id), onClick: item => toggleCompleted(item, run) },
+        { label: t('Reopen'), visible: item => !project.archived_at && item.access.update && !!item.completed_at && !blockedActivityIds.has(item.id), onClick: item => toggleCompleted(item, run) },
+    ]} columns={[
+        { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, pattern: '.*\\S.*', render: item => <>{item.name}{activityDetails(item)}</> },
+        { key: 'description', label: t('Description'), value: item => item.description, tableHidden: true, form: 'both', type: 'textarea', render: activityDetails },
+        { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'select', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))], render: item => nameOf(config.users, item.responsible_user_id) },
+        { key: 'startdate', label: t('Start date'), value: item => dateValue(item.startdate), sortable: true, form: 'both', type: 'date' },
+        { key: 'due', label: t('Due'), value: item => dateValue(item.due), sortable: true, form: 'both', type: 'date' },
+        { key: 'estimated_cost', label: t('Estimated cost'), value: item => item.estimated_cost ?? '', form: 'both', type: 'number', min: 0, max: 99999999.99, step: 0.01 },
+        { key: 'estimated_hours', label: t('Estimated hours'), value: item => item.estimated_hours ?? '', form: 'both', type: 'number', min: 0, max: 4294967295, step: 1 },
+        ...(config.canReadRisks ? [{ key: 'risks', label: t('Linked risks'), value: (item: Action) => item.risks.map(risk => String(risk.id)), form: 'edit' as const, type: 'select' as const, multiple: true, options: risks.map(risk => ({ value: String(risk.id), label: risk.name, disabled: !!risk.assessed_at })), tableHidden: true, listHidden: true }] : []),
+        { key: 'status', label: t('Status'), value: item => t(item.completed_at ? 'Finished' : 'Planned'), render: item => <Badge tone={item.completed_at ? 'ok' : 'warn'}>{t(item.completed_at ? 'Finished' : 'Planned')}</Badge> },
+    ]} />;
 }
 
 function toggleCompleted(item: Action, run: Run) {
@@ -112,25 +118,17 @@ function toggleCompleted(item: Action, run: Run) {
 export function ProjectActions({ actions, project, risks, workPackages = [], config, run }: {
     actions: Action[]; project: Project; risks: Risk[]; workPackages?: WorkPackage[]; config: Configuration; run: Run;
 }) {
-    const [editing, setEditing] = useState<Action | 'new' | null>(null);
     const [showCompleted, setShowCompleted] = useState(false);
-    const editable = !project.archived_at && project.access.write;
-    const canUpdateActivities = !project.archived_at;
-    return <><Card><SectionTitle title={t('Activities')} action={editable && config.canCreateAction && <Btn onClick={() => setEditing('new')}>{t('Add new activity')}</Btn>} />
+    return <><Card>
         {actions.some(item => item.completed_at) && <label className="form-check mb-3">
             <input className="form-check-input me-2" type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)} />
             {t('Show completed activities')}
         </label>}
-        {editing && <ActivityForm key={editing === 'new' ? 'new' : editing.id} item={editing === 'new' ? undefined : editing} project={project} risks={risks} config={config} run={run} onSaved={() => setEditing(null)} onCancel={() => setEditing(null)} />}
         <ActivityTable
             actions={showCompleted ? actions : actions.filter(item => !item.completed_at)}
             blockedActivityIds={new Set(workPackages.filter(item => item.completed_at).flatMap(item => item.activities.map(activity => activity.id)))}
             config={config}
-            onEdit={editable ? setEditing : undefined}
-            onToggle={canUpdateActivities ? item => toggleCompleted(item, run) : undefined}
-            onRemove={editable ? item => {
-                confirmAction('Are you sure that you want to delete this activity?', () => { void run(() => remove('ProjectActivity', item.id)); }, 'Delete activity');
-            } : undefined}
+            project={project} risks={risks} run={run}
         />
     </Card><RecurringActivities project={project} config={config} run={run} /></>;
 }

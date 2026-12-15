@@ -14,7 +14,7 @@ class ControlPolicy extends ModelPolicy
 
     public function view(User $user, Control $model): bool
     {
-        return $user->hasAnyPermission(['controls.read', 'controls.edit', 'projects.edit']);
+        return $user->hasAnyPermission(['controls.read', 'controls.edit', 'projects.edit']) || ($model->responsible_user_id === $user->id);
     }
 
     public function create(User $user): bool
@@ -24,7 +24,7 @@ class ControlPolicy extends ModelPolicy
 
     public function update(User $user, Control $model): bool
     {
-        return $user->hasAnyPermission(['controls.edit']);
+        return $user->hasAnyPermission(['controls.edit']) || ($model->responsible_user_id === $user->id);
     }
 
     public function delete(User $user, Control $model): bool

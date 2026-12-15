@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { canWriteProject, collection, configuration, confirmAction, errorMessage, item, nameOf, projectList, projectMeetingLink, t, type Action, type Configuration, type Project, type ProjectBootstrap, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
-import { Overview, ProjectForm, ProjectHeader, Risks, Settings, Team } from './Views';
+import { action, canWriteProject, collection, configuration, confirmAction, create, errorMessage, item, nameOf, projectActivityTabLink, projectList, projectMeetingLink, remove, runTableOperation, t, update, type Action, type Configuration, type Project, type ProjectBootstrap, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
+import { Overview, ProjectHeader, Risks, Team } from './Views';
 import { ProjectActions } from './ActionPlanPicker';
 import { WorkPackages } from './WorkPackages';
 import { Gantt } from './Gantt';
@@ -9,7 +9,8 @@ import { PersonalGantt } from './PersonalGantt';
 import { AnnualWheel } from './AnnualWheel';
 import { Meetings } from './Meetings';
 import { ProjectFiles } from './ProjectFiles';
-import { Badge, Btn, Card, ExpandableDescription, Icon, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { Badge, Btn, Card, ExpandableDescription, Icon, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { ProjectTable } from './ProjectTable';
 // @ts-ignore
 import './projects.css';
 
@@ -19,21 +20,22 @@ export function Projects(permissions: ProjectPermissions) {
 
 export function ProjectsView({ config: initialConfig, onDirty }: { config: Configuration | (ProjectPermissions & ProjectBootstrap) | ProjectPermissions; onDirty?: (dirty: boolean) => void }) {
     const bootstrap = 'accessGroups' in initialConfig ? initialConfig : window.projectBootstrap;
-    const initialLink = projectMeetingLink(typeof window !== 'undefined' ? window.location?.search ?? '' : '');
+    const initialSearch = typeof window !== 'undefined' ? window.location?.search ?? '' : '';
+    const initialLink = projectMeetingLink(initialSearch);
+    const initialActivityProjectId = projectActivityTabLink(initialSearch);
     const [projects, setProjects] = useState<ProjectSummary[]>([]);
-    const [selectedId, setSelectedId] = useState<number | null>(() => initialLink?.projectId ?? null);
+    const [selectedId, setSelectedId] = useState<number | null>(() => initialLink?.projectId ?? initialActivityProjectId);
     const [projectDetail, setProjectDetail] = useState<Project | null>(null);
     const [risks, setRisks] = useState<Risk[]>([]);
     const [actions, setActions] = useState<Action[]>([]);
-    const [tab, setTab] = useState(initialLink ? 'meetings' : 'overview');
-    const [creating, setCreating] = useState(false);
-    const [search, setSearch] = useState('');
+    const [tab, setTab] = useState(initialLink ? 'meetings' : initialActivityProjectId ? 'actions' : 'overview');
     const [responsible, setResponsible] = useState('');
     const [archived, setArchived] = useState(false);
     const [mine, setMine] = useState(false);
     const [loading, setLoading] = useState(true);
     const [detailLoading, setDetailLoading] = useState(false);
     const detailProjectRef = useRef<number | null>(null);
+    const loadedDetailProjectRef = useRef<number | null>(null);
     const [busy, setBusy] = useState(false);
     const busyRef = useRef(false);
     const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
     const [configError, setConfigError] = useState<string | null>(null);
     const [configAttempt, setConfigAttempt] = useState(0);
     const [meetingLink, setMeetingLink] = useState(initialLink);
-    const [visualization, setVisualization] = useState('gantt');
+    const [visualization, setVisualization] = useState('none');
     const onMeetingLinkOpened = useCallback(() => setMeetingLink(null), []);
     const meetingDirty = useRef(false);
     const onMeetingDirty = useCallback((dirty: boolean) => {
@@ -75,8 +77,9 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
         canReadWorkPackages: true, canCreateWorkPackage: true,
     };
 
+    const needsConfig = !!selectedId || initialConfig.canCreateProject || projects.some(project => project.access.update);
     useEffect(() => {
-        if ((!selectedId && !creating) || detailConfig) return;
+        if (!needsConfig || detailConfig) return;
         const controller = new AbortController();
         setConfigError(null);
         if (!bootstrap) {
@@ -87,7 +90,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
             .then(result => { if (!controller.signal.aborted) setDetailConfig(result); })
             .catch(error => { if (!axios.isCancel(error)) setConfigError(errorMessage(error)); });
         return () => controller.abort();
-    }, [selectedId, creating, detailConfig, initialConfig, bootstrap, configAttempt]);
+    }, [needsConfig, detailConfig, initialConfig, bootstrap, configAttempt]);
 
     const reload = useCallback(async (signal?: AbortSignal) => {
         const items = await projectList(signal);
@@ -110,7 +113,8 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
 
     useEffect(() => {
         const controller = new AbortController();
-        if (detailProjectRef.current !== selectedId) {
+        const projectChanged = detailProjectRef.current !== selectedId;
+        if (projectChanged) {
             setRisks([]);
             setActions([]);
             setWorkPackages([]);
@@ -122,19 +126,22 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
             setDetailLoading(false);
             return () => controller.abort();
         }
-        setDetailLoading(true);
+        const showInitialLoading = loadedDetailProjectRef.current !== selectedId;
+        if (showInitialLoading) setDetailLoading(true);
         Promise.all([
             item<Project>('Project', selectedId, controller.signal),
             config.canReadRisks ? collection<Risk>('ProjectRisk', { 'filter[project_id]': selectedId }, controller.signal) : Promise.resolve([]),
             config.canReadActions ? collection<Action>('ProjectActivity', { 'filter[project_id]': selectedId, sort: 'due' }, controller.signal) : Promise.resolve([]),
             config.canReadWorkPackages ? collection<WorkPackage>('ProjectWorkPackage', { 'filter[project_id]': selectedId, sort: 'start_date,name,id' }, controller.signal) : Promise.resolve([]),
         ]).then(([projectItem, riskItems, actionItems, packageItems]) => {
+            if (controller.signal.aborted) return;
             setProjectDetail(projectItem);
             setRisks(riskItems);
             setActions(actionItems);
             setWorkPackages(packageItems);
+            loadedDetailProjectRef.current = selectedId;
         }).catch(error => { if (!axios.isCancel(error)) setDetailError(errorMessage(error)); })
-            .finally(() => { if (!controller.signal.aborted) setDetailLoading(false); });
+            .finally(() => { if (!controller.signal.aborted && showInitialLoading) setDetailLoading(false); });
         return () => controller.abort();
     }, [selectedId, revision, config.canReadRisks, config.canReadActions, config.canReadWorkPackages]);
 
@@ -187,14 +194,13 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
     const headerProject = project ?? projects.find(item => item.id === selectedId);
     const visible = projects.filter(item => (archived || !item.archived_at)
         && (!mine || item.responsible_user_id === config.currentUserId)
-        && (!responsible || item.responsible_user_id === Number(responsible))
-        && [item.name, item.description].some(value => value?.toLocaleLowerCase().includes(search.toLocaleLowerCase())));
+        && (!responsible || item.responsible_user_id === Number(responsible)));
     return <div className="projects-module">
         <fieldset disabled={busy} className="border-0 p-0 m-0">
-            <ProjectHeader project={headerProject} projects={projects} config={config} tab={tab} loading={loading || detailLoading} onSelect={id => navigate(() => { setSelectedId(id); setTab('overview'); setCreating(false); })} onTab={next => { if (next !== tab) navigate(() => setTab(next)); }} />
+            <ProjectHeader project={headerProject} projects={projects} config={config} tab={tab} loading={loading || detailLoading} onSelect={id => navigate(() => { setSelectedId(id); setTab('overview'); })} onTab={next => { if (next !== tab) navigate(() => setTab(next)); }} />
             <div className="pm-body">
                 {error && <div className="alert alert-danger" role="alert">{error} <Btn variant="outline" disabled={busy} onClick={() => void refresh()}>{t('Retry')}</Btn></div>}
-                {(selectedId || creating) && configError && <div className="alert alert-danger" role="alert">{configError} <Btn variant="outline" onClick={() => setConfigAttempt(value => value + 1)}>{t('Retry')}</Btn></div>}
+                {needsConfig && configError && <div className="alert alert-danger" role="alert">{configError} <Btn variant="outline" onClick={() => setConfigAttempt(value => value + 1)}>{t('Retry')}</Btn></div>}
                 {busy && <div className="text-muted mb-3" role="status">{t('Saving…')}</div>}
                 {loading ? <p role="status">{t('Loading data…')}</p> : selectedId ? <>
                 {(detailLoading || (!project && !detailError) || (!detailConfig && !configError)) && <p role="status">{t('Loading data…')}</p>}
@@ -211,7 +217,6 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                             ? previous.map(item => item.id === activity.id ? activity : item) : [...previous, activity])} />}
                     {tab === 'team' && <Team key={project.id} project={project} config={config} run={run} />}
                     {tab === 'files' && <ProjectFiles key={project.id} project={project} />}
-                    {tab === 'settings' && <Settings key={project.id} project={project} config={config} run={run} />}
                 </div>}
                 </> : <>
                 <div className="d-flex justify-content-end mb-2">
@@ -226,12 +231,9 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                 <Card className="pm-project-list">
                     <div className="pm-list-toolbar">
                         <div className="pm-eyebrow">{t('Overview')}</div>
-                        <SectionTitle title={t('Projects')} action={config.canCreateProject && <Btn onClick={() => setCreating(!creating)}><Icon name="add" />{t('Add new project')}</Btn>} />
-                        {creating && (detailConfig
-                            ? <ProjectForm config={config} run={run} onSaved={() => setCreating(false)} onCancel={() => setCreating(false)} />
-                            : !configError && <p role="status">{t('Loading data…')}</p>)}
+                        <SectionTitle title={t('Projects')} />
+                        {needsConfig && !detailConfig && !configError && <p role="status">{t('Loading data…')}</p>}
                         <div className="row mt-3">
-                            <div className="col-md-6"><Label text={t('Search')}><Input type="search" value={search} onChange={event => setSearch(event.target.value)} /></Label></div>
                             <div className="col-md-6"><Label text={t('Responsible user')}><Select value={responsible} onChange={event => setResponsible(event.target.value)}><option value="">{t('Show all')}</option><Options empty={false} items={config.users.filter(user => projects.some(item => item.responsible_user_id === user.id))} /></Select></Label></div>
                         </div>
                         <div className="pm-list-toggles">
@@ -239,18 +241,57 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                             <label><input className="form-check-input me-2" type="checkbox" checked={mine} onChange={event => setMine(event.target.checked)} />{t('Show only my projects')}</label>
                         </div>
                     </div>
-                    <ul className="pm-project-rows" aria-label={t('Projects')}>
-                    {visible.map(item => <li key={item.id} className="pm-project-row">
-                        <div className="pm-project-row-icon"><Icon name="folder_open" /></div>
-                        <div className="pm-project-row-content">
-                            <h2 className="pm-project-row-title"><button className="pm-project-link" type="button" onClick={() => { setSelectedId(item.id); setTab('overview'); }}>{item.name}<Icon name="arrow_forward" /></button></h2>
-                            <div className="pm-project-row-meta">{nameOf(config.users, item.responsible_user_id)} · {item.start_date}{item.end_date ? ` – ${item.end_date}` : ''}</div>
-                            {item.description && <ExpandableDescription text={item.description} className="pm-project-row-description text-break" />}
-                        </div>
-                        {(item.archived_at || item.maxrisklevel) && <div className="pm-project-row-badges">{item.archived_at && <Badge>{t('Archived')}</Badge>}{item.maxrisklevel && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${item.maxrisklevel.color} 25%, white)` }}>{item.maxrisklevel.name}</span>}</div>}
-                    </li>)}
-                    </ul>
-                    {!visible.length && <p className="pm-empty-state">{t('No projects')}</p>}
+                    <ProjectTable title={t('Projects')} rows={visible} searchKeys={['name', 'description']} defaultView="master-detail"
+                        crud={{
+                            defaults: {
+                                name: '', description: '', responsible_user_id: String(config.currentUserId),
+                                start_date: new Date().toISOString().slice(0, 10), end_date: '', project_type_id: 'none',
+                            },
+                            permissions: {
+                                create: config.canCreateProject && !!detailConfig,
+                                update: project => !!detailConfig && project.access.update,
+                                delete: project => !!project.archived_at && project.access.delete,
+                            },
+                            onCreated: async draft => {
+                                const payload = {
+                                    name: draft.name.trim(),
+                                    description: draft.description,
+                                    start_date: draft.start_date,
+                                    end_date: draft.end_date || null,
+                                    responsible_user_id: Number(draft.responsible_user_id) || null,
+                                    project_type_id: Number(draft.project_type_id) || null,
+                                };
+                                await runTableOperation(run, () => create('Project', payload), 'Could not save.');
+                            },
+                            onUpdated: async (draft, previous) => {
+                                const payload = {
+                                    name: draft.name.trim(), description: draft.description,
+                                    start_date: draft.start_date, end_date: draft.end_date || null,
+                                    responsible_user_id: Number(draft.responsible_user_id) || null,
+                                };
+                                await runTableOperation(run, () => update('Project', previous.id, payload), 'Could not save.');
+                            },
+                            onDeleted: async project => runTableOperation(run, () => remove('Project', project.id), 'Could not save.'),
+                            deleteDescription: () => t('The risks related to the project will also be deleted'),
+                        }}
+                        commands={[
+                            { label: t('Open'), onClick: item => { const id = Number(item.id); if (Number.isSafeInteger(id) && id > 0) { setSelectedId(id); setTab('overview'); } } },
+                            { label: t('Archive project'), visible: item => item.access.update && !item.archived_at, onClick: item => confirmAction('By archiving this project, you claim that no more risk management is to be done regarding this project. Risks will not be re-opened for assessment.', () => { void run(() => action('Project', item.id, 'archive')); }, 'Archive project') },
+                            { label: t('Unarchive project'), visible: item => item.access.update && !!item.archived_at, onClick: item => confirmAction('By unarchiving this project, risk management will be continued.', () => { void run(() => action('Project', item.id, 'unarchive')); }, 'Unarchive project') },
+                        ]} columns={[
+                        { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, render: item => <button className="pm-project-link" type="button" onClick={() => { const id = Number(item.id); if (Number.isSafeInteger(id) && id > 0) { setSelectedId(id); setTab('overview'); } }}>{item.name}<Icon name="arrow_forward" /></button> },
+                        { key: 'description', label: t('Description'), value: item => item.description, form: 'both', type: 'textarea', render: item => item.description && <ExpandableDescription text={item.description} className="pm-project-row-description text-break" /> },
+                        { key: 'responsible_user_name', label: t('Responsible user'), value: item => item.responsible_user_name ?? nameOf(config.users, item.responsible_user_id), sortable: true },
+                        { key: 'responsible_user_id', label: t('Responsible user'), value: item => item.responsible_user_id === null ? 'none' : String(item.responsible_user_id), listHidden: true, tableHidden: true, form: 'both', type: 'select', optionsFor: draft => [
+                            { value: 'none', label: t('None') },
+                            ...(draft.original ? draft.original.users : config.users).map((user: { id: number; name: string }) => ({ value: String(user.id), label: user.name })),
+                        ] },
+                        { key: 'start_date', label: t('Start date'), value: item => item.start_date, sortable: true, form: 'both', type: 'date', required: true },
+                        { key: 'end_date', label: t('End date'), value: item => item.end_date, sortable: true, form: 'both', type: 'date' },
+                        { key: 'project_type_id', label: t('Project type'), value: () => 'none', listHidden: true, tableHidden: true, form: 'create', type: 'select', options: [{ value: 'none', label: t('None') }, ...config.projectTypes.map(type => ({ value: String(type.id), label: type.name }))] },
+                        { key: 'archived', label: t('Status'), value: item => item.archived_at ? t('Archived') : '', render: item => item.archived_at && <Badge>{t('Archived')}</Badge> },
+                        { key: 'risk', label: t('Risk level'), value: item => item.maxrisklevel?.name ?? '', render: item => item.maxrisklevel && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${item.maxrisklevel.color} 25%, white)` }}>{item.maxrisklevel.name}</span> },
+                    ]} />
                 </Card>
                 </>}
             </div>

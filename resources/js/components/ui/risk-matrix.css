@@ -1,0 +1,9 @@
+.ls-risk-matrix-layout { display: flex; align-items: stretch; gap: 12px; }
+.ls-risk-matrix-y { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; color: var(--ui-muted, #5c7080); font-size: 12px; }
+.ls-risk-matrix-content { flex: 1; min-width: 0; }
+.ls-risk-matrix { display: grid; gap: 4px; }
+.ls-risk-matrix-header { align-self: center; overflow-wrap: anywhere; font-size: 12px; text-align: center; }
+.ls-risk-matrix-cell { display: flex; align-items: center; justify-content: center; gap: 4px; aspect-ratio: 1; border: 0; border-radius: 4px; color: #172024; font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; }
+button.ls-risk-matrix-cell, a.ls-risk-matrix-cell { cursor: pointer; }
+.ls-risk-matrix-cell:focus-visible { outline: 2px solid #006c68; outline-offset: 2px; }
+.ls-risk-matrix-x { margin-top: 8px; color: var(--ui-muted, #5c7080); font-size: 12px; text-align: center; }

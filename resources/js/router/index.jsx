@@ -17,7 +17,8 @@ async function loadPermissions({ request }) {
         });
         const data = response.data;
         if (!Array.isArray(data?.permissions) || !Number.isSafeInteger(data?.currentUserId)
-            || typeof data?.pages?.projects?.canCreate !== 'boolean') {
+            || !data?.models || typeof data.models !== 'object' || Array.isArray(data.models)
+            || typeof data?.modules?.processes !== 'boolean' || typeof data?.modules?.finding !== 'boolean') {
             throw new Error(t('The page could not be loaded.'));
         }
         if (!window.projectBootstrap || !Array.isArray(window.projectBootstrap.users)

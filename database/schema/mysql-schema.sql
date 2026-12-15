@@ -1762,20 +1762,6 @@ CONSTRAINT `projects_responsible_user_id_foreign` FOREIGN KEY (`responsible_user
 CONSTRAINT `rp_rpti_fk` FOREIGN KEY (`project_type_id`) REFERENCES `project_types` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `project_risk_controls`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `project_risk_controls` (
-`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-`project_risk_id` bigint(20) unsigned NOT NULL,
-`control_id` bigint(20) unsigned NOT NULL,
-PRIMARY KEY (`id`),
-UNIQUE KEY `project_risk_controls_project_risk_id_control_id_unique` (`project_risk_id`,`control_id`),
-KEY `project_risk_controls_control_id_foreign` (`control_id`),
-CONSTRAINT `project_risk_controls_control_id_foreign` FOREIGN KEY (`control_id`) REFERENCES `controls` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-CONSTRAINT `project_risk_controls_project_risk_id_foreign` FOREIGN KEY (`project_risk_id`) REFERENCES `project_risks` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `project_risks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

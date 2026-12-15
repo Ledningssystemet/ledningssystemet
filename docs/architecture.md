@@ -246,6 +246,32 @@ selection, keyboard/focus behavior, panel unmounting and multiple instances.
 For projects, also cover permission-dependent tabs, project selection and
 accepting/cancelling the unsaved-meeting confirmation.
 
+## Shared risk matrix and file management
+
+`@ledningssystemet/ledningssystemet/components/ui` exports `RiskMatrix` and its
+types. Pass ordered probability and consequence axes and cells keyed by their
+IDs. Cells may provide a risk-level name and six-digit hex color (without `#`),
+a count, or a link. `selected` marks an assessment; `onSelect` makes cells
+buttons, while a cell's `href` takes precedence. Axis labels and row/column
+headers can be toggled. The component does not fetch or calculate risk data.
+Projects use it both for the overview distribution and an individual risk.
+Existing Blade matrices remain separate until those pages migrate to React.
+
+The same entry exports `FileManager`. Pass `objectType`, `objectId`, and
+`writable`; set `editableName` when the underlying object allows renaming.
+It combines the shared dropzone and table with the existing
+`/api/v1/items/File` endpoints. The server remains responsible for authorization
+and validation. Project files allow description changes only; other supported
+objects may allow names to be changed. File actions use the file's individual
+access flags as well as `writable`. Changes to the object or editing capabilities
+reset the panel state.
+The inventory pages still use their legacy file UI until they migrate.
+
+The projects risk list uses the shared table for discovery and opens the
+existing project-specific assessment editor separately. Generic risk-register
+workflows, additional table capabilities and other risk pages still require
+their own migration; the component does not change their API or policies.
+
 ## Table details and CSV export
 
 In the list and master-detail views, edit and delete actions appear above the
@@ -257,6 +283,14 @@ repositioned. Command visibility, badges and callbacks continue to apply.
 The separate consumer regression project should cover both detail views and the
 table view, inline and popup editing, permission-dependent actions, hidden
 commands, badges, command callbacks and server actions, and nested tables.
+
+For locally supplied table data, create, update and delete event callbacks may
+return promises; a rejected callback leaves the form or delete confirmation
+open with an error. `externallyManagedData` leaves the rows to the caller to
+refresh after successful operations, and `bulkActions: false` disables row
+selection and bulk operations where those operations are not supported.
+Project activities and recurring activities use these table dialogs with the
+existing CRUD API and refresh the project data after a successful change.
 
 API-backed table configurations automatically request `fields[_]` (or
 `fields[tableName]`) for the ID, title, subtitles, configured columns and
@@ -274,7 +308,8 @@ supports it; the table does not request it from every model automatically.
 All three views show a colored Material Symbols Rounded icon immediately after
 the title, with `text` as its tooltip and accessible label. ItemDetails shows
 the text in a matching colored div above actions and fields, including during
-inline editing. The table imports the existing icon font for npm consumers.
+inline editing, but omits the message when `text` is empty or null. The icon
+remains visible in all views. The table imports the existing icon font for npm consumers.
 Missing, null or differently shaped status values do not produce an indicator.
 Existing `config.status` callbacks remain independent and unchanged.
 Consumer regression coverage should include all three levels and views, hover

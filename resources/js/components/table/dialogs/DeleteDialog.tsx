@@ -22,11 +22,11 @@ export function DeleteDialog({ config, deleting, setDeleting, deleteError, setDe
           <AlertDialog.Overlay className={overlay} />
           <AlertDialog.Content className={dialogBox}>
             <AlertDialog.Title className="text-lg font-semibold">{t("Delete item?")}</AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-sm text-muted-foreground">{translate('"{item}" will be permanently deleted.', { item: String(deleting?.[config.titleKey] ?? "") })}</AlertDialog.Description>
+            <AlertDialog.Description className="mt-2 text-sm text-muted-foreground">{deleting && config.deleteDescription ? config.deleteDescription(deleting) : translate('"{item}" will be permanently deleted.', { item: String(deleting?.[config.titleKey] ?? "") })}</AlertDialog.Description>
             {deleteError && <p role="alert" className="mt-3 text-sm text-destructive">{deleteError}</p>}
             <div className="mt-6 flex justify-end gap-2">
               <AlertDialog.Cancel className={btnOutline}>{t("Cancel")}</AlertDialog.Cancel>
-              <AlertDialog.Action className={btnDanger} onClick={(event) => { if (config.dataSource) event.preventDefault(); if (deleting) remove(deleting); }}>{t("Delete")}</AlertDialog.Action>
+              <AlertDialog.Action className={btnDanger} onClick={(event) => { event.preventDefault(); if (deleting) remove(deleting); }}>{t("Delete")}</AlertDialog.Action>
             </div>
           </AlertDialog.Content>
         </div>

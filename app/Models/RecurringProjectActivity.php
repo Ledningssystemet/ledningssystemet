@@ -2,6 +2,7 @@
 
 namespace Ledningssystemet\Ledningssystemet\Models;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,11 @@ class RecurringProjectActivity extends Model
             if ($activity->exists && $activity->isDirty('project_id')) {
                 abort(422, __('The project of an activity cannot be changed'));
             }
+        });
+
+        static::created(function (self $activity): void {
+            $date = $activity->nextOccurrenceOnOrAfter(today());
+            $activity->createInstanceOn($date);
         });
     }
 
@@ -144,6 +150,48 @@ class RecurringProjectActivity extends Model
             'monthly', 'yearly' => in_array($date->month, array_map('intval', $this->months), true)
                 && $date->day === min($this->day_of_month ?? $date->daysInMonth, $date->daysInMonth),
         };
+    }
+
+    public function nextOccurrenceAfter(CarbonInterface $date): CarbonImmutable
+    {
+        return $this->nextOccurrenceOnOrAfter(CarbonImmutable::instance($date)->addDay());
+    }
+
+    public function nextOccurrenceOnOrAfter(CarbonInterface $date): CarbonImmutable
+    {
+        $nextDate = CarbonImmutable::instance($date);
+        for ($days = 0; $days < 366; $days++) {
+            if ($this->isDueOn($nextDate)) {
+                return $nextDate;
+            }
+
+            $nextDate = $nextDate->addDay();
+        }
+
+        throw new \LogicException('No upcoming date found for recurring project activity');
+    }
+
+    public function createInstanceOn(CarbonInterface $date): ?ProjectActivity
+    {
+        return DB::transaction(function () use ($date): ?ProjectActivity {
+            $project = Project::whereKey($this->project_id)->lockForUpdate()->first();
+            if (! $project || $project->archived_at) {
+                return null;
+            }
+
+            $recurring = self::whereKey($this->getKey())->lockForUpdate()->first();
+            if (! $recurring || ! $recurring->isDueOn($date)
+                || $recurring->int_activities()->whereNull('completed_at')->exists()) {
+                return null;
+            }
+
+            return ProjectActivity::create([
+                ...$recurring->only(['project_id', 'name', 'description', 'responsible_user_id', 'estimated_cost', 'estimated_hours']),
+                'recurring_project_activity_id' => $recurring->id,
+                'startdate' => $date->toDateString(),
+                'due' => $date->toDateString(),
+            ]);
+        });
     }
 
     public function int_project(): BelongsTo
