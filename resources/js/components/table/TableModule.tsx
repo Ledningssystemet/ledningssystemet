@@ -179,7 +179,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   const activeFilterCount = Object.values(filters).filter((v) => (Array.isArray(v) ? v.length : v)).length + (sort.key ? 1 : 0);
   const allValues = (key: string) => Array.from(new Set(items.flatMap((i) => (Array.isArray(i[key]) ? i[key] : i[key] != null ? [i[key]] : [])).map(String))).sort((a, b) => a.localeCompare(b, "sv"));
   const setFilter = (key: string, v: string | string[]) => { setFilters((p) => ({ ...p, [key]: v })); setPage(1); };
-  const selected = items.find((i) => i.id === selectedId) ?? null;
+  const selected = pageItems.find((i) => i.id === selectedId) ?? pageItems[0] ?? null;
 
   const renderValue = (key: string, value: any, item?: Item) => {
     const col = config.columns.find((c) => c.key === key);
@@ -257,9 +257,15 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       if (failed.length && failed.length === r.allowedIds.length) return { message: translate("No items could be saved: {error}", { error: failed[0] }) };
       setBulkMsg(`${translate("{count} items updated.", { count: r.allowedIds.length - failed.length })}${failed.length ? ` ${translate("{count} failed: {error}", { count: failed.length, error: failed[0] })}` : ""}${r.skippedIds.length ? ` ${translate("{count} skipped (no permission).", { count: r.skippedIds.length })}` : ""}`);
     } else {
-      r.allowedIds.forEach((id) => { const prev = items.find((i) => i.id === id)!; config.events?.onUpdated?.({ ...prev, ...r.patch }, prev); });
-      setItems(r.items);
-      setBulkMsg(`${translate("{count} items updated.", { count: r.allowedIds.length })}${r.skippedIds.length ? ` ${translate("{count} skipped (no permission).", { count: r.skippedIds.length })}` : ""}`);
+      const succeeded: string[] = []; const failed: string[] = [];
+      for (const id of r.allowedIds) {
+        const prev = items.find((i) => i.id === id)!;
+        try { await config.events?.onUpdated?.({ ...prev, ...r.patch }, prev); succeeded.push(id); }
+        catch (e) { failed.push(e instanceof Error ? e.message : reportError(e).message); }
+      }
+      if (failed.length && !succeeded.length) return { message: translate("No items could be saved: {error}", { error: failed[0] }) };
+      if (!config.externallyManagedData) setItems((all) => all.map((item) => succeeded.includes(item.id) ? { ...item, ...r.patch } : item));
+      setBulkMsg(`${translate("{count} items updated.", { count: succeeded.length })}${failed.length ? ` ${translate("{count} failed: {error}", { count: failed.length, error: failed[0] })}` : ""}${r.skippedIds.length ? ` ${translate("{count} skipped (no permission).", { count: r.skippedIds.length })}` : ""}`);
     }
     setBulkStep(null);
     return null;
@@ -272,9 +278,12 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     for (const it of targets) {
       if (ds) {
         try { await crud.remove(ds, it.id); config.events?.onDeleted?.(it); ok++; } catch (e) { failed.push(reportError(e).message); }
-      } else { config.events?.onDeleted?.(it); ok++; }
+      } else {
+        try { await config.events?.onDeleted?.(it); if (!config.externallyManagedData) setItems((all) => all.filter((item) => item.id !== it.id)); ok++; }
+        catch (e) { failed.push(e instanceof Error ? e.message : reportError(e).message); }
+      }
     }
-    if (ds) reload(); else setItems((all) => all.filter((i) => !targets.some((t) => t.id === i.id)));
+    if (ds) reload();
     setChecked(new Set());
     setBulkBusy(false);
     setBulkDelete(false);
@@ -308,9 +317,16 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     }
     const next = { ...item, updatedAt: today() };
     const prev = items.find((p) => p.id === next.id);
-    setItems((all) => (isNew ? [next, ...all] : all.map((p) => (p.id === next.id ? next : p))));
-    if (isNew) config.events?.onCreated?.(next); else if (prev) config.events?.onUpdated?.(next, prev);
-    setSelectedId(next.id);
+    try {
+      if (isNew) await config.events?.onCreated?.(next);
+      else if (prev) await config.events?.onUpdated?.(next, prev);
+    } catch (e) {
+      return { message: e instanceof Error ? e.message : reportError(e).message };
+    }
+    if (!config.externallyManagedData) {
+      setItems((all) => (isNew ? [next, ...all] : all.map((p) => (p.id === next.id ? next : p))));
+      setSelectedId(next.id);
+    }
     setEditing(null);
     return null;
   };
@@ -331,9 +347,20 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       }
       return;
     }
-    config.events?.onDeleted?.(item);
-    setItems((prev) => prev.filter((p) => p.id !== item.id));
-    if (selectedId === item.id) setSelectedId(null);
+    if (pendingDelete.current.has(item.id)) return;
+    pendingDelete.current.add(item.id);
+    try {
+      await config.events?.onDeleted?.(item);
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : reportError(e).message);
+      return;
+    } finally {
+      pendingDelete.current.delete(item.id);
+    }
+    if (!config.externallyManagedData) {
+      setItems((prev) => prev.filter((p) => p.id !== item.id));
+      if (selectedId === item.id) setSelectedId(null);
+    }
     setDeleting(null);
   };
   const updateChildRows = (parentId: string, key: string, rows: Item[]) =>
@@ -469,7 +496,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         </div>
       )}
 
-      {effView === "table" && checked.size > 0 && (
+      {effView === "table" && config.bulkActions !== false && (perm?.update !== false || perm?.delete !== false) && checked.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-accent/50 px-3 py-2 text-sm text-accent-foreground">
           <strong>{translate("{count} selected", { count: checked.size })}</strong>
           <button className={btnOutline} onClick={() => { setBulkFields([]); setBulkStep("fields"); }}><Pencil className="h-4 w-4" />{t("Edit selected")}</button>
@@ -501,7 +528,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
           items={pageItems}
           config={config}
           selected={selected}
-          selectedId={selectedId}
+          selectedId={selected?.id ?? null}
           onSelect={setSelectedId}
           renderStatus={statusMark}
           renderDetails={details}

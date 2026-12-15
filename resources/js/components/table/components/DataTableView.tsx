@@ -49,7 +49,8 @@ export function DataTableView(props: Props) {
     renderChildTable,
   } = props;
   const extraColumns = childSections.length ? 1 : 0;
-  const columnCount = columns.length + 2 + extraColumns + (canMove ? 1 : 0);
+  const showSelection = config.bulkActions !== false && (config.permissions?.update !== false || config.permissions?.delete !== false);
+  const columnCount = columns.length + 1 + (showSelection ? 1 : 0) + extraColumns + (canMove ? 1 : 0);
   const allPageChecked = items.length > 0 && items.every((item) => checked.has(item.id));
   const somePageChecked = items.some((item) => checked.has(item.id));
   const colLabel = (key: string) => config.columns.find((column) => column.key === key)?.label ?? key;
@@ -58,13 +59,13 @@ export function DataTableView(props: Props) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="bg-muted text-left"><tr>
-          <th className="w-8 px-2 py-2">
+          {showSelection && <th className="w-8 px-2 py-2">
             <Checkbox.Root aria-label={t("Select all on this page")} className={cbCls}
               checked={allPageChecked ? true : somePageChecked ? "indeterminate" : false}
               onCheckedChange={(value) => onTogglePage(value === true)}>
               <Checkbox.Indicator>{allPageChecked ? <Check className="h-3 w-3" /> : <span className="block h-0.5 w-2 bg-current" />}</Checkbox.Indicator>
             </Checkbox.Root>
-          </th>
+          </th>}
           {canMove && <th className="w-8 px-2 py-2"><span className="sr-only">{t("Move")}</span></th>}
           {columns.map((key) => (
             <th key={key} className="px-3 py-2 font-medium">
@@ -88,11 +89,11 @@ export function DataTableView(props: Props) {
                 onDragOver={canMove && dragId ? (event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropIndex(index); } : undefined}
                 onDrop={canMove ? (event) => { event.preventDefault(); const dragged = items.find((candidate) => candidate.id === dragId); if (dragged) onMove(dragged, index); setDragId(null); setDropIndex(null); } : undefined}
               >
-                <td className="px-2 py-2">
+                {showSelection && <td className="px-2 py-2">
                   <Checkbox.Root aria-label={translate("Select {item}", { item: String(item[config.titleKey]) })} className={cbCls} checked={checked.has(item.id)} onCheckedChange={() => onToggle(item.id)}>
                     <Checkbox.Indicator><Check className="h-3 w-3" /></Checkbox.Indicator>
                   </Checkbox.Root>
-                </td>
+                </td>}
                 {canMove && (
                   <td className="px-2 py-2">
                     {(config.reorder!.canReorder?.(item) ?? true) && (

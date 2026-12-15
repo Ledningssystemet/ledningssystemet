@@ -21,6 +21,8 @@ export interface ColumnConfig {
   /** FK-06: eget postberoende innehåll (text, länkar, knappar …). */
   render?: (item: Item) => import("react").ReactNode;
   label: string;
+  /** Låt fältet sträcka sig över hela detaljvyns grid. */
+  fullWidth?: boolean;
   type?: FieldType;
   options?: OptionInput[];
   /** Render a select field as a multi-value selector. */
@@ -69,10 +71,10 @@ export interface Permissions {
   delete?: boolean | ((item: Item) => boolean);
 }
 export interface ModuleEvents {
-  onCreated?: (item: Item) => void;
-  onUpdated?: (item: Item, previous: Item) => void;
+  onCreated?: (item: Item) => void | Promise<void>;
+  onUpdated?: (item: Item, previous: Item) => void | Promise<void>;
   /** Körs innan posten tas bort ur listan, så att den fortfarande kan identifieras. */
-  onDeleted?: (item: Item) => void;
+  onDeleted?: (item: Item) => void | Promise<void>;
 }
 export interface ModuleConfig {
   /** API-läge: data hämtas och sparas via CRUD-API:et (GET, POST, PATCH, DELETE). */
@@ -99,10 +101,18 @@ export interface ModuleConfig {
   filters: FilterConfig[];
   badges?: Record<string, Record<string, Tone>>;
   statusDots?: Record<string, Record<string, Tone>>;
+  /** Dölj statusmeddelandet över detaljvyn när status visas på annat sätt. */
+  hideStatusMessage?: boolean;
   newItemDefaults: Record<string, any>;
   /** Flikar i formuläret, i ordning. Fält utan flik hamnar på första fliken. */
   formTabs?: string[];
   permissions?: Permissions;
+  /** Tillåt massåtgärder i tabellvyn (standard: ja). */
+  bulkActions?: boolean;
+  /** Lokal data uppdateras av ägaren efter lyckad CRUD-operation. */
+  externallyManagedData?: boolean;
+  /** Anpassad beskrivning i bekräftelsen vid borttagning. */
+  deleteDescription?: (item: Item) => string;
   events?: ModuleEvents;
   /** Spara vy och sidstorlek i kakor (standard: ja). Underordnade tabeller sparar inte. */
   persistState?: boolean;
@@ -135,7 +145,7 @@ export interface RowCommand {
   badge?: (item: Item) => string | number | undefined;
 }
 export interface ItemStatus { tone: Tone; label: string; messages?: string[] }
-export interface ServerItemStatus { icon: string; level: "info" | "warning" | "danger"; text: string }
+export interface ServerItemStatus { icon: string; level: "info" | "warning" | "danger"; text: string | null }
 export interface FormState { hidden?: string[]; disabled?: string[]; required?: string[]; values?: Record<string, any> }
 /** FK-38: dynamisk anpassad egenskap. */
 export interface CustomProperty {

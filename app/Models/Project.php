@@ -69,6 +69,20 @@ class Project extends Model
          if (!$model->start_date)
             $model->start_date = date("Y-m-d");
       });
+
+      static::updating(function ($model): void {
+         if (!$model->isDirty('responsible_user_id') || null === $model->responsible_user_id)
+            return;
+
+         Validator::make(
+            ['responsible_user_id' => $model->responsible_user_id],
+            ['responsible_user_id' => [
+               'required',
+               'integer',
+               Rule::exists('project_user', 'user_id')->where('project_id', $model->id),
+            ]]
+         )->validate();
+      });
       
       static::created(function ($model) {
          if (null != $model->responsible_user_id)
@@ -98,16 +112,8 @@ class Project extends Model
          if (!$model->wasChanged('responsible_user_id'))
             return;
 
-         $participants = [];
-         $formerResponsibleUserId = $model->getOriginal('responsible_user_id');
-         if (null != $formerResponsibleUserId)
-            $participants[$formerResponsibleUserId] = ['readonly' => false];
-
          if (null != $model->responsible_user_id)
-            $participants[$model->responsible_user_id] = ['readonly' => false];
-
-         if (!empty($participants))
-            $model->int_users()->syncWithoutDetaching($participants);
+            $model->int_users()->updateExistingPivot($model->responsible_user_id, ['readonly' => false]);
       });
 
       static::deleting(function ($model) {
@@ -181,7 +187,7 @@ class Project extends Model
       if($maxlevel != 'info')
          return ['icon' => 'error', 'level' => 'danger', 'text' => __("There are risks that needs attention")];
 
-      return ['icon' => 'pending_actions', 'level' => 'info', 'text' => ''];
+      return [ 'icon' => 'pending_actions', 'level' => 'info', 'text' => '' ];
    }
 
    public function getUsersAttribute()

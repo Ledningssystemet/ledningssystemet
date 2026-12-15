@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import * as Select from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 import type { OptionDef } from "../helpers/types";
 import { inputCls } from "../helpers/styles";
+import { t } from "../../../lib/i18n";
 
 interface Props {
   value: string;
@@ -15,8 +16,13 @@ interface Props {
 }
 
 export function RSelect({ value, onChange, options, placeholder, label, id, invalid }: Props) {
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const visibleOptions = options.filter((option) =>
+    normalizedSearch === "" || `${option.label ?? option.value} ${option.description ?? ""}`.toLocaleLowerCase().includes(normalizedSearch),
+  );
   const groups: [string, OptionDef[]][] = [];
-  for (const option of options) {
+  for (const option of visibleOptions) {
     const group = option.group ?? "";
     const found = groups.find(([key]) => key === group);
     found ? found[1].push(option) : groups.push([group, [option]]);
@@ -31,6 +37,17 @@ export function RSelect({ value, onChange, options, placeholder, label, id, inva
       <Select.Portal>
         <div className="ls-table">
           <Select.Content position="popper" sideOffset={4} className="z-[60] max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
+            {options.length > 5 && <div className="sticky top-0 z-10 mb-1 bg-popover p-1">
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => event.stopPropagation()}
+                placeholder={t("Search")}
+                className={`${inputCls} h-9`}
+                aria-label={t("Search")}
+              />
+            </div>}
             <Select.Viewport>
               {groups.map(([group, groupOptions]) => (
                 <Select.Group key={group || "_"}>

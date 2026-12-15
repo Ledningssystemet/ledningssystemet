@@ -6,7 +6,7 @@ import "../../../../fonts/material-symbols-rounded.css";
 function isStatus(value: unknown): value is Status {
   return typeof value === "object" && value !== null
     && "icon" in value && typeof value.icon === "string"
-    && "text" in value && typeof value.text === "string"
+    && "text" in value && (typeof value.text === "string" || value.text === null)
     && "level" in value && (value.level === "info" || value.level === "warning" || value.level === "danger");
 }
 
@@ -15,6 +15,7 @@ export function ServerItemStatus({ item, details = false }: { item: Item; detail
   if (!isStatus(status)) return null;
 
   if (details) {
+    if (!status.text) return null;
     return <div role="status" className={`ls-item-status-message rounded-md px-3 py-2 text-sm ${badgeTone[status.level]}`}>{status.text}</div>;
   }
 

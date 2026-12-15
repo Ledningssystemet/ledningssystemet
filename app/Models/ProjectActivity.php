@@ -142,6 +142,28 @@ class ProjectActivity extends Model
                 Validator::make(['risks' => $activity->riskIdsToSync], [
                     'risks.*' => [Rule::exists('project_risks', 'id')->where('project_id', $activity->project_id)],
                 ])->validate();
+
+                $existingRiskIds = $activity->exists
+                    ? $activity->int_risks()->pluck('project_risks.id')->map(fn ($id): int => (int) $id)->all()
+                    : [];
+                $newRiskIds = array_values(array_diff($activity->riskIdsToSync, $existingRiskIds));
+                $removedRiskIds = array_values(array_diff($existingRiskIds, $activity->riskIdsToSync));
+                Validator::make(['risks' => $newRiskIds], [
+                    'risks.*' => [
+                        Rule::exists('project_risks', 'id')->whereNull('assessed_at'),
+                    ],
+                ], [
+                    'risks.*' => __('You cannot add activities to an approved project risk'),
+                ])->validate();
+
+                if ($removedRiskIds && $activity->int_risks()
+                    ->whereIn('project_risks.id', $removedRiskIds)
+                    ->whereNotNull('assessed_at')
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'risks' => __('Reopen the approved project risk for reassessment before unlinking or deleting its activity'),
+                    ]);
+                }
             }
         });
 
@@ -171,6 +193,11 @@ class ProjectActivity extends Model
         });
 
         static::deleting(function (self $activity): void {
+            if ($activity->int_risks()->whereNotNull('assessed_at')->exists()) {
+                throw ValidationException::withMessages([
+                    'risks' => __('Reopen the approved project risk for reassessment before unlinking or deleting its activity'),
+                ]);
+            }
             if ($activity->int_project?->archived_at) {
                 abort(400, __('You cannot delete activities for an archived project'));
             }

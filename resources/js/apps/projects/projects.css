@@ -656,48 +656,6 @@
     min-width: 0;
 }
 
-.projects-module .pm-matrix-layout {
-    display: flex;
-    align-items: stretch;
-    gap: 12px;
-}
-
-.projects-module .pm-matrix-y {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    text-align: center;
-    color: var(--pm-muted);
-    font-size: 12px;
-}
-
-.projects-module .pm-matrix-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.projects-module .pm-matrix {
-    display: grid;
-    gap: 4px;
-}
-
-.projects-module .pm-matrix-cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 1;
-    border-radius: 4px;
-    color: #172024;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.projects-module .pm-matrix-x {
-    margin-top: 8px;
-    color: var(--pm-muted);
-    font-size: 12px;
-    text-align: center;
-}
-
 .projects-module .pm-activity-list {
     padding: 0;
     margin: 16px 0 0;
@@ -787,6 +745,11 @@
     overflow: hidden;
 }
 
+.projects-module .pm-project-list .ls-table table > thead > tr > th:first-child {
+    width: 25%;
+    min-width: 16rem;
+}
+
 .projects-module .pm-list-toolbar {
     padding: 24px 20px;
     border-bottom: 1px solid var(--pm-border);
@@ -804,51 +767,6 @@
     border-color: var(--pm-primary);
 }
 
-.projects-module .pm-project-rows {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.projects-module .pm-project-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 22px 20px;
-    border-bottom: 1px solid var(--pm-border);
-}
-
-.projects-module .pm-project-row:last-child {
-    border-bottom: 0;
-}
-
-.projects-module .pm-project-row:hover {
-    background: #fafcfc;
-}
-
-.projects-module .pm-project-row-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    color: var(--pm-primary);
-    background: #e6f2f2;
-}
-
-.projects-module .pm-project-row-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.projects-module .pm-project-row-title {
-    margin: 0 0 4px;
-    font-size: 16px;
-    line-height: 1.5;
-}
-
 .projects-module .pm-project-link {
     display: inline-flex;
     align-items: center;
@@ -861,34 +779,9 @@
     font-size: 16px;
 }
 
-.projects-module .pm-project-row-meta {
-    color: var(--pm-muted);
-    font-size: 12px;
-}
-
 .projects-module .pm-project-row-description {
     margin-top: 10px;
     color: #405967;
-}
-
-.projects-module .pm-project-row-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-width: 35%;
-    justify-content: flex-end;
-}
-
-.projects-module .pm-project-row-badges .ls-badge {
-    flex-shrink: 1;
-    overflow-wrap: anywhere;
-}
-
-.projects-module .pm-empty-state {
-    margin: 0;
-    padding: 32px 20px;
-    color: var(--pm-muted);
-    text-align: center;
 }
 
 .projects-module .pm-wp-intro {
@@ -1086,8 +979,6 @@
     .projects-module .pm-project-title { font-size: 30px; }
     .projects-module .pm-overview-grid { grid-template-columns: minmax(0, 1fr); }
     .projects-module .pm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .projects-module .pm-project-row { flex-wrap: wrap; gap: 12px; padding: 20px 16px; }
-    .projects-module .pm-project-row-badges { width: 100%; max-width: none; padding-left: 50px; justify-content: flex-start; }
     .projects-module .pm-list-toolbar { padding: 20px 16px; }
     .projects-module .pm-project-select { width: 100%; }
     .projects-module .pm-wp-heading { gap: 4px 8px; }

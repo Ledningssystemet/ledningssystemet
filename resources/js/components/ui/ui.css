@@ -151,10 +151,10 @@
     background: #f3f5f7;
 }
 
-.ls-badge-ok { color: #16866b; background: #dceee7; }
-.ls-badge-warn { color: #805400; background: #fff0d2; }
-.ls-badge-bad { color: #b63746; background: #fbe4e7; }
-.ls-badge-info { color: #075766; background: #e2eff0; }
+.ls-badge-ok { color: #16866b !important; background: #dceee7; !important; }
+.ls-badge-warn { color: #805400 !important; background: #fff0d2 !important; }
+.ls-badge-bad { color: #b63746 !important; background: #fbe4e7 !important; }
+.ls-badge-info { color: #075766 !important; background: #e2eff0 !important; }
 .ls-badge-outline { border: 1px solid var(--ui-border, var(--pm-border, #dbe3e6)); background: #fff; }
 
 .ls-button:disabled,
