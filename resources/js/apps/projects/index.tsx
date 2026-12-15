@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { canWriteProject, collection, configuration, confirmAction, errorMessage, item, nameOf, projectList, projectMeetingLink, t, type Action, type Configuration, type Project, type ProjectBootstrap, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
+import { canWriteProject, collection, configuration, confirmAction, errorMessage, item, nameOf, projectActivityTabLink, projectList, projectMeetingLink, t, type Action, type Configuration, type Project, type ProjectBootstrap, type ProjectPermissions, type ProjectSummary, type Risk, type Run, type WorkPackage } from './api';
 import { Overview, ProjectForm, ProjectHeader, Risks, Settings, Team } from './Views';
 import { ProjectActions } from './ActionPlanPicker';
 import { WorkPackages } from './WorkPackages';
@@ -19,13 +19,15 @@ export function Projects(permissions: ProjectPermissions) {
 
 export function ProjectsView({ config: initialConfig, onDirty }: { config: Configuration | (ProjectPermissions & ProjectBootstrap) | ProjectPermissions; onDirty?: (dirty: boolean) => void }) {
     const bootstrap = 'accessGroups' in initialConfig ? initialConfig : window.projectBootstrap;
-    const initialLink = projectMeetingLink(typeof window !== 'undefined' ? window.location?.search ?? '' : '');
+    const initialSearch = typeof window !== 'undefined' ? window.location?.search ?? '' : '';
+    const initialLink = projectMeetingLink(initialSearch);
+    const initialActivityProjectId = projectActivityTabLink(initialSearch);
     const [projects, setProjects] = useState<ProjectSummary[]>([]);
-    const [selectedId, setSelectedId] = useState<number | null>(() => initialLink?.projectId ?? null);
+    const [selectedId, setSelectedId] = useState<number | null>(() => initialLink?.projectId ?? initialActivityProjectId);
     const [projectDetail, setProjectDetail] = useState<Project | null>(null);
     const [risks, setRisks] = useState<Risk[]>([]);
     const [actions, setActions] = useState<Action[]>([]);
-    const [tab, setTab] = useState(initialLink ? 'meetings' : 'overview');
+    const [tab, setTab] = useState(initialLink ? 'meetings' : initialActivityProjectId ? 'actions' : 'overview');
     const [creating, setCreating] = useState(false);
     const [search, setSearch] = useState('');
     const [responsible, setResponsible] = useState('');

@@ -154,6 +154,13 @@ export type MeetingMention = {
 
 export type ProjectMeetingLink = { projectId: Id; meetingId: Id; mentionId: Id };
 
+export function projectActivityTabLink(search: string): Id | null {
+    const params = new URLSearchParams(search);
+    const projectId = Number(params.get('project'));
+    if (params.get('tab') !== 'activities' || !Number.isSafeInteger(projectId) || projectId < 1) return null;
+    return projectId;
+}
+
 export function projectMeetingLink(search: string): ProjectMeetingLink | null {
     const params = new URLSearchParams(search);
     const ids = ['project', 'meeting', 'mention'].map(key => Number(params.get(key)));
