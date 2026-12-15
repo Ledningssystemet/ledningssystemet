@@ -163,6 +163,11 @@ in a consuming application; report explicitly if that verification was not run.
 See [Contributing](../CONTRIBUTING.md) for expectations when changing behavior
 and [Architecture](architecture.md) for the main entry points.
 
-For recurring project activities, verify yearly schedules create one activity
-on the selected month and day each year and appear in that month of the annual
-wheel. Confirm existing daily, weekly and monthly schedules are unchanged.
+For recurring project activities, verify completing an instance immediately
+creates one unfinished instance for the next scheduled date, and creating a
+recurrence immediately creates its first instance. Completing that instance
+continues the series. Cover daily, weekly, monthly and yearly schedules,
+including month-end dates, and verify yearly activities appear in the selected
+month of the annual wheel. Confirm the daily scheduler still creates a due
+instance when the previous unfinished instance was deleted, and does not
+create a duplicate when an active instance already exists.

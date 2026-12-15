@@ -2,6 +2,7 @@
 
 namespace Ledningssystemet\Ledningssystemet\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -122,6 +123,23 @@ class ProjectActivity extends Model
                 $activity->riskIdsToSync = null;
                 $activity->unsetRelation('int_risks');
             }
+        });
+
+        static::updated(function (self $activity): void {
+            if (! $activity->wasChanged('completed_at')
+                || $activity->getOriginal('completed_at') !== null
+                || $activity->completed_at === null
+                || ! $activity->recurring_project_activity_id) {
+                return;
+            }
+
+            $recurring = $activity->int_recurring_project_activity;
+            if (! $recurring || $recurring->int_activities()->whereNull('completed_at')->exists()) {
+                return;
+            }
+
+            $nextDate = $recurring->nextOccurrenceAfter(CarbonImmutable::parse($activity->completed_at));
+            $recurring->createInstanceOn($nextDate);
         });
 
         static::deleting(function (self $activity): void {

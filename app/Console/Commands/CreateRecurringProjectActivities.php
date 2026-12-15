@@ -5,7 +5,6 @@ namespace Ledningssystemet\Ledningssystemet\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Ledningssystemet\Ledningssystemet\Models\Project;
-use Ledningssystemet\Ledningssystemet\Models\ProjectActivity;
 use Ledningssystemet\Ledningssystemet\Models\RecurringProjectActivity;
 
 class CreateRecurringProjectActivities extends Command
@@ -34,12 +33,10 @@ class CreateRecurringProjectActivities extends Command
                         return 0;
                     }
 
-                    ProjectActivity::create([
-                        ...$recurring->only(['project_id', 'name', 'description', 'responsible_user_id', 'estimated_cost', 'estimated_hours']),
-                        'recurring_project_activity_id' => $recurring->id,
-                        'startdate' => $today->toDateString(),
-                        'due' => $today->toDateString(),
-                    ]);
+                    if (! $recurring->createInstanceOn($today)) {
+                        return 0;
+                    }
+
                     $recurring->last_generated_on = $today->toDateString();
                     $recurring->save();
 

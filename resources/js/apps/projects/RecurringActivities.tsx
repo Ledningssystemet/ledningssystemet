@@ -43,12 +43,12 @@ export function RecurringActivityForm({ item, project, config, run, onSaved, onC
         if (await run(() => item ? update('RecurringProjectActivity', item.id, payload) : create('RecurringProjectActivity', payload))) onSaved();
     }}>
         <ActivityFields form={activity} onChange={setActivity} config={config} dates={false} />
-        <Label text={t('Recurrence')}><Select value={form.frequency} onChange={event => {
+        <Label text={t('Recurrence')}><select className="form-select ls-field" value={form.frequency} onChange={event => {
             const frequency = event.target.value;
             if (frequency === 'daily' || frequency === 'weekly' || frequency === 'monthly' || frequency === 'yearly') {
                 setForm({ ...form, frequency, months: frequency === 'yearly' ? [form.months[0] ?? 1] : form.months });
             }
-        }}><option value="daily">{t('Daily')}</option><option value="weekly">{t('Weekly')}</option><option value="monthly">{t('Monthly')}</option><option value="yearly">{t('Yearly')}</option></Select></Label>
+        }}><option value="daily">{t('Daily')}</option><option value="weekly">{t('Weekly')}</option><option value="monthly">{t('Monthly')}</option><option value="yearly">{t('Yearly')}</option></select></Label>
         {form.frequency === 'weekly' && <Label text={t('Weekday')}><Select value={form.weekday} onChange={event => setForm({ ...form, weekday: event.target.value })}>
             {weekdays.map((day, index) => <option key={day} value={index + 1}>{t(day)}</option>)}
         </Select></Label>}
@@ -104,9 +104,12 @@ export function RecurringActivities({ project, config, run }: { project: Project
             <tbody>{items.map(item => <tr key={item.id}>
                 <td>{item.name}<div className="text-muted small">{item.description}</div></td>
                 <td>{nameOf(config.users, item.responsible_user_id)}</td>
-                <td>{t(item.frequency === 'daily' ? 'Daily' : item.frequency === 'weekly' ? 'Weekly' : 'Monthly')}
+                <td>{t(item.frequency === 'daily' ? 'Daily' : item.frequency === 'weekly' ? 'Weekly' : item.frequency === 'yearly' ? 'Yearly' : 'Monthly')}
                     {item.frequency === 'weekly' && item.weekday && `: ${t(weekdays[item.weekday - 1])}`}
-                    {item.frequency === 'monthly' && <><div>{item.months.map(month => t(monthNames[month - 1])).join(', ')}</div>{item.day_of_month ?? t('Last day of the month')}</>}
+                    {(item.frequency === 'monthly' || item.frequency === 'yearly') && <>
+                        <div>{item.months.map(month => t(monthNames[month - 1])).join(', ')}</div>
+                        {item.day_of_month ?? t('Last day of the month')}
+                    </>}
                 </td>
                 <td><div className="d-flex gap-2">
                     {editable && item.access.update && <Btn variant="outline" onClick={() => setEditing(item)}>{t('Edit')}</Btn>}
