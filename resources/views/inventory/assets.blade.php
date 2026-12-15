@@ -182,10 +182,9 @@
                   listClass: 'd-inline-block col-6 col-md-4',
                   defaultValue: {{ auth()->user()->id }},
                   options: [
-                     {Value: null, DisplayText: '{{ __("None assigned") }}'},
-                        @foreach(Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
-                     {
-                        Value: {{$obj ->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp  },
+                     { Value: null, DisplayText: '{{ __("None assigned") }}', Disabled: true },
+                        @foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
+                     { Value: {{ $obj->id }}, DisplayText: '{{ $obj->name }}', Disabled: {{ $obj->enabled ? "false" : "true" }} },
                      @endforeach
                   ],
                },

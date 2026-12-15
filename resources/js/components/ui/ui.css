@@ -92,6 +92,46 @@
     box-shadow: none;
 }
 
+.ls-select2-container {
+    width: 100% !important;
+}
+
+.ls-select2-container .select2-selection--single,
+.ls-select2-container .select2-selection--multiple {
+    min-height: 38px;
+    border: 1px solid var(--ui-border, var(--pm-border, #dbe3e6));
+    border-radius: 9px;
+    color: var(--ui-foreground, var(--pm-foreground, #152c38));
+    font: inherit;
+}
+
+.ls-select2-container .select2-selection--single .select2-selection__rendered {
+    padding-left: 12px;
+    line-height: 36px;
+    color: inherit;
+}
+
+.ls-select2-container .select2-selection--single .select2-selection__arrow {
+    height: 36px;
+    right: 6px;
+}
+
+.ls-select2-dropdown {
+    border-color: var(--ui-border, var(--pm-border, #dbe3e6));
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.ls-select2-dropdown .select2-search__field {
+    border-color: var(--ui-border, var(--pm-border, #dbe3e6));
+    border-radius: 6px;
+    font: inherit;
+}
+
+.ls-select2-dropdown .select2-results__option--highlighted.select2-results__option--selectable {
+    background: var(--ui-primary, var(--pm-primary, #0c7b80));
+}
+
 .ls-field-label {
     color: var(--ui-muted, var(--pm-muted, #5c7080));
     font-size: 13px;

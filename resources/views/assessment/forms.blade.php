@@ -188,13 +188,11 @@ $(function(){
             defaultValue: {{ auth()->user()->id }},
             listClass: 'd-inline-block col-12 col-md-8',
             options: [
-               {Value: null, DisplayText: '{{ __("None assigned") }}'},
-                  @foreach(Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->select(['id', 'name'])->get()->each->setAppends([]) as $obj)
-               {
-                  Value: {{$obj ->id}}, DisplayText: '{{ $obj->name }}'
-               },
+               { Value: null, DisplayText: '{{ __("None assigned") }}', Disabled: true },
+                  @foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
+               { Value: {{ $obj->id }}, DisplayText: '{{ $obj->name }}', Disabled: {{ $obj->enabled ? "false" : "true" }} },
                @endforeach
-            ]
+            ],
          },
          due: {
             title: '{{ __('Due date') }}',

@@ -65,6 +65,9 @@ dialog closes on both success and failure and that loading errors remain visible
 For multi-select fields, check that long option lists remain within the viewport
 and can be scrolled with a mouse, touch and keyboard, including inside dialogs
 and near viewport edges. Check selecting, deselecting and clearing options.
+For shared React select fields, verify the search field filters matching options,
+selection still updates controlled values and form submissions, and disabled
+options remain unavailable.
 For compliance evaluations, verify that requirement-source rows can be selected
 from anywhere in the row, the checked state remains visible, and the edit dialog
 does not leave excess blank space below its save button.

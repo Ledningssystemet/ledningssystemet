@@ -29,10 +29,33 @@ export function Btn({ variant = 'primary', className = '', type = 'button', ...p
     return <button {...props} type={type} className={`ls-button ls-button-${variant} ${className}`} />;
 }
 export const Input = ({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) => <input {...props} className={`form-control ls-field ${className}`} />;
-export const Select = ({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className={`form-select ls-field ${className}`} />;
+export function Select({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+    const selectRef = useRef<HTMLSelectElement>(null);
+
+    useEffect(() => {
+        const selectElement = selectRef.current;
+        const jquery = (window as JQueryWindow).$;
+        if (!selectElement || !jquery) {
+            throw new Error('Select2 is not available');
+        }
+
+        const select = jquery(selectElement);
+        select.select2({ width: '100%', minimumResultsForSearch: 0, containerCssClass: 'ls-select2-container', dropdownCssClass: 'ls-select2-dropdown' });
+        return () => { select.select2('destroy'); };
+    }, []);
+    useEffect(() => {
+        const selectElement = selectRef.current;
+        const jquery = (window as JQueryWindow).$;
+        if (selectElement && jquery) {
+            jquery(selectElement).trigger('change.select2');
+        }
+    }, [props.value]);
+
+    return <select {...props} ref={selectRef} className={`form-select ls-field ${className}`}>{children}</select>;
+}
 export const Textarea = ({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} className={`form-control ls-field ${className}`} />;
 type Select2Select = {
-    select2: (options?: { width: string } | 'destroy') => Select2Select;
+    select2: (options?: { width: string; minimumResultsForSearch?: number; containerCssClass?: string; dropdownCssClass?: string } | 'destroy') => Select2Select;
     on: (eventName: string, callback: () => void) => Select2Select;
     off: (eventName: string) => Select2Select;
     val: (values?: string[]) => string[] | Select2Select | null;
