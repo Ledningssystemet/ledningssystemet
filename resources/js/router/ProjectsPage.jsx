@@ -7,7 +7,7 @@ export function Component() {
     const access = useRouteLoaderData('app-root');
     const permissions = React.useMemo(() => ({
         currentUserId: access.currentUserId,
-        canCreateProject: access.pages.projects.canCreate,
+        canCreateProject: access.models.project?.create === true,
         ...access.projectBootstrap,
     }), [access]);
     const location = useLocation();

@@ -155,12 +155,12 @@ $(function(){
             list: true,
             edit: true,
             create: true,
-
             listClass: 'd-inline-block col-4',
             options: [
-@foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->select(['id', 'name'])->get()->each->setAppends([]) as $obj)
-               { Value: {{ $obj->id }}, DisplayText: '{{ $obj->name }}'},
-@endforeach                                 
+               { Value: null, DisplayText: '{{ __("None assigned") }}', Disabled: true },
+@foreach(\Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
+               { Value: {{ $obj->id }}, DisplayText: '{{ $obj->name }}', Disabled: {{ $obj->enabled ? "false" : "true" }} },
+@endforeach
             ],
             required: true,
          },

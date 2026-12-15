@@ -8,15 +8,17 @@ import './ui.css';
 export { Gantt, type GanttProps, type GanttGroup, type GanttRow } from './Gantt';
 export { Dropzone, type DropzoneProps } from './Dropzone';
 export { ExpandableDescription } from './ExpandableDescription';
+export { RiskMatrix, type RiskMatrixProps, type RiskMatrixAxis, type RiskMatrixCell } from './RiskMatrix';
+export { FileManager, type FileManagerProps } from './FileManager';
 
-export type Option = { id: number; name: string; description?: string | null };
+export type Option = { id: number; name: string; description?: string | null; disabled?: boolean };
 
 export function Icon({ name }: { name: string }) {
     return <span className="material-symbols-rounded ls-icon" aria-hidden="true">{name}</span>;
 }
 
 export function Options({ items, empty = true }: { items: Option[]; empty?: boolean }) {
-    return <>{empty && <option value="">{t('None')}</option>}{items.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}</option>)}</>;
+    return <>{empty && <option value="">{t('None')}</option>}{items.map(item => <option key={item.id} value={item.id} title={item.description || undefined} disabled={item.disabled}>{item.name}</option>)}</>;
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -29,13 +31,37 @@ export function Btn({ variant = 'primary', className = '', type = 'button', ...p
     return <button {...props} type={type} className={`ls-button ls-button-${variant} ${className}`} />;
 }
 export const Input = ({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) => <input {...props} className={`form-control ls-field ${className}`} />;
-export const Select = ({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className={`form-select ls-field ${className}`} />;
+export function Select({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+    const selectRef = useRef<HTMLSelectElement>(null);
+
+    useEffect(() => {
+        const selectElement = selectRef.current;
+        const jquery = (window as JQueryWindow).$;
+        if (!selectElement || !jquery) {
+            throw new Error('Select2 is not available');
+        }
+
+        const select = jquery(selectElement);
+        select.select2({ width: '100%', minimumResultsForSearch: 0, containerCssClass: 'ls-select2-container', dropdownCssClass: 'ls-select2-dropdown' });
+        return () => { select.select2('destroy'); };
+    }, []);
+    useEffect(() => {
+        const selectElement = selectRef.current;
+        const jquery = (window as JQueryWindow).$;
+        if (selectElement && jquery) {
+            jquery(selectElement).trigger('change.select2');
+        }
+    }, [props.value]);
+
+    return <select {...props} ref={selectRef} className={`form-select ls-field ${className}`}>{children}</select>;
+}
 export const Textarea = ({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} className={`form-control ls-field ${className}`} />;
 type Select2Select = {
-    select2: (options?: { width: string } | 'destroy') => Select2Select;
+    select2: (options?: { width: string; minimumResultsForSearch?: number; containerCssClass?: string; dropdownCssClass?: string } | 'destroy') => Select2Select;
     on: (eventName: string, callback: () => void) => Select2Select;
     off: (eventName: string) => Select2Select;
-    val: (values?: string[]) => string[] | Select2Select | null;
+    val(): string[] | null;
+    val(values: string[]): Select2Select;
     trigger: (eventName: string) => Select2Select;
 };
 type JQueryWindow = Window & { $?: (element: HTMLSelectElement) => Select2Select };
@@ -77,7 +103,7 @@ export function MultiSelect2({ items, values, onChange, label }: {
     }, [valueKey]);
 
     return <select ref={selectRef} className="form-select ls-field" aria-label={label} multiple defaultValue={values.map(String)}>
-        {items.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}</option>)}
+        {items.map(item => <option key={item.id} value={item.id} title={item.description || undefined} disabled={item.disabled}>{item.name}</option>)}
     </select>;
 }
 export function Label({ text, children }: { text: string; children: ReactNode }) {

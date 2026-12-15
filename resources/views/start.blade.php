@@ -406,6 +406,29 @@ $process = (request()->has('process')) ? \Ledningssystemet\Ledningssystemet\Mode
          <div class="container useborder">
             <h2>{{ __("Backlog for")." ".auth()->user()->name }}</h2>
             <div class="d-block">
+               <div class="container-header"><span class="material-symbols-rounded">checklist</span>{{ __("Project activities") }}</div>
+               <div class="status-container">
+                  @foreach(\Ledningssystemet\Ledningssystemet\Models\ProjectActivity
+                     ::where('project_activities.responsible_user_id', auth()->user()->id)
+                     ->leftJoin('projects', 'projects.id', '=', 'project_activities.project_id')
+                     ->select('project_activities.due', 'project_activities.name', 'projects.name as project_name', 'projects.id as project_id')
+                     ->whereNull('completed_at')
+                     ->where('project_activities.due','<',date("Y-m-d", strtotime('+1 MONTHS')))
+                     ->orderBy('project_activities.due')
+                     ->get()->each->setAppends([]) as $issue)
+                     @php
+                        $statuslevel = 'warning';
+                        if($issue->due < date("Y-m-d"))
+                           $statuslevel = 'danger';
+                     @endphp
+                     <div class="status-item">
+                        <span class="badge bg-{{ $statuslevel }}"></span>
+                        <div><a href="{{ url('/app/projects') }}?project={{ $issue->project_id }}&amp;tab=activities">{{ $issue->name." [".$issue->project_name."]" }} (@php echo(date("Y-m-d", strtotime($issue->due))); @endphp)</a></div>
+                     </div>
+                  @endforeach
+               </div>
+            </div>
+            <div class="d-block">
                <div class="container-header"><span class="material-symbols-rounded">pending_actions</span>{{ __("Activities") }}</div>
                <div class="status-container">
 @foreach(\Ledningssystemet\Ledningssystemet\Models\Activity::where('responsible_user_id', auth()->user()->id)->whereNull('completed_at')->where('due','<',date("Y-m-d", strtotime('+1 MONTHS')))->orderBy('due')->get()->each->setAppends([]) as $issue)

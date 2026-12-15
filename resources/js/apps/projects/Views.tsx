@@ -1,5 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { action, confirmAction, create, dateValue, errorMessage, nameOf, remove, t, update, type Action, type Configuration, type Id, type Participant, type Project, type ProjectSummary, type Risk, type Run } from './api';
+import { Check, Link2, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { action, confirmAction, create, dateValue, errorMessage, nameOf, remove, runTableOperation, t, update, type Action, type Configuration, type Id, type Project, type ProjectSummary, type Risk, type Run } from './api';
+import type { Item } from '../../components/table/helpers/types';
+import { btnOutline, btnPrimary } from '../../components/table/helpers/styles';
 import {
     Badge,
     Btn,
@@ -8,14 +11,18 @@ import {
     Icon,
     Input,
     Label,
+    MultiSelect2,
     Options,
+    Popup,
+    RiskMatrix,
     SectionTitle,
     Select,
     Textarea,
 } from '../../components/ui';
 import { ActivityFields, activityPayload, activityValues, type ActivityValues } from './ActionPlanPicker';
-import { CalendarDays, ChartGantt, FolderOpen, LayoutDashboard, ListChecks, PanelsTopLeft, Settings as SettingsIcon, TriangleAlert, Users } from 'lucide-react';
+import { CalendarDays, ChartGantt, FolderOpen, LayoutDashboard, ListChecks, PanelsTopLeft, TriangleAlert, Users } from 'lucide-react';
 import { Tabs, type TabItem } from '../../components/tabs';
+import { ProjectTable } from './ProjectTable';
 
 export function ProjectHeader({ project, projects, config, tab, loading, onSelect, onTab }: {
     project?: ProjectSummary; projects: ProjectSummary[]; config: Configuration; tab: string; loading: boolean;
@@ -30,7 +37,6 @@ export function ProjectHeader({ project, projects, config, tab, loading, onSelec
         ...(config.canReadWorkPackages || config.canReadActions ? [{ value: 'gantt', label: t('Gantt'), icon: ChartGantt }] : []),
         { value: 'meetings', label: t('Meetings'), icon: CalendarDays },
         { value: 'files', label: t('Files'), icon: FolderOpen },
-        { value: 'settings', label: t('Settings'), icon: SettingsIcon },
     ];
     return <header className="pm-header">
         <select className="pm-project-select" aria-label={t('Select project')} value={project?.id ?? ''} disabled={loading} onChange={event => onSelect(Number(event.target.value) || null)}>
@@ -49,41 +55,8 @@ export function ProjectHeader({ project, projects, config, tab, loading, onSelec
     </header>;
 }
 
-export function ProjectForm({ project, config, run, onSaved, onCancel }: {
-    project?: Project; config: Configuration; run: Run; onSaved: () => void; onCancel: () => void;
-}) {
-    const [form, setForm] = useState({
-        name: project?.name ?? '',
-        description: project?.description ?? '',
-        responsible_user_id: String(project ? project.responsible_user_id ?? '' : config.currentUserId),
-        start_date: dateValue(project?.start_date ?? new Date().toISOString()),
-        end_date: dateValue(project?.end_date ?? null),
-        project_type_id: String(project?.project_type_id ?? ''),
-    });
-    const field = (key: 'name' | 'description' | 'responsible_user_id' | 'start_date' | 'end_date' | 'project_type_id', value: string) => setForm(previous => ({ ...previous, [key]: value }));
-    return <form onSubmit={async event => {
-        event.preventDefault();
-        const { project_type_id, ...values } = form;
-        const payload = {
-            ...values, name: form.name.trim(), end_date: form.end_date || null,
-            responsible_user_id: Number(form.responsible_user_id) || null,
-            ...(!project ? { project_type_id: Number(project_type_id) || null } : {}),
-        };
-        if (await run(() => project ? update('Project', project.id, payload) : create('Project', payload))) onSaved();
-    }}>
-        <div className="row">
-            <div className="col-12"><Label text={t('Name')}><Input required maxLength={255} value={form.name} onChange={event => field('name', event.target.value)} /></Label></div>
-            {!project && <div className="col-12"><Label text={t('Project type')}><Select value={form.project_type_id} onChange={event => field('project_type_id', event.target.value)}><Options items={config.projectTypes} /></Select></Label></div>}
-            <div className="col-12"><Label text={t('Description')}><Textarea rows={5} value={form.description} onChange={event => field('description', event.target.value)} /></Label></div>
-            <div className="col-12"><Label text={t('Responsible user')}><Select value={form.responsible_user_id} onChange={event => field('responsible_user_id', event.target.value)}><Options items={config.users} /></Select></Label></div>
-            <div className="col-md-6"><Label text={t('Start date')}><Input required type="date" value={form.start_date} onChange={event => field('start_date', event.target.value)} /></Label></div>
-            <div className="col-md-6"><Label text={t('End date')}><Input type="date" value={form.end_date} onChange={event => field('end_date', event.target.value)} /></Label></div>
-        </div>
-        <div className="d-flex gap-2"><Btn type="submit" disabled={!form.name.trim()}>{t('Save')}</Btn><Btn variant="ghost" onClick={onCancel}>{t('Cancel')}</Btn></div>
-    </form>;
-}
-
 export function Overview({ project, risks, actions, config }: { project: Project; risks: Risk[]; actions: Action[]; config: Configuration }) {
+    const plannedActions = actions.filter(item => !item.completed_at);
     const stats = [
         ...(config.canReadRisks ? [{ label: t('Open risks'), value: risks.filter(risk => !risk.assessed_at).length, detail: `${risks.length} ${t('risks in total')}`, tone: 'warn', icon: 'warning' }] : []),
         ...(config.canReadActions ? [{ label: t('Activities'), value: actions.length, detail: `${actions.filter(item => item.completed_at).length} ${t('finished')}`, tone: 'info', icon: 'checklist' }] : []),
@@ -94,28 +67,21 @@ export function Overview({ project, risks, actions, config }: { project: Project
         <div className="pm-stats">{stats.map(stat => <Card className={`pm-stat pm-stat-${stat.tone}`} key={stat.label}><div className="pm-stat-label"><span>{stat.label}</span><Icon name={stat.icon} /></div><div className="pm-stat-value">{stat.value}</div><div className="pm-stat-detail">{stat.detail}</div></Card>)}</div>
         <div className="pm-overview-grid">
             <Card><SectionTitle title={t('Risk matrix')} />
-                <div className="pm-matrix-layout">
-                    <div className="pm-matrix-y">{t('Probability')} →</div>
-                    <div className="pm-matrix-content">
-                        <div className="pm-matrix" role="group" aria-label={t('Risk matrix')} style={{ gridTemplateColumns: `repeat(${Math.max(config.consequences.length, 1)}, minmax(0, 1fr))` }}>
-                            {config.probabilities.flatMap(probability => config.consequences.map(consequence => {
-                                const level = config.riskMappings.find(item => item.probability_level_id === probability.id && item.consequence_level_id === consequence.id);
-                                const count = project.riskdistribution[probability.id]?.[consequence.id]?.count || 0;
-                                return <div className="pm-matrix-cell" key={`${probability.id}-${consequence.id}`} title={`${probability.name} / ${consequence.name}${level ? ` · ${level.name}` : ''}`} aria-label={`${probability.name} / ${consequence.name}: ${count}`} style={{ backgroundColor: level ? `color-mix(in srgb, #${level.color} 25%, white)` : '#f3f5f7' }}>{count || ''}</div>;
-                            }))}
-                        </div>
-                        <div className="pm-matrix-x">{t('Consequence')} →</div>
-                    </div>
-                </div>
+                <RiskMatrix probabilities={config.probabilities} consequences={config.consequences}
+                    cells={config.probabilities.flatMap(probability => config.consequences.map(consequence => {
+                        const level = config.riskMappings.find(item => item.probability_level_id === probability.id && item.consequence_level_id === consequence.id);
+                        return { probabilityId: probability.id, consequenceId: consequence.id, level: level?.name, color: level?.color,
+                            count: project.riskdistribution[probability.id]?.[consequence.id]?.count || 0 };
+                    }))} />
             </Card>
             <Card><SectionTitle title={t(config.canReadActions ? 'Planned activities' : 'Project')} />
                 {config.canReadActions ? <ul className="pm-activity-list">
-                    {actions.map(item => <li key={item.id} className="pm-activity">
+                    {plannedActions.map(item => <li key={item.id} className="pm-activity">
                         <div className="pm-activity-heading"><span>{item.name}</span><Badge tone={item.completed_at ? 'ok' : 'muted'}>{t(item.completed_at ? 'Finished' : 'Planned')}</Badge></div>
                         {item.description && <div className="pm-activity-detail">{item.description}</div>}
                         <div className="pm-activity-detail">{nameOf(config.users, item.responsible_user_id)} · {dateValue(item.due)}</div>
                     </li>)}
-                    {!actions.length && <li className="text-muted">{t('No actions')}</li>}
+                    {!plannedActions.length && <li className="text-muted">{t('No actions')}</li>}
                 </ul> : <ProjectDetails project={project} config={config} />}
             </Card>
         </div>
@@ -130,14 +96,19 @@ function ProjectDetails({ project, config }: { project: Project; config: Configu
         <div className="col-md-6"><dt>{t('End date')}</dt><dd>{dateValue(project.end_date) || '—'}</dd></div>
     </dl>;
 }
+
+function projectRiskOwners(project: Project, users: Configuration['users']) {
+    const participants = new Set(project.users.map(user => user.id));
+    const owners = new Map(users.map(user => [user.id, user]));
+    project.users.forEach(user => owners.set(user.id, user));
+    return Array.from(owners.values()).map(user => ({ ...user, disabled: !participants.has(user.id) }));
+}
+
 export function RiskForm({ risk, project, actions = [], config, run, onSaved, onCancel }: {
     risk?: Risk; project: Project; actions?: Action[]; config: Configuration; run: Run; onSaved: () => void; onCancel: () => void;
 }) {
     const projectParticipants = project.users ?? [];
-    const riskOwners = [
-        ...config.users.filter(user => user.id === project.responsible_user_id),
-        ...projectParticipants.filter(participant => participant.id !== project.responsible_user_id),
-    ];
+    const riskOwners = projectRiskOwners(project, config.users);
     const defaultRiskOwnerId = risk ? risk.riskowner_id : project.responsible_user_id;
     const linkedActions = config.canReadActions ? actions.filter(item => item.risks.some(link => link.id === risk?.id)) : [];
     const [activities, setActivities] = useState<{ key: number; values: ActivityValues; dirty: boolean; editable: boolean; removed?: boolean }[]>(
@@ -156,9 +127,9 @@ export function RiskForm({ risk, project, actions = [], config, run, onSaved, on
         riskowner_id: String(defaultRiskOwnerId !== null && riskOwners.some(owner => owner.id === defaultRiskOwnerId) ? defaultRiskOwnerId : ''),
         probability_id: String(risk?.probability_id ?? ''), consequence_id: String(risk?.consequence_id ?? ''),
         scenariodescription: risk?.scenariodescription ?? '', consequencedescription: risk?.consequencedescription ?? '',
-        note: risk?.note ?? '', risk_controls: risk?.risk_controls.map(control => control.id) ?? [],
+        note: risk?.note ?? '',
     });
-    const field = (key: Exclude<keyof typeof form, 'risk_controls'>, value: string) => setForm(previous => ({ ...previous, [key]: value }));
+    const field = (key: keyof typeof form, value: string) => setForm(previous => ({ ...previous, [key]: value }));
     return <form onSubmit={async event => {
         event.preventDefault();
         const payload = {
@@ -203,7 +174,6 @@ export function RiskForm({ risk, project, actions = [], config, run, onSaved, on
             <div className="col-md-6"><Label text={t('Risk owner')}><Select value={form.riskowner_id} onChange={event => field('riskowner_id', event.target.value)}><Options items={riskOwners} /></Select></Label></div>
             <div className="col-md-6"><Label text={t('Risk scenario')}><Textarea required rows={3} value={form.scenariodescription} onChange={event => field('scenariodescription', event.target.value)} /></Label></div>
             <div className="col-md-6"><Label text={t('Consequence description')}><Textarea rows={3} value={form.consequencedescription} onChange={event => field('consequencedescription', event.target.value)} /></Label></div>
-            <div className="col-md-6"><Label text={t('Controls')}><Select multiple value={form.risk_controls.map(String)} onChange={event => setForm({ ...form, risk_controls: Array.from(event.target.selectedOptions, option => Number(option.value)) })}><Options items={config.controls} empty={false} /></Select></Label></div>
         </div></fieldset>
         <fieldset className="pm-form-section"><legend>{t('Current risk assessment')}</legend><div className="row">
             <div className="col-md-6"><Label text={t('Probability')}><Select value={form.probability_id} onChange={event => field('probability_id', event.target.value)}><Options items={config.probabilities} /></Select></Label></div>
@@ -244,121 +214,308 @@ export function RiskForm({ risk, project, actions = [], config, run, onSaved, on
     </form>;
 }
 
-export function Risks({ project, risks, actions, config, run }: { project: Project; risks: Risk[]; actions: Action[]; config: Configuration; run: Run }) {
-    const [editing, setEditing] = useState<Id | 'new' | null>(null);
-    const editable = !project.archived_at;
-    return <>
-        <Card><SectionTitle title={t('Risks')} action={editable && project.access.write && config.canCreateRisk && <Btn onClick={() => setEditing('new')}>{t('Add new risk')}</Btn>} />
-            {editing === 'new' && <div className="mt-3"><RiskForm project={project} actions={actions} config={config} run={run} onSaved={() => setEditing(null)} onCancel={() => setEditing(null)} /></div>}
-            {!risks.length && <p className="text-muted">{t('No risks')}</p>}
-        </Card>
-        {risks.map(risk => <Card key={risk.id} className={`pm-risk-card ${risk.assessed_at ? 'pm-risk-approved' : ''}`}>
-            <details className="pm-risk-accordion">
-            <summary className="pm-risk-header">
-            <div className="pm-risk-summary-content">
-            <SectionTitle title={risk.name} action={<div className="d-flex gap-2"><Badge tone={risk.assessed_at ? 'ok' : 'warn'}>{t(risk.assessed_at ? 'Approved' : 'Not assessed')}</Badge>{risk.risk_level && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${risk.risk_level.color} 25%, white)` }}>{risk.risk_level.name}</span>}</div>} />
-            <div className="text-muted small">RISK-{risk.id} · {nameOf(config.users, risk.riskowner_id)}{risk.assessed_at && ` · ${dateValue(risk.assessed_at)}`}</div>
-            <div className="d-flex flex-wrap gap-3 mt-2">
-                <span>{t('Probability')}: <strong>{nameOf(config.probabilities, risk.probability_id) || t('Not assessed')}</strong></span>
-                <span>{t('Consequence')}: <strong>{nameOf(config.consequences, risk.consequence_id) || t('Not assessed')}</strong></span>
-            </div>
-            </div>
-            <span className="pm-risk-expand"><Icon name="expand_more" /></span>
-            </summary>
-            <div className="pm-risk-body">
-            {editing === risk.id ? <RiskForm risk={risk} project={project} actions={actions} config={config} run={run} onSaved={() => setEditing(null)} onCancel={() => setEditing(null)} /> : <>
-                <section className="pm-risk-section"><h3>{t('Risk details')}</h3>
-                    <dl className="row mb-0">
-                        <div className="col-md-6"><dt>{t('Name')}</dt><dd>{risk.name}</dd></div>
-                        <div className="col-md-6"><dt>{t('Risk owner')}</dt><dd>{nameOf(config.users, risk.riskowner_id) || t('None')}</dd></div>
-                        <div className="col-md-6"><dt>{t('Risk scenario')}</dt><dd className="pm-risk-text">{risk.scenariodescription || t('None')}</dd></div>
-                        <div className="col-md-6"><dt>{t('Consequence description')}</dt><dd className="pm-risk-text">{risk.consequencedescription || t('None')}</dd></div>
-                        <div className="col-12"><dt>{t('Controls')}</dt><dd className="d-flex flex-wrap gap-2">{risk.risk_controls.length ? risk.risk_controls.map(control => <Badge key={control.id}>{control.name}</Badge>) : t('None')}</dd></div>
-                    </dl>
-                </section>
-                <section className="pm-risk-section"><h3>{t('Current risk assessment')}</h3>
-                    <dl className="row mb-0">
-                        <div className="col-md-6"><dt>{t('Probability')}</dt><dd>{nameOf(config.probabilities, risk.probability_id) || t('Not assessed')}</dd></div>
-                        <div className="col-md-6"><dt>{t('Consequence')}</dt><dd>{nameOf(config.consequences, risk.consequence_id) || t('Not assessed')}</dd></div>
-                    </dl>
-                </section>
-                {config.canReadActions && <section className="pm-risk-section"><h3>{t('Planned activities')}</h3>
-                    <ul className="pm-activity-list">{actions.filter(item => item.risks.some(link => link.id === risk.id)).map(item => <li className="pm-activity" key={item.id}>
-                        <div className="pm-activity-heading"><strong>{item.name}</strong><Badge tone={item.completed_at ? 'ok' : 'info'}>{t(item.completed_at ? 'Finished' : 'Planned')}</Badge></div>
-                        {item.description && <p className="pm-risk-text mb-2">{item.description}</p>}
-                        <div className="pm-activity-detail">{t('Responsible')}: {nameOf(config.users, item.responsible_user_id) || t('None')}{item.due && <> · {t('Due')}: {dateValue(item.due)}</>}</div>
-                    </li>)}</ul>
-                    {!actions.some(item => item.risks.some(link => link.id === risk.id)) && <p className="text-muted mb-0">{t('No actions')}</p>}
-                </section>}
-                <section className="pm-risk-section"><h3>{t('Notes')}</h3><p className="pm-risk-text mb-0">{risk.note || t('None')}</p></section>
-                <div className="pm-risk-footer d-flex flex-wrap gap-2">
-                    {editable && risk.access.update && !risk.assessed_at && <Btn variant="outline" onClick={() => setEditing(risk.id)}>{t('Edit')}</Btn>}
-                    {editable && risk.access.update && !risk.assessed_at && risk.riskowner_id === config.currentUserId && <Btn disabled={!risk.probability_id || !risk.consequence_id} onClick={() => confirmAction('Are you sure that you want to approve this risk?', () => { void run(() => action('ProjectRisk', risk.id, 'approve')); }, 'Approve risk')}>{t('Approve')}</Btn>}
-                    {editable && risk.access.update && risk.assessed_at && <Btn variant="outline" onClick={() => confirmAction('Are you sure that you want to reassess this risk? The risk will be reopened for assessment.', () => { void run(() => action('ProjectRisk', risk.id, 'replace')); }, 'Reassess risk')}>{t('Reassess risk')}</Btn>}
-                    {editable && risk.access.delete && <Btn variant="ghost" onClick={() => confirmAction('Are you sure that you want to delete this risk?', () => { void run(() => remove('ProjectRisk', risk.id)); }, 'Delete risk')}>{t('Delete')}</Btn>}
-                </div>
-            </>}
-            </div>
-            </details>
-        </Card>)}
-    </>;
+function RiskAssessmentMatrix({ risk, config }: { risk: Risk; config: Configuration }) {
+    return <div style={{ maxWidth: 240 }}><RiskMatrix probabilities={config.probabilities} consequences={config.consequences}
+        selected={risk.probability_id !== null && risk.consequence_id !== null
+            ? { probabilityId: risk.probability_id, consequenceId: risk.consequence_id } : null}
+        cells={config.riskMappings.map(level => ({ probabilityId: level.probability_level_id, consequenceId: level.consequence_level_id, level: level.name, color: level.color }))} /></div>;
 }
 
-export function TeamForm({ project, config, run, onSaved, onCancel }: {
-    project: Project; config: Configuration; run: Run; onSaved: () => void; onCancel: () => void;
+function RiskTreatmentActivities({ risk, risks, project, actions, config, run }: {
+    risk: Risk; risks: Risk[]; project: Project; actions: Action[]; config: Configuration; run: Run;
 }) {
-    const [participants, setParticipants] = useState<Participant[]>(project.users.filter(user => user.id !== project.responsible_user_id));
-    const availableUsers = config.users.filter(user => user.enabled && user.id !== project.responsible_user_id && !participants.some(member => member.id === user.id));
-    return <form onSubmit={async event => {
-        event.preventDefault();
-        if (await run(() => action('Project', project.id, 'updateparticipants', {
-            users: participants.map(({ id, readonly }) => ({ id, readonly })),
-        }))) onSaved();
-    }}>
-        <Label text={t('Participants')}><Select aria-label={`${t('Add')}: ${t('Participants')}`} value="" disabled={!availableUsers.length} onChange={event => {
-            const selected = availableUsers.find(user => user.id === Number(event.target.value));
-            if (selected) setParticipants(previous => previous.some(user => user.id === selected.id) ? previous : [...previous, { id: selected.id, name: selected.name, readonly: false }]);
-        }}>
-            <option value="">{t('Add')}</option>
-            <Options items={availableUsers} empty={false} />
-        </Select></Label>
-        <div className="table-responsive"><table className="table align-middle">
-            <thead><tr><th scope="col">{t('Name')}</th><th scope="col">{t('Access')}</th><th scope="col">{t('Actions')}</th></tr></thead>
-            <tbody>{participants.map(member => <tr key={member.id}><td>{member.name}</td><td>
-                <Select aria-label={`${t('Access')}: ${member.name}`} value={member.readonly ? 'read' : 'write'} onChange={event => setParticipants(previous => previous.map(user => user.id === member.id ? { ...user, readonly: event.target.value === 'read' } : user))}>
-                    <option value="write">{t('Read/write')}</option><option value="read">{t('Read only')}</option>
-                </Select>
-            </td><td><Btn variant="ghost" aria-label={`${t('Delete')}: ${member.name}`} onClick={() => setParticipants(previous => previous.filter(user => user.id !== member.id))}><Icon name="delete" />{t('Delete')}</Btn></td></tr>)}</tbody>
-        </table></div>
-        <div className="d-flex gap-2"><Btn type="submit">{t('Save')}</Btn><Btn variant="ghost" onClick={onCancel}>{t('Cancel')}</Btn></div>
-    </form>;
+    const linked = actions.filter(item => item.risks.some(link => link.id === risk.id));
+    const approvedRiskIds = new Set(risks.filter(item => item.assessed_at).map(item => item.id));
+    const hasApprovedRisk = (item: Action) => item.risks.some(link => approvedRiskIds.has(link.id));
+    const canCreate = !risk.assessed_at && !project.archived_at && project.access.write && !!config.canCreateAction;
+    const available = !risk.assessed_at && config.canReadActions && !project.archived_at && project.access.write
+        ? actions.filter(item => item.access.update && !item.risks.some(link => link.id === risk.id))
+        : [];
+    const [adding, setAdding] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [linking, setLinking] = useState(false);
+    const [linkError, setLinkError] = useState<string | null>(null);
+    const [selectedActivityIds, setSelectedActivityIds] = useState<number[]>([]);
+    const [unlinkTarget, setUnlinkTarget] = useState<Action | null>(null);
+    const [unlinking, setUnlinking] = useState(false);
+    const [unlinkError, setUnlinkError] = useState<string | null>(null);
+    const [form, setForm] = useState(() => activityValues(undefined, config.currentUserId));
+
+    const linkActivities = async () => {
+        const selected = available.filter(item => selectedActivityIds.includes(item.id) && !item.completed_at);
+        if (!selected.length || linking) return;
+
+        setLinking(true);
+        setLinkError(null);
+        try {
+            await runTableOperation(run, async () => {
+                for (const activity of selected) {
+                    const risks = Array.from(new Set([...activity.risks.map(item => item.id), risk.id]));
+                    await update('ProjectActivity', activity.id, { risks });
+                }
+            }, 'Could not save.');
+            setSelectedActivityIds([]);
+        } catch (error) {
+            setLinkError(errorMessage(error));
+        } finally {
+            setLinking(false);
+        }
+    };
+
+    const unlinkActivity = async (deleteActivity: boolean) => {
+        if (!unlinkTarget || unlinking) return;
+
+        setUnlinking(true);
+        setUnlinkError(null);
+        try {
+            await runTableOperation(run, () => deleteActivity
+                ? remove('ProjectActivity', unlinkTarget.id)
+                : update('ProjectActivity', unlinkTarget.id, {
+                    risks: unlinkTarget.risks.filter(item => item.id !== risk.id).map(item => item.id),
+                }), 'Could not save.');
+            setUnlinkTarget(null);
+        } catch (error) {
+            setUnlinkError(errorMessage(error));
+        } finally {
+            setUnlinking(false);
+        }
+    };
+
+    return <div>
+        {linked.length
+            ? <div className="d-flex flex-wrap align-items-start gap-2">{linked.map(item => <React.Fragment key={item.id}>
+                {!risk.assessed_at && project.access.write && item.access.update && <Popup
+                    title={t('Unlink activity')}
+                    trigger={<button type="button" className={`ls-badge ls-badge-${item.completed_at ? 'ok' : 'info'} gap-1 border-0 cursor-pointer`} aria-label={`${t('Unlink activity')}: ${item.name}`} title={t('Unlink activity')}><span>{item.name}</span><Trash2 className="h-3.5 w-3.5" /></button>}
+                    open={unlinkTarget?.id === item.id}
+                    onOpenChange={open => {
+                        if (!open && unlinking) return;
+                        setUnlinkTarget(open ? item : null);
+                        setUnlinkError(null);
+                    }}
+                >
+                    <p>{t('Should this activity also be deleted from the project?')}</p>
+                    {item.risks.length > 1 && <p className="text-muted">{t('Deleting this activity will also remove it from any other risks.')}</p>}
+                    {unlinkError && <p className="alert alert-danger" role="alert">{unlinkError}</p>}
+                    <div className="d-flex flex-wrap justify-content-end gap-2">
+                        <button type="button" className={btnOutline} disabled={unlinking} onClick={() => setUnlinkTarget(null)}>{t('Cancel')}</button>
+                        <button type="button" className={btnOutline} disabled={unlinking} onClick={() => { void unlinkActivity(false); }}>{t('Unlink only')}</button>
+                        {item.access.delete && !hasApprovedRisk(item) && <button type="button" className={`${btnOutline} text-destructive`} disabled={unlinking} onClick={() => { void unlinkActivity(true); }}>{t('Unlink and delete activity')}</button>}
+                    </div>
+                </Popup>}
+                {(risk.assessed_at || !project.access.write || !item.access.update) && <Badge tone={item.completed_at ? 'ok' : 'info'}>{item.name}</Badge>}
+            </React.Fragment>)}</div>
+            : null}
+        {available.length > 0 && <>
+            <Label text={t('Link existing activity')}>
+                <MultiSelect2 items={available.map(item => ({ ...item, disabled: !!item.completed_at }))} values={selectedActivityIds} onChange={setSelectedActivityIds} label={t('Link existing activity')} />
+            </Label>
+            <button type="button" className={`${btnOutline} me-2 mb-2`} disabled={linking || !available.some(item => selectedActivityIds.includes(item.id) && !item.completed_at)} onClick={() => { void linkActivities(); }}>
+                <Link2 className="h-4 w-4" />{t('Link selected activities')}
+            </button>
+        </>}
+        {linkError && <p className="alert alert-danger mt-2 mb-0" role="alert">{linkError}</p>}
+        {canCreate && <Popup
+            title={t('Add new activity')}
+            trigger={<button type="button" className={`${btnOutline} mt-2`} onClick={() => { setError(null); setAdding(true); }}><Plus className="h-4 w-4" />{t('Add new activity')}</button>}
+            open={adding}
+            onOpenChange={open => {
+                if (!open && saving) return;
+                setAdding(open);
+                if (!open) setError(null);
+            }}
+        >
+            <form onSubmit={async event => {
+                event.preventDefault();
+                if (!form.name.trim() || saving) return;
+                setSaving(true);
+                setError(null);
+                try {
+                    const payload = activityPayload(form, project.id);
+                    payload.risks = Array.from(new Set([...payload.risks, risk.id]));
+                    await runTableOperation(run, () => create('ProjectActivity', payload), 'Could not save.');
+                    setForm(activityValues(undefined, config.currentUserId));
+                    setAdding(false);
+                } catch (error) {
+                    setError(errorMessage(error));
+                } finally {
+                    setSaving(false);
+                }
+            }}>
+                <ActivityFields form={form} onChange={setForm} config={config} />
+                {error && <p className="alert alert-danger mt-2" role="alert">{error}</p>}
+                <div className="d-flex gap-2 mt-2">
+                    <button type="submit" className={btnPrimary} disabled={saving || !form.name.trim()}>{t(saving ? 'Saving…' : 'Save')}</button>
+                    <button type="button" className={btnOutline} disabled={saving} onClick={() => { setError(null); setAdding(false); }}>{t('Cancel')}</button>
+                </div>
+            </form>
+        </Popup>}
+    </div>;
 }
 
-export function Team({ project, config, run }: { project: Project; config: Configuration; run: Run }) {
-    const [editing, setEditing] = useState(false);
-    return <Card><SectionTitle title={t('Participants')} action={project.access.manageparticipants && !editing && <Btn variant="outline" onClick={() => setEditing(true)}>{t('Manage participants')}</Btn>} /><p className="text-muted">{t('Participants will be able to view the project and its related risks')}</p>
-        {editing ? <TeamForm project={project} config={config} run={run} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} /> :
-        <div className="table-responsive"><table className="table align-middle">
-            <thead><tr><th scope="col">{t('Name')}</th><th scope="col">{t('Role')}</th><th scope="col">{t('Access')}</th></tr></thead>
-            <tbody>
-                {project.responsible_user_id && <tr><td>{nameOf(config.users, project.responsible_user_id)}</td><td><Badge tone="info">{t('Responsible user')}</Badge></td><td>{t('Read/write')}</td></tr>}
-                {project.users.filter(user => user.id !== project.responsible_user_id).map(user => <tr key={user.id}><td>{user.name}</td><td><Badge>{t('Participant')}</Badge></td><td>{t(user.readonly ? 'Read only' : 'Read/write')}</td></tr>)}
-            </tbody>
-        </table></div>}
+export function Risks({ project, risks, actions, config, run }: { project: Project; risks: Risk[]; actions: Action[]; config: Configuration; run: Run }) {
+    const editable = !project.archived_at;
+    const assessmentSection = t('Assessment section');
+    const treatmentSection = t('Treatment section');
+    const save = async (item: Item, previous?: Risk) => {
+        const payload = {
+            name: String(item.name).trim(),
+            project_id: project.id,
+            riskowner_id: Number(item.riskowner_id) || null,
+            scenariodescription: item.scenario ? String(item.scenario).trim() : null,
+            consequencedescription: item.consequence ? String(item.consequence).trim() : null,
+            probability_id: Number(item.probability_id) || null,
+            consequence_id: Number(item.consequence_id) || null,
+            note: item.note ? String(item.note).trim() : null,
+        };
+        await runTableOperation(run, () => previous ? update('ProjectRisk', previous.id, payload) : create('ProjectRisk', payload), 'Could not save.');
+    };
+    return <Card><SectionTitle title={t('Risks')} />
+        <ProjectTable title={t('Risks')} rows={risks} searchKeys={['name', 'scenario']} titleKey="name" hideStatusMessage defaultView="master-detail"
+            formTabs={[t('Description'), assessmentSection, treatmentSection]}
+            viewModes={{ masterDetail: true, table: false, list: true }} crud={{
+                defaults: {
+                    name: '', scenario: '', consequence: project.users.some(user => user.id === project.responsible_user_id) ? String(project.responsible_user_id) : '',
+                    probability_id: '', consequence_id: '', note: '',
+                },
+                permissions: {
+                    create: editable && project.access.write && !!config.canCreateRisk,
+                    update: risk => editable && project.access.write && risk.access.update && !risk.assessed_at,
+                    delete: risk => editable && risk.access.delete,
+                },
+                onCreated: item => save(item),
+                onUpdated: (item, previous) => save(item, previous),
+                onDeleted: async risk => {
+                    await runTableOperation(run, () => remove('ProjectRisk', risk.id), 'Could not delete.');
+                },
+            }} columns={[
+                { key: 'description_section', label: t('Description'), value: () => '', form: 'none', tableHidden: true,
+                    fullWidth: true,
+                    render: risk => <div className="rounded-md border bg-background p-3"><dl className="row mb-0">
+                        <div className="col-md-6"><dt>{t('Risk scenario')}</dt><dd className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{risk.scenariodescription || t('None')}</dd></div>
+                        <div className="col-md-6"><dt>{t('Consequence description')}</dt><dd className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{risk.consequencedescription || t('None')}</dd></div>
+                    </dl></div> },
+                { key: 'assessment_section', label: assessmentSection, value: () => '', form: 'none', tableHidden: true,
+                    fullWidth: true,
+                    render: risk => <div className="rounded-md border bg-background p-3"><div className="row g-3 align-items-center">
+                        <dl className="col-md-5 row mb-0">
+                            <div className="col-sm-6"><dt>{t('Risk owner')}</dt><dd>{nameOf(config.users, risk.riskowner_id) || t('None')}</dd></div>
+                            <div className="col-sm-6"><dt>{t('Status')}</dt><dd>
+                                <span className="d-flex flex-wrap align-items-center gap-1">
+                                    <Badge tone={risk.assessed_at ? 'ok' : 'warn'}>{t(risk.assessed_at ? 'Approved' : 'Not assessed')}</Badge>
+                                    {risk.risk_level && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${risk.risk_level.color} 25%, white)` }}>{risk.risk_level.name}</span>}
+                                </span>
+                                {risk.assessed_at && <span className="d-block text-muted small">{dateValue(risk.assessed_at)}</span>}
+                            </dd></div>
+                            <div className="col-sm-6"><dt>{t('Probability')}</dt><dd>{nameOf(config.probabilities, risk.probability_id) || t('Not assessed')}</dd></div>
+                            <div className="col-sm-6"><dt>{t('Consequence')}</dt><dd>{nameOf(config.consequences, risk.consequence_id) || t('Not assessed')}</dd></div>
+                        </dl>
+                        <div className="col-md-7"><RiskAssessmentMatrix risk={risk} config={config} /></div>
+                        <div className="col-12 d-flex justify-content-end gap-2">
+                            {!!risk.assessed_at && risk.access.update && !project.archived_at
+                                && <button type="button" className={btnOutline} onClick={() => confirmAction('Are you sure that you want to reassess this risk? The risk will be reopened for assessment.', () => { void run(() => action('ProjectRisk', risk.id, 'replace')); }, 'Reassess risk')}><RotateCcw className="h-4 w-4" />{t('Reassess risk')}</button>}
+                        </div>
+                    </div></div> },
+                { key: 'treatment_section', label: treatmentSection, value: () => '', form: 'none', tableHidden: true,
+                    fullWidth: true,
+                    render: risk => {
+                        return <div className="rounded-md border bg-background p-3">
+                            <dl className="row g-3 mb-0">
+                                <div className="col-12"><dt>{t('Planned activities')}</dt><dd><RiskTreatmentActivities risk={risk} risks={risks} project={project} actions={actions} config={config} run={run} /></dd></div>
+                                <div className="col-12"><dt>{t('Note')}</dt><dd className="text-break rounded bg-light p-3 mb-0" style={{ whiteSpace: 'pre-wrap' }}>{risk.note || t('None')}</dd></div>
+                            </dl>
+                            {!risk.assessed_at && risk.access.update && risk.riskowner_id === config.currentUserId && risk.probability_id && risk.consequence_id && !project.archived_at
+                                && <div className="d-flex justify-content-end mt-3">
+                                    <button type="button" className={`${btnOutline} px-2 py-1 text-xs`} onClick={() => confirmAction('Are you sure that you want to approve this risk?', () => { void run(() => action('ProjectRisk', risk.id, 'approve')); }, 'Approve risk')}>
+                                        <Check className="h-4 w-4" />{t('Approve')}
+                                    </button>
+                                </div>}
+                        </div>;
+                    } },
+                { key: 'name', label: t('Name'), value: risk => risk.name, sortable: true, form: 'both', tab: t('Description'), required: true, maxLength: 255, pattern: '.*\\S.*',
+                    render: risk => <><span className="d-block">RISK-{risk.id}</span><strong>{risk.name}</strong></> },
+                { key: 'status', label: t('Status'), value: risk => t(risk.assessed_at ? 'Approved' : 'Not assessed'), form: 'none', listHidden: true,
+                    render: risk => <Badge tone={risk.assessed_at ? 'ok' : 'warn'}>{t(risk.assessed_at ? 'Approved' : 'Not assessed')}</Badge> },
+                { key: 'scenario', label: t('Risk scenario'), value: risk => risk.scenariodescription, form: 'both', tab: t('Description'), listHidden: true, type: 'textarea', required: true,
+                    render: risk => <span className="text-break">{risk.scenariodescription || t('None')}</span> },
+                { key: 'consequence', label: t('Consequence description'), value: risk => risk.consequencedescription, form: 'both', tab: t('Description'), listHidden: true, type: 'textarea',
+                    render: risk => <span className="text-break">{risk.consequencedescription || t('None')}</span> },
+                { key: 'riskowner_id', label: t('Risk owner'), value: risk => String(risk.riskowner_id ?? ''), sortable: true, form: 'both', tab: assessmentSection, listHidden: true, type: 'select',
+                    options: [{ value: '', label: t('None') }, ...projectRiskOwners(project, config.users).map(user => ({
+                        value: String(user.id), label: user.name, disabled: user.disabled,
+                    }))],
+                    render: risk => nameOf(config.users, risk.riskowner_id) || t('None') },
+                { key: 'probability_id', label: t('Probability'), value: risk => String(risk.probability_id ?? ''), form: 'both', tab: assessmentSection, listHidden: true, type: 'select',
+                    options: [{ value: '', label: t('Not assessed') }, ...config.probabilities.map(level => ({ value: String(level.id), label: level.name }))],
+                    render: risk => nameOf(config.probabilities, risk.probability_id) || t('Not assessed') },
+                { key: 'consequence_id', label: t('Consequence'), value: risk => String(risk.consequence_id ?? ''), form: 'both', tab: assessmentSection, listHidden: true, type: 'select',
+                    options: [{ value: '', label: t('Not assessed') }, ...config.consequences.map(level => ({ value: String(level.id), label: level.name }))],
+                    render: risk => nameOf(config.consequences, risk.consequence_id) || t('Not assessed') },
+                { key: 'assessment', label: t('Current risk assessment'), tableHidden: true, listHidden: true, form: 'none',
+                    value: risk => `${nameOf(config.probabilities, risk.probability_id)} / ${nameOf(config.consequences, risk.consequence_id)}`,
+                    render: risk => <RiskAssessmentMatrix risk={risk} config={config} /> },
+                { key: 'linked_actions', label: t('Planned activities'), tableHidden: true, listHidden: true, form: 'none',
+                    value: risk => actions.filter(item => item.risks.some(link => link.id === risk.id)).map(item => item.name),
+                    render: risk => {
+                        const linked = actions.filter(item => item.risks.some(link => link.id === risk.id));
+                        return linked.length ? <div className="d-flex flex-wrap gap-1">{linked.map(item => <Badge key={item.id} tone={item.completed_at ? 'ok' : 'info'}>{item.name}</Badge>)}</div> : t('None');
+                    } },
+                { key: 'note', label: t('Note'), value: risk => risk.note, form: 'both', tab: treatmentSection, listHidden: true, type: 'textarea',
+                    render: risk => <span className="text-break">{risk.note || t('None')}</span> },
+            ]} />
     </Card>;
 }
 
-export function Settings({ project, config, run }: { project: Project; config: Configuration; run: Run }) {
-    const [editing, setEditing] = useState(false);
-    return <>
-        <Card><SectionTitle title={t('Project settings')} action={project.access.update && !editing && <Btn variant="outline" onClick={() => setEditing(true)}>{t('Edit')}</Btn>} />
-            {editing ? <ProjectForm project={project} config={config} run={run} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} /> : <ProjectDetails project={project} config={config} />}
-        </Card>
-        <Card><SectionTitle title={t('Actions')} /><div className="d-flex flex-wrap gap-2">
-            {project.access.update && <>
-                <Btn variant={project.archived_at ? 'outline' : 'warning'} onClick={() => confirmAction(project.archived_at ? 'By unarchiving this project, risk management will be continued.' : 'By archiving this project, you claim that no more risk management is to be done regarding this project. Risks will not be re-opened for assessment.', () => { void run(() => action('Project', project.id, project.archived_at ? 'unarchive' : 'archive')); }, project.archived_at ? 'Unarchive project' : 'Archive project')}>{t(project.archived_at ? 'Unarchive project' : 'Archive project')}</Btn>
-                {<Btn variant="danger" disabled={null == project.archived_at} onClick={() => confirmAction('The risks related to the project will also be deleted', () => { void run(() => remove('Project', project.id)); }, 'Delete project')}>{t('Delete project')}</Btn>}
-            </>}
-        </div></Card>
-    </>;
+export function Team({ project, config, run }: { project: Project; config: Configuration; run: Run }) {
+    const participants = project.users.map(user => ({ ...user, responsible: user.id === project.responsible_user_id }));
+    const participantOptions = config.users
+        .filter(user => user.enabled && !project.users.some(member => member.id === user.id))
+        .map(user => ({ value: String(user.id), label: user.name }));
+    const replaceParticipants = (next: { id: number; readonly: boolean }[]) => action('Project', project.id, 'updateparticipants', {
+        users: next.filter(user => user.id !== project.responsible_user_id).map(({ id, readonly }) => ({ id, readonly })),
+    });
+
+    return <Card><SectionTitle title={t('Participants')} /><p className="text-muted">{t('Participants will be able to view the project and its related risks')}</p>
+        <ProjectTable title={t('Participants')} rows={participants} searchKeys={['name']} crud={project.access.manageparticipants ? {
+            defaults: { user_id: '' },
+            permissions: {
+                create: true,
+                update: user => !user.responsible,
+                delete: user => !user.responsible,
+            },
+            onCreated: async item => {
+                const user = config.users.find(candidate => candidate.id === Number(item.user_id));
+                if (!user || !user.enabled || participants.some(participant => participant.id === user.id))
+                    throw new Error(t('Please select a participant'));
+                await runTableOperation(run, () => replaceParticipants([
+                    ...participants.map(({ id, readonly }) => ({ id, readonly })),
+                    { id: user.id, readonly: false },
+                ]), 'Could not save.');
+            },
+            onUpdated: async (item, previous) => {
+                if (previous.responsible || !participants.some(user => user.id === previous.id))
+                    throw new Error(t('The responsible user cannot be changed here'));
+                await runTableOperation(run, () => replaceParticipants(participants.map(user => ({
+                    id: user.id,
+                    readonly: user.id === previous.id ? item.readonly === 'true' : user.readonly,
+                }))), 'Could not save.');
+            },
+            onDeleted: async user => {
+                if (user.responsible)
+                    throw new Error(t('The responsible user cannot be changed here'));
+                await runTableOperation(run, () => replaceParticipants(
+                    participants.filter(participant => participant.id !== user.id).map(({ id, readonly }) => ({ id, readonly })),
+                ), 'Could not save.');
+            },
+        } : undefined} columns={[
+            { key: 'name', label: t('Name'), value: user => user.name, sortable: true, form: 'none' },
+            { key: 'role', label: t('Role'), value: user => t(user.responsible ? 'Responsible user' : 'Participant'), render: user => <Badge tone={user.responsible ? 'info' : undefined}>{t(user.responsible ? 'Responsible user' : 'Participant')}</Badge>, form: 'none' },
+            { key: 'user_id', label: t('Participant'), value: () => '', form: 'create', type: 'select', options: participantOptions, required: true, listHidden: true, tableHidden: true },
+            { key: 'readonly', label: t('Access'), value: user => String(user.readonly), form: 'edit', type: 'select', options: [
+                { value: 'false', label: t('Read/write') },
+                { value: 'true', label: t('Read only') },
+            ], render: user => t(user.readonly ? 'Read only' : 'Read/write') },
+        ]} />
+    </Card>;
 }

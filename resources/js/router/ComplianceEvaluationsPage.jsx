@@ -56,7 +56,7 @@ export function Component() {
     const access = useRouteLoaderData("app-root");
     const { id } = useParams();
     const navigate = useNavigate();
-    const pageAccess = access?.pages?.complianceevaluations;
+    const evaluationAccess = access?.models?.complianceEvaluation;
     const [catalog, setCatalog] = useState(null);
     const [programScopes, setProgramScopes] = useState(null);
     const catalogRef = useRef(null);
@@ -72,7 +72,7 @@ export function Component() {
         return current;
     };
 
-    if (!pageAccess?.canView) {
+    if (!evaluationAccess?.viewAny) {
         return (
             <ErrorPage
                 errorType="pageLoadError"
@@ -238,9 +238,9 @@ export function Component() {
             initialView={id ? "detail" : "overview"}
             initialAuditId={id}
             persistToLocalStorage={false}
-            canEdit={pageAccess.canCreate}
-            canCreateFinding={pageAccess.canCreateFinding}
-            findingsEnabled={pageAccess.findingsEnabled}
+            canEdit={evaluationAccess.create}
+            canCreateFinding={access.models.complianceEvaluationFinding?.create === true}
+            findingsEnabled={access.modules.finding}
             onCreateAudit={createAudit}
             onDeleteAudit={deleteAudit}
             onSetAuditState={async (auditId, patch) => {

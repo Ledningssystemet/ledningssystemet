@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Validator;
-use Ledningssystemet\Ledningssystemet\Models\Concerns\DefersRelationAttributeSync;
 use Ledningssystemet\Ledningssystemet\Traits\HasCustomProperties;
 use Ledningssystemet\Ledningssystemet\Traits\HasMessages;
 use Ledningssystemet\Ledningssystemet\Traits\HasNotifications;
@@ -15,7 +14,7 @@ use Ledningssystemet\Ledningssystemet\Traits\HasTags;
 
 class ProjectRisk extends Model
 {
-    use DefersRelationAttributeSync, HasCustomProperties, HasMessages, HasNotifications, HasTags;
+    use HasCustomProperties, HasMessages, HasNotifications, HasTags;
 
     private bool $initializingFromTemplate = false;
 
@@ -23,7 +22,6 @@ class ProjectRisk extends Model
         'access',
         'status',
         'updatedts',
-        'risk_controls',
         'created_at_pretty',
         'name_pretty',
         'scenariodescription_pretty',
@@ -47,7 +45,6 @@ class ProjectRisk extends Model
         'consequence_id',
         'status',
         'updatedts',
-        'risk_controls',
         'note',
         'post_probability_id',
         'post_consequence_id',
@@ -67,7 +64,6 @@ class ProjectRisk extends Model
         'riskowner_id',
         'probability_id',
         'consequence_id',
-        'risk_controls',
         'note',
         'post_probability_id',
         'post_consequence_id',
@@ -224,25 +220,6 @@ class ProjectRisk extends Model
         return $this->consequencedescription;
     }
 
-    public function getRiskControlsAttribute(): array
-    {
-        return $this->int_controls
-            ->map(fn (Control $control): array => ['id' => $control->id, 'name' => $control->name])
-            ->all();
-    }
-
-    public function setRiskControlsAttribute($value): void
-    {
-        Validator::make(['risk_controls' => $value], [
-            'risk_controls' => 'array',
-            'risk_controls.*' => 'integer|distinct|exists:controls,id',
-        ])->validate();
-        $this->syncRelationAttribute('riskcontrols', function (self $model) use ($value): void {
-            $model->int_controls()->sync($value);
-            $model->unsetRelation('int_controls');
-        });
-    }
-
     public function getTagsAttribute()
     {
         return $this->tags()->get();
@@ -291,11 +268,6 @@ class ProjectRisk extends Model
     public function int_activities(): BelongsToMany
     {
         return $this->belongsToMany(ProjectActivity::class, 'project_risk_project_activities', 'project_risk_id', 'project_activity_id')->distinct();
-    }
-
-    public function int_controls(): BelongsToMany
-    {
-        return $this->belongsToMany(Control::class, 'project_risk_controls', 'project_risk_id', 'control_id')->distinct();
     }
 
     public function int_probability(): BelongsTo

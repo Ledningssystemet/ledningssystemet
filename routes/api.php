@@ -1,6 +1,7 @@
 <?php
 
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\AssessmentSettingsController;
+use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\Auth\PermissionViewController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\DataProcessingTableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\DocumentManagementTableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\LegacyTableController;
@@ -225,28 +226,8 @@ Route::prefix('v1/documentcontroller')->group(function () {
 });
 
 /* Get the current user permissions - used for react frontend applications in order to display available permissions */
-Route::get('/v1/permissions', function () {
-   return response()->json([
-      'permissions' => auth()->user()->getAllPermissions()->pluck('name')->values(),
-      'currentUserId' => auth()->id(),
-      'pages' => [
-         'projects' => [
-            'canView' => Gate::allows('viewAny', \Ledningssystemet\Ledningssystemet\Models\Project::class),
-            'canCreate' => Gate::allows('create', \Ledningssystemet\Ledningssystemet\Models\Project::class),
-         ],
-         'ghgcalculator' => [
-            'enabled' => \Ledningssystemet\Ledningssystemet\Support\Modules::active('processes'),
-            'canView' => Gate::allows('index', \Ledningssystemet\Ledningssystemet\Models\GhgFactor::class),
-         ],
-         'complianceevaluations' => [
-            'canView' => Gate::allows('viewAny', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class),
-            'canCreate' => Gate::allows('create', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation::class),
-            'canCreateFinding' => Gate::allows('create', \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluationFinding::class),
-            'findingsEnabled' => \Ledningssystemet\Ledningssystemet\Support\Modules::active('finding'),
-         ],
-      ],
-   ]);
-})->middleware(NoStore::class)->name('api.v1.permissions.index');
+Route::get('/v1/permissions', PermissionViewController::class)
+   ->middleware(NoStore::class)->name('api.v1.permissions.index');
 
 /* Impersonation routes */
 Route::prefix('v1/impersonation')->group(function () {

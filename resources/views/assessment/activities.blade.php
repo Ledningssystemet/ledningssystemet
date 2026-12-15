@@ -56,13 +56,13 @@ $(function() {
             create: true,
             edit: true,
             list: true,
-            required: true,
             listClass: 'd-inline-block col-4',
             defaultValue: {{ auth()->user()->id  }},
             options: [
-                  @foreach(Ledningssystemet\Ledningssystemet\Models\User::where('enabled', true)->get()->each->setAppends([]) as $obj)
+               { Value: null, DisplayText: '{{ __("None assigned") }}' },
+                  @foreach(Ledningssystemet\Ledningssystemet\Models\User::orderBy('name')->get()->each->setAppends([]) as $obj)
                {
-                  Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp },
+                  Value: {{$obj->id}}, DisplayText: @php echo(json_encode($obj->name)); @endphp, Disabled: @php echo(!$obj->enabled ? 'true' : 'false'); @endphp },
                @endforeach
             ]
          },
