@@ -36,6 +36,34 @@ class ProjectActivity extends Model
         return $plural ? __('Project activities') : __('Project activity');
     }
 
+    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
+    {
+        $retval = [];
+
+        // If a department is specified, return an empty array as activities are not department-specific
+        if (null !== $department) {
+            return $retval;
+        }
+
+        // If no user is selected, then we cannot derive activities where the user is responsible
+        if (null === $user) {
+            return $retval;
+        }
+
+        $query = self::query()->where('responsible_user_id', $user->id);
+
+        // Calculate the number of activities that have the (optional) due date being passed but the activity is not yet completed
+        $count = $query->whereNotNull('due')
+                       ->where('due', '<', date("Y-m-d"))
+                       ->whereNull('completed_at')
+                       ->count();
+        if ($count) {
+            $retval[] = ['level' => 'danger', 'count' => $count, 'text' => self::getPrettyName($count > 1).' '.__("overdue"), 'url' => url()->query('/app/projects')];
+        }
+
+        return $retval;
+    }
+
     public static function createFromProjectTemplate(Project $project, ProjectTypeActivity $template): self
     {
         if (! $project->wasRecentlyCreated || $project->project_type_id != $template->project_type_id) {

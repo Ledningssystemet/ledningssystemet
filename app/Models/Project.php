@@ -33,7 +33,27 @@ class Project extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
-      return [];
+      $retval = [];
+
+      // If a department is specified, return an empty array as projects are not department-specific
+      if(null !== $department)
+         return $retval;
+
+      // If no user is selected, then we cannot derive projects where the user is a member
+      if(null === $user)
+         return $retval;
+
+      $query = self::query()->where('responsible_user_id', $user->id);
+
+      // Calculate the number of projects that have the (optional) end_date being passed but the project is not yet archived
+      $count = $query->whereNotNull('end_date')
+                           ->where('end_date', '<', date("Y-m-d"))
+                           ->whereNull('archived_at')
+                           ->count();
+      if($count)
+         $retval[] = ['level' => 'warning', 'count' => $count, 'text' => self::getPrettyName($count > 1).' '.__("overdue"), 'url' => url()->query('/app/projects')];
+
+      return $retval;
    }
 
    /**
