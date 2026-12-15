@@ -58,7 +58,8 @@ type Select2Select = {
     select2: (options?: { width: string; minimumResultsForSearch?: number; containerCssClass?: string; dropdownCssClass?: string } | 'destroy') => Select2Select;
     on: (eventName: string, callback: () => void) => Select2Select;
     off: (eventName: string) => Select2Select;
-    val: (values?: string[]) => string[] | Select2Select | null;
+    val(): string[] | null;
+    val(values: string[]): Select2Select;
     trigger: (eventName: string) => Select2Select;
 };
 type JQueryWindow = Window & { $?: (element: HTMLSelectElement) => Select2Select };
