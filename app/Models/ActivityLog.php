@@ -40,12 +40,33 @@ class ActivityLog extends Activity
       'attribute_changes' => 'array',
    ];
 
+   public function getModelValidationData(): array
+   {
+      return $this->getAttributes();
+   }
+
+   public function getValidationRules(): array
+   {
+      return ['description' => 'required|string'];
+   }
+
    public static function getPrettyName($plural = false)
    {
       return $plural ? __('Object histories') : __('Object history');
    }
 
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
    {
       return [];
    }

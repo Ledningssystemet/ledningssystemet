@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Ledningssystemet\Ledningssystemet\Models\User;
 use Laravel\Pennant\Feature;
 use Laravel\Pennant\PennantServiceProvider;
+use Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry;
 use Ledningssystemet\Ledningssystemet\Support\Modules;
 use Ledningssystemet\Ledningssystemet\Support\SystemSettings;
 
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     */
    public function register()
    {
+      $this->app->singleton(HookRegistry::class);
       $this->app->register(FortifyServiceProvider::class);
       $this->app->register(PennantServiceProvider::class);
       config(['pennant.stores.ledningssystemet' => [
@@ -105,13 +107,16 @@ class AppServiceProvider extends ServiceProvider
          }
       });
 
-      // Centralized model validation to avoid repeating identical saving hooks.
-      Model::saving(function ($model) {
-         if (!method_exists($model, 'getValidationRules')) {
+      Event::listen('eloquent.saving: *', function (string $eventName, array $payload): void {
+         $model = $payload[0] ?? null;
+         if (!$model instanceof Model || !method_exists($model, 'getValidationRules') || !is_callable([$model, 'getValidationRules'])) {
             return;
          }
 
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
+         $data = method_exists($model, 'getModelValidationData') && is_callable([$model, 'getModelValidationData'])
+            ? $model->getModelValidationData()
+            : $model->toArray();
+         Validator::make($data, $model->getValidationRules())->validate();
       });
 
       Event::listen('eloquent.created: *', function (string $eventName, array $payload) {

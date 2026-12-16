@@ -27,6 +27,17 @@ class IntegrityClass extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
 
       return $retval;
@@ -137,6 +148,7 @@ class IntegrityClass extends Model
    {
       return [
          'name' => ['required', Rule::unique('integrity_classes')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric'
       ];
    }
@@ -189,4 +201,3 @@ class IntegrityClass extends Model
       return [];
    } 
 }
-

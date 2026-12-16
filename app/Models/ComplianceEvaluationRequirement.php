@@ -27,6 +27,17 @@ class ComplianceEvaluationRequirement extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
 
       return $retval;
@@ -47,6 +58,10 @@ class ComplianceEvaluationRequirement extends Model
    public static function boot()
    {
       parent::boot();
+
+      static::saving(function ($model) {
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+      });
 
       // Prevent updating of finished evaluations
       static::updating(function ($model) {
@@ -86,6 +101,15 @@ class ComplianceEvaluationRequirement extends Model
 
    
    public function getStatusAttribute()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
    {
       if($this->getNccountAttribute() > 0 || $this->getObscountAttribute() > 0)
          return ['icon' => 'report', 'level' => 'info', 'text' => ''];
@@ -245,6 +269,11 @@ class ComplianceEvaluationRequirement extends Model
    public function getValidationRules()
    {
       return [
+         'compliance_evaluation_id' => 'required|exists:compliance_evaluations,id',
+         'requirement_id' => 'required|exists:requirements,id',
+         'cers_id' => 'required|exists:compliance_evaluation_requirement_source,id',
+         'name' => 'required|string',
+         'reference' => 'required|string',
       ];
    }
    

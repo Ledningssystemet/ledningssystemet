@@ -49,7 +49,10 @@ class User extends Authenticatable
       parent::boot();
 
       static::saving(function ($model) {
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
+         if (!$model->exists)
+            $model->password = bcrypt(bcrypt(date("YmdHis")));
+
+         Validator::make($model->getModelValidationData(), $model->getValidationRules())->validate();
          
          // Ensure that we do not create a circular manager structure if manually editing
          if(($model->manager_user_id) && (null != auth()->user()))
@@ -58,9 +61,6 @@ class User extends Authenticatable
             if(!array_key_exists($model->manager_user_id, $potentialManagers))
                abort(400, __("You have selected a manager which is not valid. This would cause a loop in the organizational structure"));
          }
-      });
-static::creating(function ($model) {
-                  $model->password = bcrypt(bcrypt(date("YmdHis")));
       });
 
    }
@@ -143,6 +143,15 @@ static::creating(function ($model) {
 
    
    public function getStatusAttribute()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
    {
       if(!$this->enabled)
          return ['icon' => 'account_circle_off', 'level' => 'warning', 'text' => __('Deactivated user')];
@@ -497,11 +506,17 @@ static::creating(function ($model) {
     *
     * @var array<int, string>
     */
+   public function getModelValidationData(): array
+   {
+      return array_merge($this->toArray(), ['password' => $this->password]);
+   }
+
    public function getValidationRules()
    {
       return [
          'name' => ['required'],
          'email' => ['required', 'email', Rule::unique('users')->ignore($this->id)],
+         'password' => ['required', 'string'],
          'manager_user_id' => 'nullable|exists:users,id',
       ];
    }
@@ -871,6 +886,10 @@ static::creating(function ($model) {
     */
    public function resetpasssword()
    {
+      // Ensure this is valid and enabled user before sending password reset link
+      if(!$this || !$this->enabled || $this->id < 1)
+         abort(400);
+
       \Illuminate\Support\Facades\Log::info('Password reset requested for '.$this->email.' using mailer '.config('mail.default'));
       $status = \Illuminate\Support\Facades\Password::broker()->sendResetLink(['email' => $this->email]);
 

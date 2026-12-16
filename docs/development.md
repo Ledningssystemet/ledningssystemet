@@ -103,6 +103,11 @@ on narrow screens where the table can scroll horizontally.
 For project meetings, verify each agenda item has a save action, saving a new or
 existing meeting keeps the editor open, repeated saves use the latest revision,
 and success or failure is reported without closing the meeting.
+Verify meeting PDF downloads include formatted agenda notes and linked
+activities, work for permitted readers and are denied to users without meeting
+access. Verify completed meetings can be deleted by project writers, deletion
+also removes mentions, and deletion remains blocked for archived projects and
+users without write access.
 For project risks, search and open entries in each table view, then create,
 edit, approve, reassess and delete as permitted. Verify the selected risk
 matrix cell, probability/consequence labels, unassessed risks, linked activities
@@ -154,6 +159,46 @@ and near viewport edges. Check selecting, deselecting and clearing options.
 For shared React select fields, verify the search field filters matching options,
 selection still updates controlled values and form submissions, and disabled
 options remain unavailable.
+For shared table textarea fields, verify entered line breaks remain visible in
+table cells and item details, while long lines wrap within the available width.
+For the document library, verify that `/app/documentlibrary` lists documents
+through CRUD for readers, assigned responsible users and users with
+broader document permissions, and verify search by both name and description.
+Opening a document should navigate to the dedicated editor page
+`/app/documentlibrary/{documentId}` without rendering the library table, and a
+direct URL to that page should load the document and its versions. The library
+table should not query `DocumentVersion`; verify a pending approval is shown in
+the document status and is handled in the editor.
+The back action should return to the list and clear editor/action errors that
+are no longer relevant. Exercise internal-document creation,
+file upload and replacement through the shared table create/edit dialogs,
+metadata editing and deletion. Confirm the
+document-type selector shows a required file field
+only for uploaded files, and switching back to internal document clears that
+selection. Confirm that opening a published
+document never creates a draft automatically; the explicit create-draft action
+creates one copy of the latest published version and cannot create duplicates.
+Verify that version metadata is loaded only after opening a document, and that
+the editor does not offer another create-draft action when a draft exists.
+Verify users authorized to update a document can create drafts, while readers and
+approvers without update access cannot. Verify editor save, preview, finish,
+approval, rejection, withdrawal of a pending approval request by the responsible
+user, draft deletion and PDF download with permitted and denied users. Confirm
+withdrawal returns the latest unfinished version to an editable draft, and that
+approvers, approved versions and non-latest versions cannot be withdrawn.
+Check document-version PDF output in Swedish and English, including headings,
+formatted paragraphs, nested lists, checklists, draft/version metadata, author
+and approver labels, and the localized footer.
+Verify changing the approver is saved with the draft and remains selected after
+reloading the document. Verify unrelated versions remain inaccessible.
+Also check compatibility redirects from the old library and editor URLs,
+browser back/forward navigation, and
+consumption of the app entry point from a Composer/npm host application.
+For `/api/v1/systemroles`, verify unauthenticated requests are denied, all
+authenticated users receive role option lists, `documentpublishers` includes
+permission holders and superadmins, and `riskowners` reflects access groups
+with risk levels; confirm these lists never authorize writes by themselves.
+
 For compliance evaluations, verify that requirement-source rows can be selected
 from anywhere in the row, the checked state remains visible, and the edit dialog
 does not leave excess blank space below its save button.

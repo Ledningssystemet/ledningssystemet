@@ -28,6 +28,17 @@ class Competence extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       if(\Ledningssystemet\Ledningssystemet\Support\Modules::inactive('staff'))
          return [];
 
@@ -321,8 +332,7 @@ class Competence extends Model
    public function getValidationRules()
    {
       return [
-         'name' => ['sometimes',Rule::unique('qualifications')->ignore($this->id) ],
-         'expires' => 'sometimes|boolean',
+         'name' => ['required', Rule::unique('competences')->ignore($this->id)],
          'user_id' => 'sometimes|exists:users,id',
       ];
    }

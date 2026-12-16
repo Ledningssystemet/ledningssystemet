@@ -7,13 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Ledningssystemet\Ledningssystemet\Support\MeetingDocument;
+use Ledningssystemet\Ledningssystemet\Support\PdfRenderer;
 use Ledningssystemet\Ledningssystemet\Support\ProjectMeetingAgenda;
 
 class ProjectMeeting extends Model
 {
+    public $actions = ['downloadPdf'];
+
     protected ?bool $includeFollowUp = null;
 
     protected ?int $followUpMeetingId = null;
@@ -146,11 +151,30 @@ class ProjectMeeting extends Model
         return DB::transaction(function () {
             $project = Project::whereKey($this->project_id)->lockForUpdate()->firstOrFail();
             abort_unless(auth()->user() && $project->canWrite(auth()->user()), 403);
-            $current = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
-            abort_if($current->completed_at || $project->archived_at, 422, __('The meeting is completed and locked'));
+            self::whereKey($this->id)->lockForUpdate()->firstOrFail();
+            abort_if($project->archived_at, 422, __('You cannot modify meetings for an archived project'));
 
             return parent::delete();
         });
+    }
+
+    public function downloadPdf()
+    {
+        Gate::authorize('view', $this);
+
+        $activityIds = collect($this->agenda)->flatMap(fn (array $section) => $section['activity_ids'])->unique();
+        $activities = ProjectActivity::where('project_id', $this->project_id)
+            ->whereIn('id', $activityIds)
+            ->get()
+            ->keyBy('id');
+        $agendaHtml = MeetingDocument::renderAgenda($this->agenda);
+        $project = $this->int_project;
+        $content = PdfRenderer::render('pdf.project-meeting-pdf', compact('activities', 'agendaHtml', 'project') + ['meeting' => $this]);
+
+        return response($content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.(Str::slug($this->name) ?: 'meeting').'.pdf"',
+        ]);
     }
 
     public function getAccessAttribute(): ?array
@@ -159,9 +183,14 @@ class ProjectMeeting extends Model
         if (! $user) {
             return null;
         }
-        $write = ! $this->completed_at && $this->int_project && ! $this->int_project->archived_at && $this->int_project->canWrite($user);
+        $project = $this->int_project;
+        $canWrite = $project && ! $project->archived_at && $project->canWrite($user);
 
-        return ['read' => $user->can('view', $this), 'update' => (bool) $write, 'delete' => (bool) $write];
+        return [
+            'read' => $user->can('view', $this),
+            'update' => (bool) ($canWrite && ! $this->completed_at),
+            'delete' => (bool) $canWrite,
+        ];
     }
 
     public function scopeVisibleTo(Builder $query, User $user): Builder

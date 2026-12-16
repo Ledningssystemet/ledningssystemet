@@ -3,7 +3,7 @@ import axios from 'axios';
 import { action, collection, confirmAction, create, errorMessage, item, remove, t, todayDate, update, type Action, type Configuration, type Meeting, type MeetingAgendaPreview, type MeetingMention, type Option, type Project, type ProjectMeetingLink } from './api';
 import { MeetingAgenda, newAgendaItem } from './MeetingAgenda';
 import { ActivityFields, activityPayload, activityValues } from './ActionPlanPicker';
-import { Badge, Btn, Card, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { Badge, Btn, Card, Icon, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
 import { ProjectTable } from './ProjectTable';
 
 type MeetingValues = Pick<Meeting, 'name' | 'date' | 'location' | 'agenda'>;
@@ -314,7 +314,8 @@ export function Meetings({ project, config, onDirty, onActivityChanged, initialL
                         { key: 'date', label: t('Date'), value: meeting => meeting.date, sortable: true },
                         { key: 'location', label: t('Location'), value: meeting => meeting.location },
                         { key: 'status', label: t('Status'), value: meeting => t(meeting.completed_at ? 'Finished' : 'Planned'), render: meeting => <Badge tone={meeting.completed_at ? 'ok' : 'info'}>{t(meeting.completed_at ? 'Finished' : 'Planned')}</Badge> },
-                        { key: 'actions', label: t('Actions'), value: () => '', render: meeting => <div className="d-flex gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
+                        { key: 'actions', label: t('Actions'), value: () => '', render: meeting => <div className="d-flex flex-wrap gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
+                            <Btn variant="outline" onClick={() => { window.open(`/api/v1/crud/ProjectMeeting/${meeting.id}/downloadPdf`, '_blank', 'noopener'); }}><Icon name="download" />{t('Download PDF')}</Btn>
                             {meeting.access.delete && <Btn variant="ghost" onClick={() => confirmAction('Delete this meeting and its mentions?', () => { void run(() => remove('ProjectMeeting', meeting.id)); }, 'Delete meeting')}>{t('Delete')}</Btn>}
                         </div> },
                     ]} />

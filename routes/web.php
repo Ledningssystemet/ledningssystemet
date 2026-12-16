@@ -101,7 +101,9 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       });
       Route::get('/user/activities', function() { return view('assessment.activities'); }); // Display activities
       Route::get('/user/controlactions', function() { return view('user.controlactions'); }); // Display actions
-      Route::get('/user/documents', function() { return view('user.documents'); }); // Display actions
+      Route::get('/user/documents', function() {
+         return redirect()->to(url()->query('/app/documentlibrary', request()->query()));
+      });
 
       /**
       * Inventory routes
@@ -178,7 +180,9 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       /**
       * Management routes
       */
-      Route::get('/documents/documentlibrary', function() { return view('documents.documentlibrary'); }); // Display document library
+      Route::get('/documents/documentlibrary', function() {
+         return redirect()->to(url()->query('/app/documentlibrary', request()->query()));
+      });
 
       /**
        * Application settings routes
@@ -210,53 +214,18 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       }
 
       Route::get('/management/documenteditor/{id}', function ($id) {
-         return redirect()->to(url()->query('/documents/documenteditor/'.$id, request()->query()));
+         return redirect()->to(url()->query('/app/documentlibrary/'.$id, request()->query()));
       });
       Route::get('/management/documentlibrary', function () {
-         return redirect()->to(url()->query('/documents/documentlibrary', request()->query()));
+         return redirect()->to(url()->query('/app/documentlibrary', request()->query()));
       });
       Route::get('/management/activities', function () {
          return redirect()->to(url()->query('/assessment/activities', request()->query()));
       });
 
-      Route::get('/documents/documenteditor/{id}', function($id) {
-         $libraryDocument = \Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('id', $id)->firstOrFail();
-
-         // Ensure correct contenttype
-         if('ledningssystemet/document' != $libraryDocument->contenttype)
-            abort(404);
-
-         // Get document version
-         $version = \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::where('library_document_id', $libraryDocument->id)->orderBy('major_version', 'desc')->orderBy('minor_version', 'desc')->first();
-         if(null == $version)
-         {
-            // Only the responsible user or a coordinator can create a new version
-            if((auth()->user()->id != $libraryDocument->responsible_user_id) &&
-               auth()->user()->cannot('create', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class))
-               abort(403);
-
-            $version = new \Ledningssystemet\Ledningssystemet\Models\DocumentVersion();
-            $version->library_document_id = $libraryDocument->id;
-            $version->save();
-         }
-         else if($version->minor_version == 0)
-         {
-            // Only the responsible user or a coordinator can create a new version
-            if((auth()->user()->id != $libraryDocument->responsible_user_id) &&
-               auth()->user()->cannot('create', \Ledningssystemet\Ledningssystemet\Models\DocumentVersion::class))
-               abort(403);
-
-            $newversion = $version->replicate();
-            $newversion->minor_version++;
-            $newversion->approved_at=null;
-            $newversion->finished_at=null;
-            $newversion->created_at=now();
-            $newversion->save();
-            $version = $newversion;
-         }
-
-         return view('documents.documenteditor', ['document' => $version]);
-      })->name('documents.documenteditor'); // Display Document editor
+      Route::get('/documents/documenteditor/{id}', function ($id) {
+         return redirect()->to(url()->query('/app/documentlibrary/'.$id, request()->query()));
+      })->name('documents.documenteditor');
 
       /**
       * System admin routes

@@ -39,7 +39,7 @@ export function ItemDetails({ config, item, listColumns, editing, inlineEditing,
           {config.detailSections.map((section) => (
             <section key={section.key}>
               <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{section.label}</h4>
-              {section.type === "textarea" && <p className="text-sm">{item[section.key] || "–"}</p>}
+              {section.type === "textarea" && <p className="whitespace-pre-wrap break-words text-sm">{item[section.key] || "–"}</p>}
               {section.type === "properties" && (
                 <table className="w-full text-sm"><tbody>
                   {Object.entries(item[section.key] ?? {}).map(([key, value]) => (

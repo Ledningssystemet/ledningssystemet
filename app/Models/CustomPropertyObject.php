@@ -95,6 +95,17 @@ class CustomPropertyObject extends Model
     */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       return [];
    }
 
@@ -105,6 +116,11 @@ class CustomPropertyObject extends Model
     */
    public function getValidationRules()
    {
-      return [];
+      return [
+         'custom_property_id' => 'required|exists:custom_properties,id',
+         'object_id' => 'required|integer|min:1',
+         'object_type' => 'required|string',
+         'value' => 'present|string',
+      ];
    }
 }

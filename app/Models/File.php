@@ -208,7 +208,13 @@ class File extends Model
    public function getValidationRules()
    {
       return [
+         'object_id' => 'required|integer|min:1',
+         'object_type' => 'required|string',
+         'created_by' => 'required|string',
+         'name' => 'required|string|max:255',
          'filename' => 'required|max:255',
+         'contenttype' => 'required|string|max:255',
+         'contentlength' => 'required|integer|min:0',
       ];
    }
    
@@ -298,6 +304,17 @@ class File extends Model
 
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
    {
       return [];
    }

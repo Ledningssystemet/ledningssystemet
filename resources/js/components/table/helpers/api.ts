@@ -93,13 +93,20 @@ export function parseList(json: any): { items: Item[]; total: number | null; las
 const normId = (r: any): Item => ({ ...r, id: String(r.id) });
 
 async function request(ds: DataSource, method: string, url: string, body?: any) {
+  const multipart = body !== undefined && containsFile(body);
+  const formData = multipart ? toFormData(body) : undefined;
+  const requestMethod = multipart && method === "PATCH" ? "POST" : method;
+  if (formData && method === "PATCH") formData.append("_method", "PATCH");
+  const headers: Record<string, string> = { Accept: "application/json", ...ds.headers };
+  if (multipart) delete headers["Content-Type"];
+  else if (body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {
     res = await fetch(url, {
-      method,
+      method: requestMethod,
       credentials: "same-origin",
-      headers: { Accept: "application/json", ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...ds.headers },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers,
+      body: multipart ? formData : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, t("Could not reach the server. Check your connection and try again."));
@@ -112,6 +119,43 @@ async function request(ds: DataSource, method: string, url: string, body?: any) 
     throw new ApiError(res.status, msg, json);
   }
   return json;
+}
+
+export function isFile(value: unknown): value is File {
+  return typeof File !== "undefined" && value instanceof File;
+}
+
+function containsFile(value: unknown): boolean {
+  if (isFile(value)) return true;
+  if (Array.isArray(value)) return value.some(containsFile);
+  return !!value && typeof value === "object" && Object.values(value).some(containsFile);
+}
+
+function appendFormValue(formData: FormData, key: string, value: any): void {
+  if (value === undefined) return;
+  if (isFile(value)) {
+    formData.append(key, value, value.name);
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      formData.append(key, "");
+      return;
+    }
+    value.forEach((entry) => appendFormValue(formData, `${key}[]`, entry));
+    return;
+  }
+  if (value !== null && typeof value === "object") {
+    Object.entries(value).forEach(([childKey, childValue]) => appendFormValue(formData, `${key}[${childKey}]`, childValue));
+    return;
+  }
+  formData.append(key, value === null ? "" : String(value));
+}
+
+function toFormData(data: Record<string, any>): FormData {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => appendFormValue(formData, key, value));
+  return formData;
 }
 
 const itemUrl = (ds: DataSource, id: string) => `${ds.baseUrl.replace(/\/$/, "")}/${encodeURIComponent(ds.model)}/${encodeURIComponent(id)}`;

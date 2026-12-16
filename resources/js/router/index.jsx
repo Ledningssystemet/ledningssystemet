@@ -7,7 +7,7 @@ import { t } from '../lib/i18n';
 import ErrorPage from '../components/errorpage';
 import PageLoading from '../components/pageloading';
 
-const pagePaths = new Set(['/app/projects', '/app/ghgcalculator', '/app/compliance-evaluations']);
+const pagePaths = new Set(['/app/projects', '/app/ghgcalculator', '/app/compliance-evaluations', '/app/documentlibrary']);
 
 async function loadPermissions({ request }) {
     try {
@@ -99,6 +99,11 @@ function createAppRouter() {
                 ErrorBoundary: PageError,
             },
             {
+                path: 'documentlibrary/:documentId?',
+                lazy: () => import('../apps/documentlibrary/index.tsx').then(module => ({ Component: module.DocumentLibrary })),
+                ErrorBoundary: PageError,
+            },
+            {
                 path: '*',
                 loader: () => { throw new Response(t('Not found'), { status: 404 }); },
                 ErrorBoundary: PageError,
@@ -117,7 +122,9 @@ export default function AppRouter() {
             if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
             const url = new URL(link.href, window.location.href);
             const path = url.pathname.replace(/\/$/, '');
-            if (url.origin !== window.location.origin || (!pagePaths.has(path) && !/^\/app\/compliance-evaluations\/\d+$/.test(path))) return;
+            if (url.origin !== window.location.origin || (!pagePaths.has(path)
+                && !/^\/app\/compliance-evaluations\/\d+$/.test(path)
+                && !/^\/app\/documentlibrary\/\d+$/.test(path))) return;
             event.preventDefault();
             void router.navigate(`${url.pathname.slice('/app'.length)}${url.search}${url.hash}`);
         };

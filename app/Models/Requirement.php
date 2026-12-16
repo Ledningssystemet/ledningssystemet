@@ -31,6 +31,17 @@ class Requirement extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
 
       return $retval;
@@ -188,6 +199,7 @@ class Requirement extends Model
    {
       return [
          'name' => ['required'],
+         'requirement_source_id' => 'required|exists:requirement_sources,id',
          'reference' => ['required', Rule::unique('requirements')->where(fn ($query) => $query->where('requirement_source_id', $this->requirement_source_id))->ignore($this->id)],
       ];
    }
@@ -241,4 +253,3 @@ class Requirement extends Model
       return [];
    }
 }
-

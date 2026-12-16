@@ -727,6 +727,9 @@
 .border-t{
    border-top-width: 1px !important;
 }
+.border-solid{
+   border-style: solid !important;
+}
 .border-dashed{
    border-style: dashed !important;
 }

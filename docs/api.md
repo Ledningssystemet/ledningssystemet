@@ -12,6 +12,12 @@ actions. The older `/api/v1/items` API is not covered. Model names, available
 operations, fields and allowed filters depend on the model and the requesting
 user's permissions; consult the live specification for the deployed version.
 
+Project meeting minutes can be downloaded as a PDF through the CRUD custom
+action `GET /api/v1/crud/ProjectMeeting/{id}/downloadPdf`. It requires view
+permission for the meeting and includes its agenda notes and linked activities.
+Deleting a meeting requires project write access; completed meetings can be
+deleted, but meetings in archived projects cannot.
+
 ## Model policy contract
 
 Package policies use class-based `viewAny` and `create`, and instance-based
@@ -54,6 +60,45 @@ regression coverage should include ordinary
 users, project creators, GHG readers/editors, superadmins, host policy overrides,
 disabled processes, permission changes between navigations and after reload, and
 expired sessions.
+
+`GET /api/v1/systemroles` returns role option lists to authenticated users as
+`documentpublishers` and `riskowners`, each containing `{id, name}` records.
+Both lists are available to any authenticated user. `documentpublishers` are
+users with `documentpublisher.edit` (including superadmins); `riskowners` are
+users assigned to an access group with a risk level. The endpoint is
+`Cache-Control: no-store` for clients, while its shared role lists are cached
+server-side with `Cache::rememberForever`. The existing global database-write
+listener flushes this cache when configuration or role data changes. It supplies
+UI options only and does not authorize any action.
+
+## Document library
+
+`/app/documentlibrary` uses `/api/v1/crud` for document and version records and
+the existing `/api/v1/permissions` response for presentation. When a document
+is opened, the app requests its `DocumentVersion` records filtered by
+`library_document_id`. It uses the
+`DocumentVersion` CRUD actions for editing, previewing, finishing, approving,
+rejecting, withdrawing an approval request and deleting versions. The document
+responsible user can withdraw a pending request through the `withdraw` action;
+this returns the latest unfinished, unapproved version to an editable draft.
+Pending approval is reflected in the document status; approval takes place in
+the editor. Version records are not loaded with the library table. Follow-up
+drafts are not created implicitly when opening an editor; the user explicitly invokes the
+`LibraryDocument::createDraftVersion` custom action. For a follow-up draft, it
+clones the latest published version and refuses to create another draft while
+one exists. Initial internal-document versions continue to be created by the
+model's existing creation lifecycle. Creating a draft requires the caller to
+be authorized to update the `LibraryDocument`; the frontend's visibility
+checks are only presentation.
+
+The legacy document-library and document-editor URLs redirect to this app.
+Document listing, editing and version creation do not depend on those
+document-specific web routes. The editor loads approver choices from
+`/api/v1/systemroles` and saves the selected user with the draft through CRUD.
+Binary PDF downloads continue to use the existing
+`GET /api/v1/LibraryDocument/{id}/download` endpoint; its API implementation is
+unchanged. API policies remain authoritative, including for model custom
+actions.
 
 ## Compliance evaluations
 
@@ -280,6 +325,11 @@ option value. Reference IDs match both JSON numbers and strings. Boolean options
 `0`/`false` and `1`/`true` match the corresponding JSON boolean, number or
 numeric string. These filters are also available through TableModule's
 `searchKeys: ["name", "email"]` and filter configuration.
+
+For `/api/v1/crud/LibraryDocument`, `filter[name_or_description]` searches
+document names and descriptions. This explicit model filter supports the
+document library's TableModule `searchKeys: ["name", "description"]`; the
+individual visible-field filters remain available as well.
 
 For writes, use the create, item-update, delete, and custom-action operations
 defined for the model in Swagger. The server applies authorization and validation;

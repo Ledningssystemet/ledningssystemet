@@ -171,6 +171,15 @@ class ProjectRisk extends Model
 
     public function getStatusAttribute(): array
     {
+       return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+          static::class . '::getStatusAttribute',
+          fn () => $this->getStatusAttributeWithoutHooks(),
+          $this
+       );
+    }
+
+    private function getStatusAttributeWithoutHooks(): array
+    {
         if (! $this->riskowner_id) {
             return ['icon' => 'report', 'level' => 'danger', 'text' => __('This risk has not been assigned to a riskowner')];
         }

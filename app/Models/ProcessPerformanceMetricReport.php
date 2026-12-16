@@ -29,6 +29,17 @@ class ProcessPerformanceMetricReport extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
 
       if(null != $department)
@@ -50,10 +61,10 @@ class ProcessPerformanceMetricReport extends Model
       static::saving(function ($model) {
          $model->reported_by_id = (null == request()->user()) ? null : request()->user()->id;
 
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+
          if($model->int_process_performance_metric->archived_at)
             abort(400, __("Cannot modify an archived metric"));
-
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
       });
 
       static::deleting(function ($model) {
@@ -241,6 +252,7 @@ class ProcessPerformanceMetricReport extends Model
       return [
          'reported_by_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'process_performance_metric_id' => 'required|exists:process_performance_metrics,id',
+         'reporting_date_at' => 'required|date',
          
       ];
    }

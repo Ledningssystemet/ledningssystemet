@@ -8,7 +8,6 @@ export default defineConfig({
             'resources/js/components/core/loadstyles.js',
             'resources/js/components/core/app.js',
             'resources/js/bpmneditor/index.js',
-            'resources/js/documenteditor/index.js',
             'resources/js/components/core/componentRegistry.jsx',
             'resources/js/components/core/bootstrap.jsx',
             'resources/js/apps/systemadmin/index.jsx',

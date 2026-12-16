@@ -7,6 +7,7 @@ use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\DocumentManagementTab
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\LegacyTableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\ReportCentralController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SwaggerController;
+use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SystemRolesController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\TableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\TagController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\DocumentController;
@@ -228,6 +229,9 @@ Route::prefix('v1/documentcontroller')->group(function () {
 /* Get the current user permissions - used for react frontend applications in order to display available permissions */
 Route::get('/v1/permissions', PermissionViewController::class)
    ->middleware(NoStore::class)->name('api.v1.permissions.index');
+
+Route::get('/v1/systemroles', SystemRolesController::class)
+   ->middleware(NoStore::class)->name('api.v1.systemroles.index');
 
 /* Impersonation routes */
 Route::prefix('v1/impersonation')->group(function () {

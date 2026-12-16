@@ -7,6 +7,18 @@ use Illuminate\Validation\ValidationException;
 
 class MeetingDocument
 {
+    public static function renderAgenda(array $agenda): array
+    {
+        self::mentions($agenda);
+
+        $rendered = [];
+        foreach ($agenda as $section) {
+            $rendered[$section['id']] = self::renderNode($section['document']);
+        }
+
+        return $rendered;
+    }
+
     public static function mentions(array $agenda): array
     {
         Validator::make(['agenda' => $agenda], [
@@ -136,6 +148,45 @@ class MeetingDocument
         }
 
         return $text.(in_array($type, ['paragraph', 'heading', 'listItem', 'hardBreak'], true) ? "\n" : '');
+    }
+
+    private static function renderNode(array $node): string
+    {
+        $content = array_map(self::renderNode(...), $node['content'] ?? []);
+        $inner = implode('', $content);
+
+        return match ($node['type']) {
+            'doc' => $inner,
+            'paragraph' => '<p>'.$inner.'</p>',
+            'heading' => '<h'.(int) $node['attrs']['level'].'>'.$inner.'</h'.(int) $node['attrs']['level'].'>',
+            'bulletList' => '<ul>'.$inner.'</ul>',
+            'orderedList' => '<ol>'.$inner.'</ol>',
+            'listItem' => '<li>'.$inner.'</li>',
+            'blockquote' => '<blockquote>'.$inner.'</blockquote>',
+            'codeBlock' => '<pre><code>'.$inner.'</code></pre>',
+            'horizontalRule' => '<hr>',
+            'hardBreak' => '<br>',
+            'text' => self::renderText($node),
+            'mention' => '<span>@'.e($node['attrs']['label'] ?? '').'</span>',
+            default => self::invalid(),
+        };
+    }
+
+    private static function renderText(array $node): string
+    {
+        $text = e($node['text']);
+        foreach ($node['marks'] ?? [] as $mark) {
+            $tag = match ($mark['type']) {
+                'bold' => 'strong',
+                'italic' => 'em',
+                'strike' => 's',
+                'code' => 'code',
+                default => self::invalid(),
+            };
+            $text = '<'.$tag.'>'.$text.'</'.$tag.'>';
+        }
+
+        return $text;
     }
 
     private static function invalid(): never

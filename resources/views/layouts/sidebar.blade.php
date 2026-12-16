@@ -71,9 +71,11 @@
             </a>
          </li>
       @endif
-      @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class))
+      @if(request()->user()->can('create', Ledningssystemet\Ledningssystemet\Models\LibraryDocument::class)
+         || request()->user()->hasAnyPermission(['documents.read', 'documents.edit'])
+         || Ledningssystemet\Ledningssystemet\Models\LibraryDocument::where('responsible_user_id', request()->user()->id)->exists())
          <li class="nav-item" id="nav-librarydocument">
-            <a class="nav-link" href="/documents/documentlibrary">
+            <a class="nav-link" href="/app/documentlibrary">
                <div class="nav-item-status"></div>
                <span class="nav-icon material-symbols-rounded">docs</span>
                {{ __("Document library") }}
