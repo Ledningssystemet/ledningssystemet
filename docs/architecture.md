@@ -558,11 +558,6 @@ user administration. Other authenticated users cannot use the reset routes while
 password login is disabled. When password login is enabled, guest password reset
 continues to work as before.
 
-Administrative password-reset logs include the target user and actor IDs,
-whether the target has an email address, request source and route details,
-process/host metadata, and a call stack without arguments. Request fields are
-null for console execution.
-
 Successful session authentication updates the package user's `last_login_at`
 through Laravel's `Login` event, including password login after any MFA
 challenge, Azure and Google SSO, and restoration from a remember-me cookie.

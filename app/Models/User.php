@@ -884,47 +884,17 @@ class User extends Authenticatable
    /**
     * Send password reset link
     */
-   private function getPasswordResetLogContext(): array
-   {
-      $request = request();
-      $runningInConsole = app()->runningInConsole();
-      $callStack = array_map(static function (array $frame): array {
-         return array_filter([
-            'class' => $frame['class'] ?? null,
-            'function' => $frame['function'] ?? null,
-            'file' => $frame['file'] ?? null,
-            'line' => $frame['line'] ?? null,
-         ], static fn ($value) => null !== $value);
-      }, array_slice(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 8), 1));
-
-      return [
-         'target_user_id' => $this->getKey(),
-         'target_email_present' => filled($this->email),
-         'actor_user_id' => auth()->id(),
-         'mailer' => config('mail.default'),
-         'running_in_console' => $runningInConsole,
-         'hostname' => gethostname() ?: null,
-         'php_sapi' => PHP_SAPI,
-         'process_id' => getmypid(),
-         'request_method' => $runningInConsole ? null : $request->method(),
-         'request_path' => $runningInConsole ? null : $request->getPathInfo(),
-         'request_route' => $runningInConsole ? null : $request->route()?->getName(),
-         'request_ip' => $runningInConsole ? null : $request->ip(),
-         'request_remote_addr' => $runningInConsole ? null : $request->server('REMOTE_ADDR'),
-         'request_user_agent' => $runningInConsole ? null : mb_substr((string) $request->userAgent(), 0, 512),
-         'call_stack' => $callStack,
-      ];
-   }
-
    public function resetpasssword()
    {
-      $logContext = $this->getPasswordResetLogContext();
+      // Ensure this is valid and enabled user before sending password reset link
+      if(!$this || !$this->enabled || $this->id < 1)
+         abort(400);
 
-      \Illuminate\Support\Facades\Log::info('Password reset requested for '.$this->email.' using mailer '.config('mail.default'), $logContext);
+      \Illuminate\Support\Facades\Log::info('Password reset requested for '.$this->email.' using mailer '.config('mail.default'));
       $status = \Illuminate\Support\Facades\Password::broker()->sendResetLink(['email' => $this->email]);
 
       if('passwords.sent' !== $status) {
-         \Illuminate\Support\Facades\Log::warning('Password reset link could not be sent for '.$this->email.': '.$status, $logContext + ['status' => $status]);
+         \Illuminate\Support\Facades\Log::warning('Password reset link could not be sent for '.$this->email.': '.$status);
          abort(400, __($status));
       }
 
