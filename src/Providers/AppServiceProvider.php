@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Ledningssystemet\Ledningssystemet\Models\User;
 use Laravel\Pennant\Feature;
 use Laravel\Pennant\PennantServiceProvider;
+use Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry;
 use Ledningssystemet\Ledningssystemet\Support\Modules;
 use Ledningssystemet\Ledningssystemet\Support\SystemSettings;
 
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     */
    public function register()
    {
+      $this->app->singleton(HookRegistry::class);
       $this->app->register(FortifyServiceProvider::class);
       $this->app->register(PennantServiceProvider::class);
       config(['pennant.stores.ledningssystemet' => [

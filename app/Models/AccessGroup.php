@@ -67,6 +67,15 @@ class AccessGroup extends SpatieRole
 
    public function getStatusAttribute()
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
+   {
       if ($this->external_provider_group_id)
          return ['icon' => 'cloud', 'level' => 'info', 'text' => __('Cloud synchronized')];
 

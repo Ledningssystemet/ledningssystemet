@@ -144,6 +144,15 @@ static::creating(function ($model) {
    
    public function getStatusAttribute()
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
+   {
       if(!$this->enabled)
          return ['icon' => 'account_circle_off', 'level' => 'warning', 'text' => __('Deactivated user')];
 

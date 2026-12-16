@@ -1,5 +1,47 @@
 # Architecture and settings
 
+## Model hooks
+
+Models expose named hooks at intentional extension points through the shared
+`HookRegistry`. Register callbacks from a service provider using the model class
+and method as the hook name. A `before` callback receives the method's
+arguments. An `after` callback receives the current result followed by those
+arguments and must return the result to pass to the next callback. Both phases
+run in priority order (lower number first); callbacks with equal priority retain
+registration order. The default priority is `1000`, and exceptions propagate to
+the caller.
+
+```php
+use Ledningssystemet\Ledningssystemet\Models\Project;
+use Ledningssystemet\Ledningssystemet\Models\ProjectRisk;
+use Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry;
+
+$hooks = app(HookRegistry::class);
+$hooks->before(Project::class . '::getItemsStatus', function ($department, $user, $personalOnly): void {
+    // Runs before the model calculates collection status.
+});
+$hooks->after(Project::class . '::getItemsStatus', function (array $statuses, $department, $user, $personalOnly): array {
+    $statuses[] = ['level' => 'info', 'count' => 1, 'text' => 'Custom status', 'url' => null];
+
+    return $statuses;
+}, priority: 500);
+$hooks->after(ProjectRisk::class . '::getStatusAttribute', function (array $status, ProjectRisk $risk): array {
+    $status['custom'] = true;
+
+    return $status;
+});
+```
+
+Each `getItemsStatus()` and `getStatusAttribute()` implementation invokes the
+shared hook wrapper around its existing logic. `getItemsStatus` callbacks
+receive the department, user and `personalOnly` arguments; status accessor
+callbacks receive the model instance, and `after` callbacks also receive and
+return the computed status. A model in an inheriting application can register
+hooks under its own class name (for example,
+`MyProject::class . '::getItemsStatus'`) and will receive that subclass as the
+hook target. Unregistered hooks leave the original return value unchanged.
+Unsupported phases raise `InvalidArgumentException`.
+
 ## Model authorization
 
 Each package model has a corresponding policy under `app/Policies`, explicitly
