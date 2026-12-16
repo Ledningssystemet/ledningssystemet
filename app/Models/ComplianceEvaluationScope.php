@@ -28,15 +28,7 @@ class ComplianceEvaluationScope extends Model
     protected static function booted(): void
     {
         static::saving(function (self $scope): void {
-            Validator::make($scope->getAttributes(), [
-                'compliance_evaluation_id' => ['required', 'exists:compliance_evaluations,id'],
-                'scopeable_type' => [
-                    'required',
-                    Rule::in([Site::class, Asset::class, Process::class, Department::class,
-                        InformationType::class, Supplier::class, ProcessActivity::class, Customer::class]),
-                ],
-                'scopeable_id' => ['required', 'integer', 'min:1'],
-            ])->validate();
+            Validator::make($scope->getAttributes(), $scope->getValidationRules())->validate();
 
             $scopeableClass = $scope->scopeable_type;
             $scopeable = $scopeableClass::find($scope->scopeable_id);
@@ -70,6 +62,19 @@ class ComplianceEvaluationScope extends Model
                 abort(400, __('A scope used by observations cannot be changed'));
             }
         });
+    }
+
+    public function getValidationRules(): array
+    {
+        return [
+            'compliance_evaluation_id' => ['required', 'exists:compliance_evaluations,id'],
+            'scopeable_type' => [
+                'required',
+                Rule::in([Site::class, Asset::class, Process::class, Department::class,
+                    InformationType::class, Supplier::class, ProcessActivity::class, Customer::class]),
+            ],
+            'scopeable_id' => ['required', 'integer', 'min:1'],
+        ];
     }
 
     public function int_compliance_evaluation(): BelongsTo

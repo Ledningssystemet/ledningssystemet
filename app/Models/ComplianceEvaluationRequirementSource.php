@@ -135,6 +135,8 @@ class ComplianceEvaluationRequirementSource extends Model
    public function getValidationRules()
    {
       return [
+         'compliance_evaluation_id' => 'required|exists:compliance_evaluations,id',
+         'requirement_source_id' => 'required|exists:requirement_sources,id',
          'note' => 'sometimes|nullable|string',
          'include_requirements' => 'sometimes|boolean',
          'evaluated' => 'sometimes|boolean',

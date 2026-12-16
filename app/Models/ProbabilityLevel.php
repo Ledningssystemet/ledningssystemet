@@ -140,6 +140,7 @@ class ProbabilityLevel extends Model
    {
       return [
          'name' => ['required', Rule::unique('probability_levels')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric',
       ];
    }
@@ -152,5 +153,4 @@ class ProbabilityLevel extends Model
        return $this->hasMany(Risk::class, 'probability_id');
    }   
 }
-
 

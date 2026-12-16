@@ -276,10 +276,11 @@ class Activity extends Model
    {
       return [
          'name' => ['required'],
+         'description' => 'required|string',
          'responsible_user_id' => 'nullable|exists:users,id',
          'project_id' => 'nullable|exists:projects,id',
          'estimated_cost' => 'sometimes|nullable|numeric|min:0',
-         'due' => 'nullable|date',
+         'due' => 'required|date',
          'intervalnum' => 'sometimes|numeric|min:0|max:999',
       ];
    }

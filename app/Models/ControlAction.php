@@ -550,6 +550,7 @@ class ControlAction extends Model
          'name' => [
             'required',
          ],
+         'description' => 'required|string',
          'responsible_id' => 'sometimes|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'control_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\Control,id',
          'estimated_cost' => 'sometimes|nullable|numeric|min:0',

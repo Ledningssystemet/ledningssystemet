@@ -54,7 +54,7 @@ class ProcessActivity extends Model
         parent::boot();
 
         static::saving(function ($model) {
-            Validator::make($model->toArray(), $model->getValidationRules())->validate();
+            Validator::make($model->getModelValidationData(), $model->getValidationRules())->validate();
             $model->int_process->touch();
         });
 
@@ -176,6 +176,11 @@ class ProcessActivity extends Model
      *
      * @var array<int, string>
      */
+    public function getModelValidationData(): array
+    {
+        return array_merge($this->toArray(), ['bpmnId' => $this->bpmnId]);
+    }
+
     public function getValidationRules()
     {
         return [
@@ -186,6 +191,8 @@ class ProcessActivity extends Model
                     return $query->where('process_id', '=', $this->process_id);
                 }),
             ],
+            'bpmnId' => 'required|string|max:255',
+            'process_id' => 'required|exists:processes,id',
             'responsible_role_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\Role,id',
             'accountable_role_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\Role,id',
         ];

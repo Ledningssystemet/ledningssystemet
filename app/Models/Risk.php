@@ -656,7 +656,7 @@ class Risk extends Model
    {
       return [
          'name' => 'required',
-         'department_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\Department,id',
+         'department_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\Department,id',
          'riskowner_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'probability_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\ProbabilityLevel,id',
          'consequence_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\ConsequenceLevel,id',

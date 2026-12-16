@@ -143,6 +143,7 @@ class ProjectType extends Model
    {
       return [
          'name' => 'required',
+         'description' => 'required|string',
       ];
    }
    

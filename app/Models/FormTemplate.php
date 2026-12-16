@@ -127,6 +127,7 @@ class FormTemplate extends Model
    {
       return [
          'name' => ['required',Rule::unique('form_templates')->ignore($this->id) ],
+         'context' => 'required|string',
       ];
    }
 }

@@ -53,7 +53,7 @@ class DocumentVersion extends Model
 
       static::saving(function ($model) {
          // Perform validation
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
       });
 
    }
@@ -130,6 +130,7 @@ class DocumentVersion extends Model
       'approve',
       'reject',
       'finish',
+      'withdraw',
    ];
 
    /**
@@ -166,6 +167,7 @@ class DocumentVersion extends Model
    public function getValidationRules()
    {
       return [
+         'library_document_id' => 'required|exists:library_documents,id',
       ];
    }
 
@@ -338,6 +340,28 @@ class DocumentVersion extends Model
          abort(400, __('This document is not the last version available'));
 
       $this->finished_at = now();
+      $this->save();
+   }
+
+   /**
+    * Withdraw approval request
+    */
+   public function withdraw()
+   {
+      if($this->int_library_document->responsible_user_id != auth()->user()->id)
+         abort(400, __('You are not allowed to edit this document'));
+
+      if($this->approved_at)
+         abort(400, __('This document has already been approved'));
+
+      if(!$this->finished_at)
+         abort(400, __('This document has not yet been finished'));
+
+      $lastversion = DocumentVersion::where('library_document_id', $this->library_document_id)->orderBy('major_version', 'desc')->orderBy('minor_version', 'desc')->firstOrFail();
+      if($lastversion->id != $this->id)
+         abort(400, __('This document is not the last version available'));
+
+      $this->finished_at = null;
       $this->save();
    }
 

@@ -5,6 +5,7 @@ namespace Ledningssystemet\Ledningssystemet\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Validator;
 use Spatie\QueryBuilder\AllowedFilter;
 
 class ProjectMeetingMention extends Model
@@ -22,6 +23,23 @@ class ProjectMeetingMention extends Model
     public static function getPrettyName($plural = false)
     {
         return $plural ? __('Mentions') : __('Mention');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $mention): void {
+            Validator::make($mention->getAttributes(), $mention->getValidationRules())->validate();
+        });
+    }
+
+    public function getValidationRules(): array
+    {
+        return [
+            'project_meeting_id' => 'required|exists:project_meetings,id',
+            'user_id' => 'required|exists:users,id',
+            'agenda_item_id' => 'required|string|max:64',
+            'excerpt' => 'present|string|max:1000',
+        ];
     }
 
     public function acknowledge(): self

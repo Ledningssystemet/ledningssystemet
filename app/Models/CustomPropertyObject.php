@@ -116,6 +116,11 @@ class CustomPropertyObject extends Model
     */
    public function getValidationRules()
    {
-      return [];
+      return [
+         'custom_property_id' => 'required|exists:custom_properties,id',
+         'object_id' => 'required|integer|min:1',
+         'object_type' => 'required|string',
+         'value' => 'present|string',
+      ];
    }
 }

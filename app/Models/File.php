@@ -208,7 +208,13 @@ class File extends Model
    public function getValidationRules()
    {
       return [
+         'object_id' => 'required|integer|min:1',
+         'object_type' => 'required|string',
+         'created_by' => 'required|string',
+         'name' => 'required|string|max:255',
          'filename' => 'required|max:255',
+         'contenttype' => 'required|string|max:255',
+         'contentlength' => 'required|integer|min:0',
       ];
    }
    

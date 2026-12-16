@@ -134,6 +134,7 @@ class DataCategory extends Model
    {
       return [
          'name' => ['required', Rule::unique('data_categories')->ignore($this->id)],
+         'description' => 'required|string',
       ];
    }  
    
@@ -145,4 +146,3 @@ class DataCategory extends Model
        return $this->belongsToMany(InformationType::class);
    }   
 }
-

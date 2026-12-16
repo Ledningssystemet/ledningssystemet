@@ -148,6 +148,7 @@ class IntegrityClass extends Model
    {
       return [
          'name' => ['required', Rule::unique('integrity_classes')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric'
       ];
    }
@@ -200,4 +201,3 @@ class IntegrityClass extends Model
       return [];
    } 
 }
-

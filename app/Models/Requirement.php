@@ -199,6 +199,7 @@ class Requirement extends Model
    {
       return [
          'name' => ['required'],
+         'requirement_source_id' => 'required|exists:requirement_sources,id',
          'reference' => ['required', Rule::unique('requirements')->where(fn ($query) => $query->where('requirement_source_id', $this->requirement_source_id))->ignore($this->id)],
       ];
    }
@@ -252,4 +253,3 @@ class Requirement extends Model
       return [];
    }
 }
-

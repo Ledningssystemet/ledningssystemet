@@ -282,8 +282,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                         { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, render: item => <button className="pm-project-link" type="button" onClick={() => { const id = Number(item.id); if (Number.isSafeInteger(id) && id > 0) { setSelectedId(id); setTab('overview'); } }}>{item.name}<Icon name="arrow_forward" /></button> },
                         { key: 'description', label: t('Description'), value: item => item.description, form: 'both', type: 'textarea', render: item => item.description && <ExpandableDescription text={item.description} className="pm-project-row-description text-break" /> },
                         { key: 'responsible_user_name', label: t('Responsible user'), value: item => item.responsible_user_name ?? nameOf(config.users, item.responsible_user_id), sortable: true },
-                        { key: 'responsible_user_id', label: t('Responsible user'), value: item => item.responsible_user_id === null ? 'none' : String(item.responsible_user_id), listHidden: true, tableHidden: true, form: 'both', type: 'select', optionsFor: draft => [
-                            { value: 'none', label: t('None') },
+                        { key: 'responsible_user_id', label: t('Responsible user'), value: item => item.responsible_user_id === null ? '' : String(item.responsible_user_id), listHidden: true, tableHidden: true, form: 'both', type: 'select', required: true, optionsFor: draft => [
                             ...(draft.original ? draft.original.users : config.users).map((user: { id: number; name: string }) => ({ value: String(user.id), label: user.name })),
                         ] },
                         { key: 'start_date', label: t('Start date'), value: item => item.start_date, sortable: true, form: 'both', type: 'date', required: true },

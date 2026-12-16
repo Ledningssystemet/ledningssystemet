@@ -59,6 +59,10 @@ class ComplianceEvaluationRequirement extends Model
    {
       parent::boot();
 
+      static::saving(function ($model) {
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+      });
+
       // Prevent updating of finished evaluations
       static::updating(function ($model) {
          if($model->int_compliance_evaluation->finished)
@@ -265,6 +269,11 @@ class ComplianceEvaluationRequirement extends Model
    public function getValidationRules()
    {
       return [
+         'compliance_evaluation_id' => 'required|exists:compliance_evaluations,id',
+         'requirement_id' => 'required|exists:requirements,id',
+         'cers_id' => 'required|exists:compliance_evaluation_requirement_source,id',
+         'name' => 'required|string',
+         'reference' => 'required|string',
       ];
    }
    

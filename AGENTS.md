@@ -57,6 +57,20 @@ skrivas inline i Blade-filen. Om funktionaliteten kan vara användbar i många
 vyer, fråga en människa om en ny återanvändbar React-komponent i
 `resources/js/components` i stället ska skapas.
 
+## React-appar och CRUD-formulär
+
+Återanvänd `TableModule` och befintliga React-komponenter för standardiserad
+listning och CRUD, inklusive skapa, redigera och radera. Bygg inte parallella
+specialformulär eller egna CRUD-flöden när den gemensamma funktionaliteten
+täcker behovet.
+
+Om en befintlig komponent inte täcker ett krav, beskriv först den konkreta
+begränsningen och vilka beteenden som berörs. Stäm av med en människa innan du
+väljer mellan att utöka den gemensamma komponenten, skapa en ny återanvändbar
+komponent eller göra en avgränsad specialimplementation. Implementera inte
+självständigt en vy-specifik lösning eller utöka en gemensam komponent utan
+detta godkännande.
+
 ## Utveckla för både paketet och värdapplikationen
 
 - Använd paketets namespace `Ledningssystemet\Ledningssystemet` enligt

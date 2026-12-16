@@ -141,6 +141,7 @@ class ConsequenceLevel extends Model
    {
       return [
          'name' => ['required', Rule::unique('probability_levels')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric',
       ];
    }

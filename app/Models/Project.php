@@ -76,8 +76,8 @@ class Project extends Model
    {
       parent::boot();
       
-      static::creating(function ($model) {
-         if (!$model->start_date)
+      static::saving(function ($model) {
+         if (!$model->exists && !$model->start_date)
             $model->start_date = date("Y-m-d");
       });
 
@@ -390,7 +390,7 @@ class Project extends Model
       return [
          'name' => 'required',
          'description' => 'nullable|string',
-         'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
+         'responsible_user_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'project_type_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\ProjectType,id',
          'start_date' => 'required|date',
          'end_date' => 'nullable|date|after_or_equal:start_date',

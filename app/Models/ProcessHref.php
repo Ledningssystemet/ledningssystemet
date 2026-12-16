@@ -138,7 +138,7 @@ class ProcessHref extends Model
          'name' => 'required',
          'url' => 'required|url',
          'blank' => 'required|boolean',
-         'process_id' => 'exists:Ledningssystemet\Ledningssystemet\Models\Process,id',
+         'process_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\Process,id',
       ];
    }
    

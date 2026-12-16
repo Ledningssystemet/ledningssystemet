@@ -473,6 +473,7 @@ class ComplianceEvaluation extends Model
    {
       return [
          'name' => ['required', Rule::unique('compliance_evaluations')->ignore($this->id)],
+         'startdate' => 'required|date',
       ];
    }
    

@@ -171,6 +171,9 @@ class ObjectMessage extends Model
    {
       return [
          'comment' => 'required',
+         'created_by' => 'required|string',
+         'object_id' => 'required|integer|min:1',
+         'object_type' => 'required|string',
       ];
    }
    

@@ -332,8 +332,7 @@ class Competence extends Model
    public function getValidationRules()
    {
       return [
-         'name' => ['sometimes',Rule::unique('qualifications')->ignore($this->id) ],
-         'expires' => 'sometimes|boolean',
+         'name' => ['required', Rule::unique('competences')->ignore($this->id)],
          'user_id' => 'sometimes|exists:users,id',
       ];
    }

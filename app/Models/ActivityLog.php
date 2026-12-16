@@ -40,6 +40,16 @@ class ActivityLog extends Activity
       'attribute_changes' => 'array',
    ];
 
+   public function getModelValidationData(): array
+   {
+      return $this->getAttributes();
+   }
+
+   public function getValidationRules(): array
+   {
+      return ['description' => 'required|string'];
+   }
+
    public static function getPrettyName($plural = false)
    {
       return $plural ? __('Object histories') : __('Object history');

@@ -548,7 +548,7 @@ class Process extends Model
                 Rule::unique('processes')->ignore($this->id),
             ],
             'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
-            'department_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\Department,id',
+            'department_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\Department,id',
         ];
     }
 

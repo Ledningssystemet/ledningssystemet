@@ -135,6 +135,7 @@ class RecipientCategory extends Model
    {
       return [
          'name' => ['required', Rule::unique('recipient_categories')->ignore($this->id)],
+         'description' => 'required|string',
       ];
    }
    

@@ -16,7 +16,9 @@ class ProjectMeetingAgendaTemplate extends Model
 
     protected static function booted(): void
     {
-        static::saving(fn (self $template) => Validator::make($template->attributesToArray(), $template->getValidationRules())->validate());
+        static::saving(function (self $template): void {
+            Validator::make($template->attributesToArray(), $template->getValidationRules())->validate();
+        });
     }
 
     public static function getPrettyName($plural = false)

@@ -59,6 +59,13 @@ class ObjectiveProcessPerformanceMetric extends Model
       parent::boot();
 
       static::saving(function ($model) {
+         Validator::make($model->getAttributes(), [
+            'objective_id' => 'required|exists:objectives,id',
+            'process_performance_metric_id' => 'required|exists:process_performance_metrics,id',
+            'objective_target_value' => 'required|numeric',
+            'objective_acceptable_value' => 'required|numeric',
+            'precision' => 'required|integer|min:0',
+         ])->validate();
          
          // Ensure not trying to change metric
          if($model->id && $model->isDirty('process_performance_metric_id'))
@@ -87,7 +94,7 @@ class ObjectiveProcessPerformanceMetric extends Model
          if(!$model->int_process_performance_metric->quantitative)
             abort(400, __("A non-quantitative metric cannot be used for objectives"));
          
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
+         Validator::make($model->getModelValidationData(), $model->getValidationRules())->validate();
       });
    }
    
@@ -230,11 +237,23 @@ class ObjectiveProcessPerformanceMetric extends Model
     *
     * @var array<int, string>
     */
+   public function getModelValidationData(): array
+   {
+      return array_merge($this->toArray(), [
+         'objective_target_value' => $this->objective_target_value,
+         'objective_acceptable_value' => $this->objective_acceptable_value,
+         'precision' => $this->precision,
+      ]);
+   }
+
    public function getValidationRules()
    {
       return [
          'objective_id' => 'required|exists:objectives,id',
          'process_performance_metric_id' => 'required|exists:process_performance_metrics,id',
+         'objective_target_value' => 'required|numeric',
+         'objective_acceptable_value' => 'required|numeric',
+         'precision' => 'required|integer|min:0',
          'targetvalue' => 'required|numeric',
          'acceptablevalue' => 'required|numeric',
       ];

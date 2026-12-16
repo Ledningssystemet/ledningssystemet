@@ -61,10 +61,10 @@ class ProcessPerformanceMetricReport extends Model
       static::saving(function ($model) {
          $model->reported_by_id = (null == request()->user()) ? null : request()->user()->id;
 
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+
          if($model->int_process_performance_metric->archived_at)
             abort(400, __("Cannot modify an archived metric"));
-
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
       });
 
       static::deleting(function ($model) {
@@ -252,6 +252,7 @@ class ProcessPerformanceMetricReport extends Model
       return [
          'reported_by_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'process_performance_metric_id' => 'required|exists:process_performance_metrics,id',
+         'reporting_date_at' => 'required|date',
          
       ];
    }

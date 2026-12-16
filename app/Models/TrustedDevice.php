@@ -29,6 +29,15 @@ class TrustedDevice extends Model
       'expires_at' => 'datetime',
    ];
 
+   public function getValidationRules(): array
+   {
+      return [
+         'user_id' => 'required|exists:users,id',
+         'token_hash' => 'required|string|size:64',
+         'expires_at' => 'required|date',
+      ];
+   }
+
    public function user(): BelongsTo
    {
       return $this->belongsTo(User::class);

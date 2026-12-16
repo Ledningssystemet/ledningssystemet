@@ -148,6 +148,7 @@ class ConfidentialityClass extends Model
    {
       return [
          'name' => ['required', Rule::unique('confidentiality_classes')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric',
       ];
    }   
@@ -201,4 +202,3 @@ class ConfidentialityClass extends Model
       return [];
    } 
 }
-

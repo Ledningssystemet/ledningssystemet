@@ -225,6 +225,7 @@ class Incident extends Model
    {
       return [
          'name' => ['required'],
+         'eventdescription' => 'required|string',
          'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
       ];
    }

@@ -146,6 +146,7 @@ class AvailabilityClass extends Model
    {
       return [
          'name' => ['required', Rule::unique('availability_classes')->ignore($this->id)],
+         'description' => 'required|string',
          'ordinal' => 'required|numeric',
       ];
    }  
@@ -198,4 +199,3 @@ class AvailabilityClass extends Model
       return [];
    }   
 }
-

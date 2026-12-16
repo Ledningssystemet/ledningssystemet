@@ -27,7 +27,9 @@ class ProjectMeetingAgendaTemplateItem extends Model
             $item->ordinal = (int) self::where('project_meeting_agenda_template_id', $item->project_meeting_agenda_template_id)->max('ordinal') + 2;
         });
 
-        static::saving(fn (self $item) => Validator::make($item->attributesToArray(), $item->getValidationRules())->validate());
+        static::saving(function (self $item): void {
+            Validator::make($item->attributesToArray(), $item->getValidationRules())->validate();
+        });
     }
 
     public static function getPrettyName($plural = false)

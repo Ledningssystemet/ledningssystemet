@@ -140,6 +140,8 @@ class RiskLevel extends Model
    {
       return [
          'name' => ['required', Rule::unique('risk_levels')->ignore($this->id)],
+         'description' => 'required|string',
+         'color' => 'required|string|regex:/\A[0-9a-fA-F]{6}\z/',
          'ordinal' => 'required|numeric',
       ];
    }   
@@ -179,4 +181,3 @@ class RiskLevel extends Model
          ->all();
    }
 }
-

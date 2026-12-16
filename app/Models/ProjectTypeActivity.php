@@ -137,7 +137,7 @@ class ProjectTypeActivity extends Model
       return [
          'name' => 'required',
          'description' => 'nullable|string',
-         'project_type_id' => 'exists:Ledningssystemet\Ledningssystemet\Models\ProjectType,id',
+         'project_type_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\ProjectType,id',
          'start_offset_days' => 'integer|min:0',
          'due_offset_days' => 'integer|min:0',
       ];

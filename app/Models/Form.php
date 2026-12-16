@@ -49,22 +49,26 @@ class Form extends Model
       parent::boot();
 
       static::saving(function ($model) {
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
+         Validator::make($model->getAttributes(), [
+            'form_template_id' => ['required', 'integer', Rule::exists('form_templates', 'id')],
+         ])->validate();
 
          // Validate context
          $expectedContextClass = null != $model->int_form_template->context ? __NAMESPACE__.'\\'.ucfirst($model->int_form_template->context) : null;
          if ($expectedContextClass && !is_subclass_of($expectedContextClass, Model::class)) {
             $expectedContextClass = null;
          }
-         if(null != request()->input('context_id') && (null == $expectedContextClass))
-            abort(400, __("The context of this form is not valid"));
-         else if((null != $expectedContextClass) && !$expectedContextClass::where('id', $model->context_id)->exists())
-            abort(400, __("The context of this form is not valid"));
-
          if(!$model->context_type)
             $model->context_type = $expectedContextClass;
          if(!$model->context_id)
             $model->context_id = request()->input('context_id');
+
+         Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+
+         if(null != request()->input('context_id') && (null == $expectedContextClass))
+            abort(400, __("The context of this form is not valid"));
+         else if((null != $expectedContextClass) && !$expectedContextClass::where('id', $model->context_id)->exists())
+            abort(400, __("The context of this form is not valid"));
 
          // Validate due date
          if(null != $model->due)
@@ -316,7 +320,10 @@ class Form extends Model
          'name' => ['required', 'string', 'max:255'],
          'description' => ['nullable', 'string'],
          'form_template_id' => ['required', 'integer', Rule::exists('form_templates', 'id')],
-         'responsible_user_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+         'responsible_user_id' => ['required', 'integer', Rule::exists('users', 'id')],
+         'context_type' => ['required', 'string'],
+         'context_id' => ['required', 'integer', 'min:1'],
+         'due' => ['required', 'date'],
       ];
    }
 

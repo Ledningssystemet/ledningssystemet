@@ -166,7 +166,7 @@ class Qualification extends Model
    public function getValidationRules()
    {
       return [
-         'name' => ['sometimes',Rule::unique('qualifications')->ignore($this->id) ],
+         'name' => ['required', Rule::unique('qualifications')->ignore($this->id)],
          'expires' => 'boolean',
       ];
    }

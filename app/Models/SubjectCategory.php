@@ -134,6 +134,7 @@ class SubjectCategory extends Model
    {
       return [
          'name' => ['required', Rule::unique('subject_categories')->ignore($this->id)],
+         'description' => 'required|string',
       ];
    }  
    

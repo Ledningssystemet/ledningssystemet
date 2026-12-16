@@ -15,12 +15,54 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Ledningssystemet\Ledningssystemet\Models\Concerns\DefersRelationAttributeSync;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class LibraryDocument extends Model
 {
    use DefersRelationAttributeSync;
+
+   public static function getAllowedFilters(): array
+   {
+      return [
+         AllowedFilter::exact('id'),
+         AllowedFilter::partial('name'),
+         AllowedFilter::partial('filename'),
+         AllowedFilter::partial('description'),
+         AllowedFilter::partial('contenttype'),
+         AllowedFilter::exact('contentlength'),
+         AllowedFilter::partial('created_at'),
+         AllowedFilter::partial('updated_at'),
+         AllowedFilter::exact('responsible_user_id'),
+         AllowedFilter::callback('name_or_description', static function (Builder $query, $value) {
+            $searches = array_values(array_filter(
+               is_array($value) ? $value : [$value],
+               static fn ($search) => trim((string) $search) !== ''
+            ));
+
+            if ($searches === []) {
+               return;
+            }
+
+            $query->where(static function (Builder $query) use ($searches) {
+               foreach ($searches as $search) {
+                  $search = (string) $search;
+                  $query->orWhere(static function (Builder $query) use ($search) {
+                     $query->where('name', 'LIKE', '%'.$search.'%')
+                        ->orWhere('description', 'LIKE', '%'.$search.'%');
+                  });
+               }
+            });
+         }),
+      ];
+   }
+
+   public $actions = [
+      'createDraftVersion',
+   ];
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Documents"); } else { return __("Document"); }}
 
    /* Retrieve status for the entire collection of objects */
@@ -85,9 +127,6 @@ class LibraryDocument extends Model
       parent::boot();
 
       static::saving(function ($model) {
-         // Perform validation
-         Validator::make($model->toArray(), $model->getValidationRules())->validate();
-
          // If this is a new object that is a file upload, then check that the file is provided
          if(!$model->exists && $model->hasAttribute('filetype'))
          {
@@ -108,6 +147,8 @@ class LibraryDocument extends Model
 
             unset($model->filetype);
          }
+
+         Validator::make($model->toArray(), $model->getValidationRules())->validate();
 
       });
 
@@ -172,7 +213,7 @@ class LibraryDocument extends Model
    
    public function setProcessesAttribute($value)
    {
-      $this->syncRelationAttribute('processes', fn ($model) => $model->int_processes()->sync($value));
+      $this->syncRelationAttribute('processes', fn ($model) => $model->int_processes()->sync($value === null || $value === '' ? [] : $value));
    }
    
    public function getStatusAttribute()
@@ -282,6 +323,9 @@ class LibraryDocument extends Model
    {
       return [
          'name' => 'required',
+         'filename' => 'present|string|max:255',
+         'contenttype' => 'required|string|max:255',
+         'contentlength' => 'required|integer|min:0',
          'responsible_user_id' => 'nullable|exists:users,id'
       ];
    }
@@ -306,5 +350,48 @@ class LibraryDocument extends Model
    {
       return $this->belongsToMany(Process::class, 'library_document_processes', 'library_document_id', 'process_id');
    }
-   
+
+   public function createDraftVersion(): DocumentVersion
+   {
+      return DB::transaction(function (): DocumentVersion {
+         $document = self::query()->lockForUpdate()->findOrFail($this->getKey());
+         $user = auth()->user();
+         if (!$user || $user->cannot('update', $document)) {
+            abort(403);
+         }
+
+         if ($document->contenttype != 'ledningssystemet/document') {
+            abort(400, __('Only internal documents can have versions'));
+         }
+
+         $lastVersion = $document->int_document_versions()
+            ->lockForUpdate()
+            ->orderBy('major_version', 'desc')
+            ->orderBy('minor_version', 'desc')
+            ->first();
+
+         if ($lastVersion && $lastVersion->minor_version != 0) {
+            abort(400, __('A draft version already exists'));
+         }
+
+         if (!$lastVersion) {
+            $version = new DocumentVersion();
+            $version->library_document_id = $document->id;
+            $version->major_version = 0;
+            $version->minor_version = 1;
+            $version->approver_id = $document->responsible_user_id;
+         } else {
+            $version = $lastVersion->replicate();
+            $version->minor_version++;
+            $version->approved_at = null;
+            $version->finished_at = null;
+            $version->created_at = now();
+         }
+
+         $version->save();
+
+         return $version;
+      });
+   }
+
 }
