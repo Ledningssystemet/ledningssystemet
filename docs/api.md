@@ -12,6 +12,12 @@ actions. The older `/api/v1/items` API is not covered. Model names, available
 operations, fields and allowed filters depend on the model and the requesting
 user's permissions; consult the live specification for the deployed version.
 
+Project meeting minutes can be downloaded as a PDF through the CRUD custom
+action `GET /api/v1/crud/ProjectMeeting/{id}/downloadPdf`. It requires view
+permission for the meeting and includes its agenda notes and linked activities.
+Deleting a meeting requires project write access; completed meetings can be
+deleted, but meetings in archived projects cannot.
+
 ## Model policy contract
 
 Package policies use class-based `viewAny` and `create`, and instance-based

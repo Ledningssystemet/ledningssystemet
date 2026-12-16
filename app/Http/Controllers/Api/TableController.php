@@ -495,7 +495,11 @@ class TableController extends Controller
          abort(403);
       }
 
-      // Return response
-      return response()->json($retval->$action());
+      // Custom actions may return downloads or other HTTP responses.
+      $result = $retval->$action();
+
+      return $result instanceof \Symfony\Component\HttpFoundation\Response
+         ? $result
+         : response()->json($result);
    }
 }

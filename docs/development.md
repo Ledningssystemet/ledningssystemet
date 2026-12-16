@@ -103,6 +103,11 @@ on narrow screens where the table can scroll horizontally.
 For project meetings, verify each agenda item has a save action, saving a new or
 existing meeting keeps the editor open, repeated saves use the latest revision,
 and success or failure is reported without closing the meeting.
+Verify meeting PDF downloads include formatted agenda notes and linked
+activities, work for permitted readers and are denied to users without meeting
+access. Verify completed meetings can be deleted by project writers, deletion
+also removes mentions, and deletion remains blocked for archived projects and
+users without write access.
 For project risks, search and open entries in each table view, then create,
 edit, approve, reassess and delete as permitted. Verify the selected risk
 matrix cell, probability/consequence labels, unassessed risks, linked activities
@@ -181,6 +186,9 @@ approval, rejection, withdrawal of a pending approval request by the responsible
 user, draft deletion and PDF download with permitted and denied users. Confirm
 withdrawal returns the latest unfinished version to an editable draft, and that
 approvers, approved versions and non-latest versions cannot be withdrawn.
+Check document-version PDF output in Swedish and English, including headings,
+formatted paragraphs, nested lists, checklists, draft/version metadata, author
+and approver labels, and the localized footer.
 Verify changing the approver is saved with the draft and remains selected after
 reloading the document. Verify unrelated versions remain inaccessible.
 Also check compatibility redirects from the old library and editor URLs,

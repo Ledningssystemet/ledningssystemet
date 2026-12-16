@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Ledningssystemet\Ledningssystemet\Http\Controllers\DocumentController;
-use function Safe\eio_seek;
+use Ledningssystemet\Ledningssystemet\Support\DocumentVersionContent;
+use Ledningssystemet\Ledningssystemet\Support\PdfRenderer;
 
 class DocumentVersion extends Model
 {
@@ -187,60 +187,20 @@ class DocumentVersion extends Model
       return $this->belongsTo(LibraryDocument::class, 'library_document_id');
    }
 
-   /**
-    * Internal function for converting json structure to xml structure
-    */
-   private static function convertJsonToXml(&$json, &$xml)
-   {
-      foreach($json as $key => $value)
-      {
-         if(is_array($value))
-         {
-            $subnode = $xml->ownerDocument->createElement(is_numeric($key) ? 'item' : $key);
-            $xml->appendChild($subnode);
-            self::convertJsonToXml($value, $subnode);
-         }
-         else
-         {
-            $subnode = $xml->ownerDocument->createElement($key, htmlspecialchars($value));
-            $xml->appendChild($subnode);
-         }
-      }
-   }
-
    public function generatePdf($draft = false)
    {
-      // Ensure contents is set
-      if(!$this->contents)
+      if (! $this->contents)
          abort(400, __('This document has no contents'));
 
-      // Convert contents from json to XML for usage with dompdf
-      $xml = new \DOMDocument();
-      $xml->formatOutput = true;
-      $rootnode = $xml->appendChild($xml->createElement("document"));
-      $json = json_decode($this->contents, true);
+      $document = $this->int_library_document;
+      $contentHtml = DocumentVersionContent::render($this->contents);
 
-      $this::convertJsonToXml($json, $rootnode);
-
-      // Add name of document to xml
-      $rootnode->appendChild($xml->createElement("doc_name", htmlspecialchars($this->int_library_document->name)));
-      $rootnode->appendChild($xml->createElement("doc_author", htmlspecialchars($this->int_library_document->int_responsible_user ? $this->int_library_document->int_responsible_user->name : '')));
-      $rootnode->appendChild($xml->createElement("doc_approver", htmlspecialchars($this->int_approver ? $this->int_approver->name : '')));
-      $rootnode->appendChild($xml->createElement("creation_date", date("Y-m-d")));
-      $rootnode->appendChild($xml->createElement("creation_time_hour", date("H")));
-      $rootnode->appendChild($xml->createElement("creation_time_minute", date("i")));
-      $rootnode->appendChild($xml->createElement("creation_time_seconds", date("s")));
-      $rootnode->appendChild($xml->createElement("doc_major", htmlspecialchars($this->major_version)));
-      $rootnode->appendChild($xml->createElement("doc_minor", htmlspecialchars($this->minor_version)));
-      $rootnode->appendChild($xml->createElement("draft", $draft ? "true" : "false"));
-
-      // Load xslt
-      $xslt = file_get_contents(resource_path('xslt/DocumentVersion/Default_'.app()->getLocale().'.xslt'));
-
-      // Generate pdf
-      $pdf = DocumentController::generatePdf($xml->saveXML(), $xslt, $draft);
-
-      return $pdf;
+      return PdfRenderer::render('pdf.document-version-pdf', [
+         'version' => $this,
+         'document' => $document,
+         'contentHtml' => $contentHtml,
+         'draft' => $draft,
+      ]);
    }
 
    /**
@@ -374,9 +334,9 @@ class DocumentVersion extends Model
       if (auth()->user()->cannot('view', $this))
          abort(403);
 
-      // Output pdf to browser
-      header('Content-Type: application/pdf');
-      echo $this->generatePdf(true);
-      exit;
+      return response($this->generatePdf(true), 200, [
+         'Content-Type' => 'application/pdf',
+         'Content-Disposition' => 'inline; filename="document.pdf"',
+      ]);
    }
 }
