@@ -1,5 +1,98 @@
 # Architecture and settings
 
+## Model validation
+
+The package listens to `eloquent.saving: *` and validates a model's `toArray()`,
+or its public `getModelValidationData()` when provided, with its public
+`getValidationRules()` when that method exists. Validation-only data can include
+required attributes without exposing them in serialized API responses. This also
+applies to host models implementing `getValidationRules()`. These rules now run on saves for models
+that previously declared them without invoking them; consumers must account for
+the resulting validation errors. The model's existing attributes are included
+when a PATCH updates only selected fields, subject to Eloquent's serialization
+and visibility rules.
+
+`Competence` and `Qualification` require a non-empty name when saved, including
+on creation; their uniqueness checks apply within their respective tables. A
+PATCH may omit the name because the loaded model retains its current value.
+Optional fields with database defaults or nullable values may still use
+`sometimes`; it does not make an otherwise optional validation rule required.
+
+Model-specific saving hooks run before the wildcard listener and may provide
+additional checks or validation data. Some still validate the same rules locally;
+do not remove those checks without verifying their ordering and input. A listener
+that returns a non-null result stops subsequent saving listeners, and `creating`
+hooks run after `saving`. Query-builder updates and saves without model events
+do not run this validation.
+
+Required descriptions, dates, associations and file metadata are checked on
+model saves. This includes project owners, process and risk departments, form
+contexts and due dates, and activity due dates, even where an older database
+schema or existing record permits null or empty values. Such records must be
+corrected before a later save. Internal documents may have an empty filename
+and zero content length. Form context and internal-document metadata are set
+before validation. BPMN identifiers and password hashes are validation inputs,
+not new serialized API fields. The project list requires an owner.
+
+Pivot `sync`, direct query-builder writes and buffered activity-log inserts can
+bypass model events; model rules do not validate those writes. In particular,
+custom property values written by `HasCustomProperties` use the query builder.
+Sanctum may also write its own token model rather than the package's API model.
+
+In the consumer regression project, exercise create and PATCH for models with
+and without local validation, missing and invalid required fields, defaulted
+project start dates, agenda templates, generated fields, host models, and
+existing records whose values do not satisfy the newly enforced rules.
+Also check missing, null, empty and duplicate competence and qualification
+names, unrelated-field PATCH requests, and a competence and qualification
+sharing the same name.
+Also cover generated document metadata and empty files, form context resolution,
+process activity BPMN identifiers, project-owner selection, historical empty
+descriptions and missing dates, risk-level settings, generated user passwords,
+and paths that bypass model events.
+
+## Model hooks
+
+Models expose named hooks at intentional extension points through the shared
+`HookRegistry`. Register callbacks from a service provider using the model class
+and method as the hook name. A `before` callback receives the method's
+arguments. An `after` callback receives the current result followed by those
+arguments and must return the result to pass to the next callback. Both phases
+run in priority order (lower number first); callbacks with equal priority retain
+registration order. The default priority is `1000`, and exceptions propagate to
+the caller.
+
+```php
+use Ledningssystemet\Ledningssystemet\Models\Project;
+use Ledningssystemet\Ledningssystemet\Models\ProjectRisk;
+use Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry;
+
+$hooks = app(HookRegistry::class);
+$hooks->before(Project::class . '::getItemsStatus', function ($department, $user, $personalOnly): void {
+    // Runs before the model calculates collection status.
+});
+$hooks->after(Project::class . '::getItemsStatus', function (array $statuses, $department, $user, $personalOnly): array {
+    $statuses[] = ['level' => 'info', 'count' => 1, 'text' => 'Custom status', 'url' => null];
+
+    return $statuses;
+}, priority: 500);
+$hooks->after(ProjectRisk::class . '::getStatusAttribute', function (array $status, ProjectRisk $risk): array {
+    $status['custom'] = true;
+
+    return $status;
+});
+```
+
+Each `getItemsStatus()` and `getStatusAttribute()` implementation invokes the
+shared hook wrapper around its existing logic. `getItemsStatus` callbacks
+receive the department, user and `personalOnly` arguments; status accessor
+callbacks receive the model instance, and `after` callbacks also receive and
+return the computed status. A model in an inheriting application can register
+hooks under its own class name (for example,
+`MyProject::class . '::getItemsStatus'`) and will receive that subclass as the
+hook target. Unregistered hooks leave the original return value unchanged.
+Unsupported phases raise `InvalidArgumentException`.
+
 ## Model authorization
 
 Each package model has a corresponding policy under `app/Policies`, explicitly
@@ -82,7 +175,8 @@ translations, mobile layout, both links and host-provided error view overrides.
 
 ## React application pages
 
-`/app/projects`, `/app/ghgcalculator` and `/app/compliance-evaluations` share `resources/views/app.blade.php`,
+`/app/projects`, `/app/ghgcalculator`, `/app/compliance-evaluations` and
+`/app/documentlibrary` share `resources/views/app.blade.php`,
 which retains the existing header, sidebar and extension slots and mounts
 `<app-router>`. The component registry loads the React Router entry lazily;
 each route then loads its page module lazily. Links between these two pages
@@ -104,6 +198,33 @@ preserves its existing note and reports individual failures. Reference options
 are loaded through CRUD, and the finding module flag and creation capabilities
 come from the existing permissions response. Permission changes still require
 an app reload.
+
+The document library uses `/app/documentlibrary` for the shared table module
+and `/app/documentlibrary/{documentId}` as a dedicated document editor page;
+the latter can also be opened directly by URL. The library uses the CRUD API for
+`LibraryDocument` and `DocumentVersion`, including the table's built-in create
+and edit dialogs. The shared table `FileInput` and CRUD helper handle multipart
+file uploads, so file creation and replacement do not need a page-specific form.
+Its editor, preview, finish, approval, rejection and draft deletion are driven
+by the document-library React app using Editor.js directly, document-version
+CRUD and custom actions; it does not depend on the legacy jQuery document-editor
+plugin. The old document-library and editor Blade views have been removed;
+their URLs redirect to the React app. Creating a follow-up draft is explicit:
+`LibraryDocument::createDraftVersion` copies the latest published version and
+refuses to create a second draft. The editor obtains
+document-publisher choices from the authenticated
+`/api/v1/systemroles` endpoint; the endpoint also exposes risk-owner choices for
+other frontend forms. Both role lists are presentation data, not authorization.
+The app does not use a document-specific web route for listing, loading,
+editing or version creation.
+
+The React implementation is split by responsibility under
+`resources/js/apps/documentlibrary`: `DocumentLibrary.tsx` owns route-level
+state and page composition; `documentTableConfig.ts` defines the shared table
+configuration; `DocumentEditorPanel.tsx` and `useDocumentEditor.ts` handle the
+editor UI and Editor.js lifecycle; `PendingApprovals.tsx` renders review items;
+and `api.ts` and `types.ts` hold CRUD helpers and shared domain types. The
+`index.tsx` entry point re-exports the page for the app router.
 
 Authenticated GET requests under `/app` receive the common application shell;
 `/app` redirects to projects. The router fetches `/api/v1/permissions` once

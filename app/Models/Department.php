@@ -31,6 +31,17 @@ class Department extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       if ($personalOnly)
          return [];
 
@@ -116,6 +127,15 @@ class Department extends Model
 
    
    public function getStatusAttribute()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
    {
       if(!$this->int_users()->exists())
          return ['icon' => 'warning', 'level' => 'warning', 'text' => __("The department has no assigned users")];

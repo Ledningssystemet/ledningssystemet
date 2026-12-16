@@ -26,6 +26,17 @@ class SubjectCategory extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       if(\Ledningssystemet\Ledningssystemet\Support\Modules::inactive('gdpr'))
          return [];
 
@@ -123,6 +134,7 @@ class SubjectCategory extends Model
    {
       return [
          'name' => ['required', Rule::unique('subject_categories')->ignore($this->id)],
+         'description' => 'required|string',
       ];
    }  
    

@@ -3,6 +3,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Label from "@radix-ui/react-label";
 import { formatDate, validateField } from "../helpers/logic";
 import { MultiSelect, TagSelect } from "../components/MultiSelect";
+import { FileInput } from "../components/FileInput";
 import { NestedTableEditor } from "../components/NestedTable";
 import { RSelect } from "../components/RSelect";
 import { colOptions } from "../helpers/tableConfig";
@@ -160,12 +161,7 @@ export function ItemForm({ config, item, isNew, onSave, onCancel, tagSuggestions
     } else if (column.type === "datetime") {
       control = <input {...common} type="datetime-local" value={value ? formatDate(value, true).replace(" ", "T") : ""} onChange={(event) => set(column.key, event.target.value)} />;
     } else if (column.type === "file") {
-      control = (
-        <>
-          <input {...common} type="file" accept={column.accept} onChange={(event) => { const file = event.target.files?.[0]; set(column.key, file ? { name: file.name, size: file.size, type: file.type } : null); }} />
-          {value?.name && <p className="mt-1 text-xs text-muted-foreground">{translate("Selected file: {name}", { name: String(value.name) })}</p>}
-        </>
-      );
+      control = <FileInput id={id} accept={column.accept} value={typeof File !== "undefined" && value instanceof File ? value : null} onChange={(file) => set(column.key, file)} className={`${inputCls} ${error ? "border-destructive" : ""}`} />;
     } else {
       control = <input {...common} value={value ?? ""} onChange={(event) => set(column.key, event.target.value)} />;
     }

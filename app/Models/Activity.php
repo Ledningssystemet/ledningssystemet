@@ -27,6 +27,17 @@ class Activity extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
       
       if(null != $department)
@@ -132,6 +143,15 @@ class Activity extends Model
 
    
    public function getStatusAttribute()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
    {
       if($this->completed_at)
       return ['icon' => 'check', 'level' => 'info', 'text' => ''];
@@ -256,10 +276,11 @@ class Activity extends Model
    {
       return [
          'name' => ['required'],
+         'description' => 'required|string',
          'responsible_user_id' => 'nullable|exists:users,id',
          'project_id' => 'nullable|exists:projects,id',
          'estimated_cost' => 'sometimes|nullable|numeric|min:0',
-         'due' => 'nullable|date',
+         'due' => 'required|date',
          'intervalnum' => 'sometimes|numeric|min:0|max:999',
       ];
    }

@@ -84,6 +84,9 @@
       var eventBus = bpmnModeler.get('eventBus');
       eventBus.on('commandStack.changed', function(event){
          bpmnDirty = true;
+         $('#saveDraftButton').prop('disabled', !bpmnDirty);
+         $('#saveAndPublishButton').prop('disabled', !bpmnDirty);
+         $('#validateButton').prop('disabled', bpmnDirty);
       });
       
       eventBus.on('import.render.complete', function(event){
@@ -105,8 +108,13 @@
             ajaxPost("/inventory/processedit/{{ $process->id }}/save", { xml: xml, svg: svg, _token: '{{ csrf_token() }}', save: save, validate: validate, publish: publish }, function(args){
                // Remove event listener if save
                if(save || publish)
+               {
+                  $('#saveDraftButton').prop('disabled', true);
+                  $('#saveAndPublishButton').prop('disabled', true);
+                  $('#validateButton').prop('disabled', false);
                   bpmnDirty = false;
-               
+               }
+
                $('div.alert').remove();
                
                if(args.info &&
@@ -240,6 +248,9 @@
    {
       confirmDialog('{{ __("Delete draft"); }}', '{{ __("Are you sure that you want to undo all changes and revert to the published version version of this chart? All your changes will be lost."); }}', function(){
          bpmnDirty = false;
+         $('#saveDraftButton').prop('disabled', true);
+         $('#saveAndPublishButton').prop('disabled', true);
+         $('#validateButton').prop('disabled', false);
          ajaxGet("/api/v1/items/Process/{{ $process->id }}/revert", function(args){
             window.location='/inventory/processedit/{{ $process->id }}';
          });
@@ -260,15 +271,15 @@
       <span class="material-symbols-rounded">arrow_back</span>
       {{ __("Return to process"); }}
    </a>
-   <button onClick="save(false, true, false);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
+   <button id="validateButton" onClick="save(false, true, false);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
       <span class="material-symbols-rounded">check</span>
       {{ __("Validate"); }}
    </button>
-   <button onClick="save(true, false, false);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
+   <button id="saveDraftButton" disabled="disabled" onClick="save(true, false, false);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
       <span class="material-symbols-rounded">save</span>
       {{ __("Save draft"); }}
    </button>
-   <button onClick="save(true, true, true);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
+   <button id="saveAndPublishButton" onClick="save(true, true, true);" class="btn btn-outline-primary btn-sm" style="margin: 20px 0 20px 0;">
       <span class="material-symbols-rounded">publish</span>
       {{ __("Save and publish"); }}
    </button>

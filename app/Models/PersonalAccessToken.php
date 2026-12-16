@@ -115,11 +115,23 @@ class PersonalAccessToken extends Model
     *
     * @var array<int, string>
     */
+   public function getModelValidationData(): array
+   {
+      return array_merge($this->toArray(), [
+         'tokenable_type' => $this->tokenable_type,
+         'tokenable_id' => $this->tokenable_id,
+         'token' => $this->token,
+      ]);
+   }
+
    public function getValidationRules()
    {
       return [
          'name' => ['required', Rule::unique('personal_access_tokens')->ignore($this->id)],
          'user_id' => ['required', 'integer', Rule::exists('users', 'id')],
+         'tokenable_type' => ['required', 'string'],
+         'tokenable_id' => ['required', 'integer', 'min:1'],
+         'token' => ['required', 'string'],
       ];
    }
 }

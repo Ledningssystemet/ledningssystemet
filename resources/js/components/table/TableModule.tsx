@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Mutable
 import { Columns3, Download, Pencil, Trash2, X } from "lucide-react";
 import type { ColumnConfig, DetailSection, Item, ModuleConfig, ModuleController, SortState, ViewMode } from "./helpers/types";
 import { bulkPatch, filterItems, moveItem, formatDate, normalizeSearch, pageRange, paginate, SEARCH_DEBOUNCE_MS, SEARCH_MAX, sortItems } from "./helpers/logic";
-import { ApiError, crud } from "./helpers/api";
+import { ApiError, crud, isFile } from "./helpers/api";
 import { exportTableCsv } from "./helpers/csvExport";
 import React from "react";
 import { ItemForm } from "./forms/ItemForm";
@@ -191,6 +191,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     if (col?.type === "date") return <>{formatDate(value)}</>;
     if (col?.type === "datetime") return <>{formatDate(value, true)}</>;
     if (col?.type === "file") return <>{value?.name ?? ""}</>;
+    if (col?.type === "textarea") return <span className="whitespace-pre-wrap break-words">{String(value ?? "")}</span>;
     if (col && (col.options || col.optionsFor)) {
       const opts = colOptions(col);
       const lbl = (v: any) => { const id = typeof v === "object" && v ? v.id : v; return opts.find((o) => o.value === String(id))?.label ?? String(id ?? ""); };
@@ -296,7 +297,17 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   const save = async (item: Item): Promise<{ fields?: Record<string, string>; message?: string } | null> => {
     if (ds) {
       const prev = items.find((p) => p.id === item.id);
-      const { id, ...payload } = item;
+      const { id, ...rawPayload } = item;
+      const payload = { ...rawPayload };
+      for (const column of config.columns) {
+        if (column.type === "file" && !isFile(payload[column.key])) {
+          delete payload[column.key];
+        } else if (column.type === "select" && column.multiple && Array.isArray(payload[column.key])) {
+          payload[column.key] = payload[column.key].map((value: any) =>
+            value && typeof value === "object" && "id" in value ? String(value.id) : value,
+          );
+        }
+      }
       try {
         const saved = isNew ? await crud.create(ds, payload) : await crud.update(ds, id, payload);
         if (isNew) config.events?.onCreated?.(saved); else if (prev) config.events?.onUpdated?.(saved, prev);

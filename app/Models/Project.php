@@ -33,6 +33,17 @@ class Project extends Model
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
    {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getItemsStatus',
+         static fn () => static::getItemsStatusWithoutHooks($department, $user, $personalOnly),
+         $department,
+         $user,
+         $personalOnly
+      );
+   }
+
+   protected static function getItemsStatusWithoutHooks($department = null, $user = null, $personalOnly = false)
+   {
       $retval = [];
 
       // If a department is specified, return an empty array as projects are not department-specific
@@ -65,8 +76,8 @@ class Project extends Model
    {
       parent::boot();
       
-      static::creating(function ($model) {
-         if (!$model->start_date)
+      static::saving(function ($model) {
+         if (!$model->exists && !$model->start_date)
             $model->start_date = date("Y-m-d");
       });
 
@@ -162,6 +173,15 @@ class Project extends Model
    }
    
    public function getStatusAttribute()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\Hooks\HookRegistry::class)->around(
+         static::class . '::getStatusAttribute',
+         fn () => $this->getStatusAttributeWithoutHooks(),
+         $this
+      );
+   }
+
+   private function getStatusAttributeWithoutHooks()
    {
       if($this->archived_at)
          return ['icon' => 'inventory_2', 'level' => 'info', 'text' => ''];
@@ -370,7 +390,7 @@ class Project extends Model
       return [
          'name' => 'required',
          'description' => 'nullable|string',
-         'responsible_user_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
+         'responsible_user_id' => 'required|exists:Ledningssystemet\Ledningssystemet\Models\User,id',
          'project_type_id' => 'nullable|exists:Ledningssystemet\Ledningssystemet\Models\ProjectType,id',
          'start_date' => 'required|date',
          'end_date' => 'nullable|date|after_or_equal:start_date',
