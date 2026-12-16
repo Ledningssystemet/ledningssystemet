@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams, useRouteLoaderData, useSearchParams } from "react-router-dom";
 import { TableModule } from "../../components/table/TableModule";
+import { applyTableConfigExtensions } from "../../components/table/configExtensions";
 import type { ModuleController } from "../../components/table/helpers/types";
 import { Btn, Card, Icon, SectionTitle } from "../../components/ui";
 import { t } from "../../lib/i18n";
@@ -166,7 +167,7 @@ export function DocumentLibrary() {
     }
   };
 
-  const tableConfig = createDocumentTableConfig({
+  const tableConfig = applyTableConfigExtensions("document-library", createDocumentTableConfig({
     dataSource,
     currentUserId,
     canCreate,
@@ -177,7 +178,7 @@ export function DocumentLibrary() {
     processes,
     onOpen: openDocument,
     onCreated: id => navigate(`/documentlibrary/${encodeURIComponent(id)}`),
-  });
+  }));
 
   const selectedVersion = detail
     ? versionId

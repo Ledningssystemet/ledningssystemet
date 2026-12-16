@@ -287,33 +287,7 @@ class LibraryDocument extends Model
     */
    protected $casts = [
    ];
-    
-   /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      $returnCollection = (__CLASS__)::when((request()->has('search') && ("" != trim(request()->input('search')))), function (Builder $query) {
-            $query->where('name', 'LIKE', '%'.request()->input('search').'%')
-                  ->orWhere('description', 'LIKE', '%'.request()->input('search').'%');
-         })
-         ->when(0 < intval(request()->input('id', 0)), function (Builder $query) {
-            $query->where((new (__CLASS__))->getTable().'.id', intval(request()->input('id', 0)));
-         })
-         ->when(0 < intval(request()->input('responsible_user_id', 0)), function (Builder $query) {
-            $query->where('responsible_user_id', intval(request()->input('responsible_user_id', 0)));
-         })
-         ->when($user->cannot('create', (new (__CLASS__))), function (Builder $query) use ($user) {
-             // If not admin, then user may only index the ones they are responsible for in any way
-            $query->where('responsible_user_id', auth()->user()->id);
-         })
-         ->orderBy('name');
-         
-      if(request()->input('hidechecked', 0) && (new (__CLASS__))->status)  { return $returnCollection->get()->filter(function($item) { return ($item->status['level'] != 'info'); }); }
-         
-      return $returnCollection->paginate(request()->query('per_page'));
-   }
-   
+
    /**
     * Validation rules
     *

@@ -16,8 +16,10 @@ export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "
 
 export interface ColumnConfig {
   key: string;
-  /** false för en virtuell kolumn vars key inte är ett API-fält; ange callback-beroenden i dataSource.fields. */
+  /** false för en kolumn vars key inte ska läsas från API:t; ange callback-beroenden i dataSource.fields. */
   apiField?: boolean;
+  /** Tillåt att ett fält med apiField: false skickas till API:t, t.ex. ett formulärstyrande fält. */
+  apiWriteField?: boolean;
   /** FK-06: eget postberoende innehåll (text, länkar, knappar …). */
   render?: (item: Item) => import("react").ReactNode;
   label: string;
@@ -127,6 +129,8 @@ export interface ModuleConfig {
   hiddenFields?: (item: Item) => string[];
   /** FK-30: anpassa formuläret utifrån aktuella värden. */
   formState?: (draft: Item, ctx: { isNew: boolean }) => FormState;
+  /** Utelämna fält ur CRUD-payloaden, oberoende av om formuläret visar dem. */
+  omitPayloadFields?: (draft: Item, ctx: { isNew: boolean; original?: Item }) => string[];
   /** FK-36: flytta rader. onMoved får posten och den som nu ligger före (null = först). */
   reorder?: { canReorder?: (item: Item) => boolean; onMoved?: (item: Item, previous: Item | null) => void };
   customProperties?: CustomProperty[];

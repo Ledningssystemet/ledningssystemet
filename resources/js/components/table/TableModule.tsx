@@ -2,7 +2,8 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Mutable
 import { Columns3, Download, Pencil, Trash2, X } from "lucide-react";
 import type { ColumnConfig, DetailSection, Item, ModuleConfig, ModuleController, SortState, ViewMode } from "./helpers/types";
 import { bulkPatch, filterItems, moveItem, formatDate, normalizeSearch, pageRange, paginate, SEARCH_DEBOUNCE_MS, SEARCH_MAX, sortItems } from "./helpers/logic";
-import { ApiError, crud, isFile } from "./helpers/api";
+import { ApiError, crud } from "./helpers/api";
+import { tablePayload } from "./helpers/payload";
 import { exportTableCsv } from "./helpers/csvExport";
 import React from "react";
 import { ItemForm } from "./forms/ItemForm";
@@ -251,8 +252,16 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     if (ds) {
       const failed: string[] = [];
       for (const id of r.allowedIds) {
-        try { const saved = await crud.update(ds, id, r.patch); const prev = items.find((i) => i.id === id); if (prev) config.events?.onUpdated?.(saved, prev); }
-        catch (e) { failed.push(reportError(e).message); }
+        try {
+          const prev = items.find((i) => i.id === id)!;
+          const needsPayloadRules = config.omitPayloadFields || config.columns.some((column) => column.apiField === false && column.apiWriteField !== true);
+          const payload = needsPayloadRules
+            ? tablePayload(config, { ...prev, ...r.patch }, { isNew: false, original: prev }, r.patch)
+            : r.patch;
+          const saved = await crud.update(ds, id, payload);
+          config.events?.onUpdated?.(saved, prev);
+        }
+        catch (e) { failed.push(e instanceof Error && !(e instanceof ApiError) ? e.message : reportError(e).message); }
       }
       reload();
       if (failed.length && failed.length === r.allowedIds.length) return { message: translate("No items could be saved: {error}", { error: failed[0] }) };
@@ -297,19 +306,9 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   const save = async (item: Item): Promise<{ fields?: Record<string, string>; message?: string } | null> => {
     if (ds) {
       const prev = items.find((p) => p.id === item.id);
-      const { id, ...rawPayload } = item;
-      const payload = { ...rawPayload };
-      for (const column of config.columns) {
-        if (column.type === "file" && !isFile(payload[column.key])) {
-          delete payload[column.key];
-        } else if (column.type === "select" && column.multiple && Array.isArray(payload[column.key])) {
-          payload[column.key] = payload[column.key].map((value: any) =>
-            value && typeof value === "object" && "id" in value ? String(value.id) : value,
-          );
-        }
-      }
       try {
-        const saved = isNew ? await crud.create(ds, payload) : await crud.update(ds, id, payload);
+        const payload = tablePayload(config, item, { isNew, original: isNew ? undefined : prev });
+        const saved = isNew ? await crud.create(ds, payload) : await crud.update(ds, item.id, payload);
         if (isNew) config.events?.onCreated?.(saved); else if (prev) config.events?.onUpdated?.(saved, prev);
         setEditing(null);
         setSelectedId(saved.id);
@@ -322,6 +321,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         }
         return null;
       } catch (e) {
+        if (e instanceof Error && !(e instanceof ApiError)) return { message: e.message };
         const err = reportError(e);
         return { fields: err.status === 422 ? err.fieldErrors : undefined, message: err.message };
       }
