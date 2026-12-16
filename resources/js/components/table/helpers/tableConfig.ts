@@ -14,7 +14,7 @@ export function tableDataSource(config: ModuleConfig): ModuleConfig["dataSource"
     ...config.tableColumns,
     ...config.detailSections.filter((section) => !section.childConfig).map((section) => section.key),
   ].filter((field) => field && !excluded.has(field));
-  return { ...ds, fields: Array.from(new Set(["id", ...fields, ...(ds.fields ?? [])])) };
+  return { ...ds, fields: Array.from(new Set(["id", ...fields, ...(ds.fields ?? [])].filter((field) => !excluded.has(field)))) };
 }
 
 export const colOptions = (column: ColumnConfig, draft?: Record<string, any>) =>
