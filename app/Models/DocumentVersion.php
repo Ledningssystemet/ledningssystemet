@@ -134,32 +134,6 @@ class DocumentVersion extends Model
    ];
 
    /**
-    * Index-function used for fetching multiple items via API
-    */
-   public static function index(User $user)
-   {
-      $returnCollection = (__CLASS__)
-         ::leftJoin('library_documents', 'library_documents.id', '=', 'document_versions.library_document_id')
-         ->where(function (Builder $query) use ($user){
-            $query->where('library_documents.responsible_user_id', $user->id)
-                  ->orWhere('document_versions.approver_id', $user->id);
-         })
-         ->when(1 == intval(request()->input('pending_approval', 0)), function (Builder $query) {
-            $query->whereNull('document_versions.approved_at')
-               ->whereNotNull('document_versions.finished_at')
-               ->whereColumn('document_versions.approver_id', '!=', 'library_documents.responsible_user_id');
-         })
-         ->select('document_versions.*')
-         ->get();
-
-      // Filter out document versions that are not the latest version for each library document
-      $returnCollection = $returnCollection->filter(function($item) {
-         return ($item->id == DocumentVersion::where('library_document_id', $item->library_document_id)->orderBy('major_version', 'desc')->orderBy('minor_version', 'desc')->firstOrFail()->id);
-      });
-
-      return $returnCollection;
-   }
-   /**
     * Validation rules
     *
     * @var array<int, string>

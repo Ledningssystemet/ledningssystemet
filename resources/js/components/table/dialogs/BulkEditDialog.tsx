@@ -26,7 +26,7 @@ type Props = {
 
 export function BulkEditDialog({ config, step, setStep, checkedCount, checkedItems, canUpdate, fields, setFields, bulkConfig, bulkStart, saveBulk, allValues }: Props) {
   const editable = [
-    ...config.columns.filter((column) => column.key !== "id" && column.key !== "createdAt" && column.key !== "updatedAt" && column.form !== "none" && column.form !== "create" && column.form !== "readonly-edit").map((column) => ({ key: column.key, label: column.label })),
+    ...config.columns.filter((column) => column.key !== "id" && column.key !== "createdAt" && column.key !== "updatedAt" && (!config.dataSource || column.apiField !== false || column.apiWriteField === true) && column.form !== "none" && column.form !== "create" && column.form !== "readonly-edit").map((column) => ({ key: column.key, label: column.label })),
     ...config.detailSections.filter((section) => section.type !== "table").map((section) => ({ key: section.key, label: section.label })),
   ];
   return (

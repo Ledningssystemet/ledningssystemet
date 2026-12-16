@@ -423,6 +423,98 @@ render-only column with `apiField: false` if its key is not an API field, and
 list its actual dependencies in `dataSource.fields`. Child tables build their
 own field selections. All requested fields must be allowed by the model.
 
+### React table configuration extensions
+
+The npm entry
+`@ledningssystemet/ledningssystemet/components/table/configExtensions.ts`
+exports `registerTableConfigExtension` and `applyTableConfigExtensions`. The
+document library uses the stable ID `"document-library"` and applies the
+registered transformations to its completed `ModuleConfig`
+on each render before passing it to `TableModule`. Other tables can opt in by
+calling `applyTableConfigExtensions` with their own stable ID.
+
+Register synchronously during host application startup, before the document
+library's first render. The normal app entry mounts on `DOMContentLoaded`, so
+register before that event; await any dynamic registration imports before
+mounting. The document-library page itself is lazy-loaded and need not be
+imported to register. Late registration does not trigger a render and is not
+supported for an already mounted table. The host and app must resolve this
+entry to the same installed npm package module, not separately bundled copies.
+Each ID must be unique within its table; duplicates and invalid registrations
+throw. Extensions run by ascending numeric `order` (default 0), then by ID in
+code-unit order, regardless of registration order. Each transformation receives
+the preceding result and returns a complete config. It should be pure and
+preserve properties and callbacks it does not intentionally change.
+
+For example, the following host registration adds a virtual column, combines
+the existing form and permission rules, and omits a field from API writes:
+
+```ts
+import { registerTableConfigExtension } from "@ledningssystemet/ledningssystemet/components/table/configExtensions.ts";
+
+registerTableConfigExtension("document-library", {
+  id: "host.document-policy",
+  order: 10,
+  transform: (config) => {
+    const baseFormState = config.formState;
+    const baseUpdate = config.permissions?.update;
+    const baseOmissions = config.omitPayloadFields;
+    return {
+      ...config,
+      dataSource: config.dataSource && {
+        ...config.dataSource,
+        fields: [...(config.dataSource.fields ?? []), "locked"],
+      },
+      columns: [
+        ...config.columns.map(column => column.key === "description"
+          ? { ...column, form: "edit" as const }
+          : column),
+        { key: "lockLabel", label: "Lock", apiField: false, form: "none",
+          render: item => item.locked ? "Locked" : "" },
+      ],
+      tableColumns: [...config.tableColumns.slice(0, 1), "lockLabel", ...config.tableColumns.slice(1)],
+      permissions: {
+        ...config.permissions,
+        update: item => (typeof baseUpdate === "function" ? baseUpdate(item) : baseUpdate !== false)
+          && !item.locked,
+      },
+      formState: (draft, context) => {
+        const base = baseFormState?.(draft, context) ?? {};
+        return { ...base, hidden: [...(base.hidden ?? []), ...(draft.locked ? ["description"] : [])] };
+      },
+      omitPayloadFields: (draft, context) => [
+        ...(baseOmissions?.(draft, context) ?? []),
+        ...(draft.locked ? ["description"] : []),
+      ],
+    };
+  },
+});
+```
+
+The example's `locked` field must exist and be readable on the host API model.
+`ColumnConfig.form` controls presentation in create and edit forms; `formState`
+can combine `hidden`, `disabled`, `required` and `values` from earlier rules.
+Neither hides a value from a request by itself. `omitPayloadFields(draft,
+{ isNew, original })` explicitly returns top-level keys to remove from a CRUD
+create or update payload. `draft` is the current form data; `original` is the
+loaded row for updates and undefined for creates. Bulk updates evaluate the
+callback per row with that row merged with the selected changes, and send only
+the selected fields that remain. Normal file and multi-select serialization
+still applies. Locally managed data is not filtered by this API-payload hook.
+Without the hook, existing payload selection remains unchanged, except for
+columns explicitly marked `apiField: false`: those keys are never sent by
+default, even if present in a draft. Use `apiWriteField: true` only for an
+intentional write-only API input such as the document library's `filetype`.
+Existing consumers that used `apiField: false` for writable inputs must opt in.
+These client-side controls do not replace server-side authorization.
+
+Consumer regression coverage should include host registration before lazy
+loading and direct navigation, extension ordering and duplicate IDs, virtual
+column rendering and field selection, composed permissions and form rules,
+create/update and per-row bulk payloads, and multipart file and multi-select
+values. Check that the unextended document library still creates both internal
+documents and uploads and that the server independently enforces permissions.
+
 Items may expose `status: { icon, level, text }`, where `level` is `info`,
 `warning` or `danger`. Include `status` in `dataSource.fields` when the model
 supports it; the table does not request it from every model automatically.

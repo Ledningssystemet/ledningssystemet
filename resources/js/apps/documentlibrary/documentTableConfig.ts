@@ -49,6 +49,7 @@ export function createDocumentTableConfig({
       {
         key: "filetype",
         apiField: false,
+        apiWriteField: true,
         label: t("Document type"),
         type: "select",
         options: [
