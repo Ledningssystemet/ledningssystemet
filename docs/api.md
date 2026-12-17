@@ -363,7 +363,7 @@ values, creation, and permission-denied records.
 in older terminology. Use `/api/v1/crud/Project`; `RiskProject` is not a supported
 model and `/api/v1/crud/RiskProject` returns 404.
 
-The project responsible user can replace participants with:
+The project responsible user or a user with `systemadministrator.edit` can replace participants with:
 
 ```http
 POST /api/v1/crud/Project/123/updateparticipants
@@ -382,7 +382,7 @@ responsible user in the request: the responsible user remains a project particip
 with write access. When changing a project's `responsible_user_id`, the new
 responsible user must already be in `project_user`; the project's create operation
 adds its responsible user as a participant automatically. Invalid input returns
-422; callers other than the project responsible user receive 403.
+422; callers other than the project responsible user or a system administrator receive 403.
 
 ## ControlAction sources
 

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { confirmAction, create, dateValue, nameOf, remove, runTableOperation, t, todayDate, update, type Action, type Configuration, type Project, type Risk, type Run, type WorkPackage } from './api';
 import { Badge, Card, Input, Label, Options, Select, Textarea } from '../../components/ui';
 import { RecurringActivities } from './RecurringActivities';
-import { ProjectTable } from './ProjectTable';
-import type { Item } from '../../components/table/helpers/types';
+import { TableModule } from '../../components/table/TableModule';
+import type { Item, ModuleConfig, ModuleController } from '../../components/table/helpers/types';
 
 export const activityValues = (item: Action | undefined, currentUserId: number) => {
     const today = todayDate();
@@ -66,9 +66,25 @@ function ActivityTable({ actions, project, risks, config, blockedActivityIds, ru
     actions: Action[]; project: Project; risks: Risk[]; config: Configuration;
     blockedActivityIds: Set<number>; run: Run;
 }) {
-    const editable = !project.archived_at && project.access.write;
+    const editable = !project.archived_at && project.access.update;
     const approvedRiskIds = new Set(risks.filter(risk => risk.assessed_at).map(risk => risk.id));
     const hasApprovedRisk = (item: Action) => item.risks.some(risk => approvedRiskIds.has(risk.id));
+    const controller = useRef<ModuleController | null>(null);
+    const data = useMemo<Item[]>(() => actions.map(item => ({
+        name: item.name,
+        description: item.description ?? '',
+        responsible_user_id: String(item.responsible_user_id ?? 0),
+        startdate: dateValue(item.startdate),
+        due: dateValue(item.due),
+        estimated_cost: item.estimated_cost ?? '',
+        estimated_hours: item.estimated_hours ?? '',
+        risks: item.risks.map(risk => String(risk.id)),
+        status: t(item.completed_at ? 'Finished' : 'Planned'),
+        id: String(item.id),
+        original: item,
+    })), [actions]);
+    useEffect(() => { controller.current?.reload(data); }, [data]);
+    const originalOf = (item: Item) => (item.original ?? item) as Action;
     const save = async (item: Item, previous?: Action) => {
         const values: ActivityValues = {
             name: item.name, description: item.description ?? '', responsible_user_id: String(item.responsible_user_id ?? ''),
@@ -79,32 +95,54 @@ function ActivityTable({ actions, project, risks, config, blockedActivityIds, ru
         await runTableOperation(run, () => previous ? update('ProjectActivity', previous.id, payload) : create('ProjectActivity', payload), 'Could not save.');
     };
     const activityDetails = (item: Action) => <span className="text-break">{item.recurring_project_activity_id && <Badge>{t('Recurring project activity')}</Badge>}<span className="d-block text-muted small" style={{ whiteSpace: 'pre-wrap' }}>{item.description}</span><span className="d-flex flex-wrap gap-1 mt-1">{item.risks.map(risk => <Badge key={risk.id}>RISK-{risk.id}: {risk.name}</Badge>)}</span>{blockedActivityIds.has(item.id) && <span className="d-block text-muted small mt-1">{t('Reopen all completed work packages containing this activity before reopening it')}</span>}</span>;
-    return <ProjectTable title={t('Activities')} rows={actions} searchKeys={['name', 'description']} crud={{
-        defaults: activityValues(undefined, config.currentUserId),
+    const configTable: ModuleConfig = {
+        listTitle: t('Activities'), titleKey: 'name', subtitleKeys: [], defaultView: 'table', editMode: 'popup', perPage: 10,
+        persistState: false, searchKeys: ['name', 'description'],
+        columns: [
+            { key: 'name', label: t('Name'), sortable: true, form: 'both', required: true, maxLength: 255, pattern: '.*\\S.*', render: item => <>{originalOf(item).name}{activityDetails(originalOf(item))}</> },
+            { key: 'description', label: t('Description'), form: 'both', type: 'textarea', render: item => activityDetails(originalOf(item)) },
+            { key: 'responsible_user_id', label: t('Responsible'), sortable: true, form: 'both', type: 'person_name', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))] },
+            { key: 'startdate', label: t('Start date'), sortable: true, form: 'both', type: 'date' },
+            { key: 'due', label: t('Due'), sortable: true, form: 'both', type: 'date' },
+            { key: 'estimated_cost', label: t('Estimated cost'), form: 'both', type: 'number', min: 0, max: 99999999.99, step: 0.01 },
+            { key: 'estimated_hours', label: t('Estimated hours'), form: 'both', type: 'number', min: 0, max: 4294967295, step: 1 },
+            ...(config.canReadRisks ? [{ key: 'risks', label: t('Linked risks'), form: 'edit' as const, type: 'select' as const, multiple: true, options: risks.map(risk => ({ value: String(risk.id), label: risk.name, disabled: !!risk.assessed_at })), listHidden: true }] : []),
+            { key: 'status', label: t('Status'), render: item => <Badge tone={originalOf(item).completed_at ? 'ok' : 'warn'}>{item.status}</Badge> },
+        ],
+        tableColumns: ['name', 'responsible_user_id', 'startdate', 'due', 'estimated_cost', 'estimated_hours', 'status'],
+        detailSections: [], filters: [], newItemDefaults: activityValues(undefined, config.currentUserId),
         permissions: {
             create: editable && !!config.canCreateAction,
-            update: item => editable && item.access.update && !item.completed_at,
-            delete: item => editable && item.access.delete && !blockedActivityIds.has(item.id) && !hasApprovedRisk(item),
+            update: item => {
+                const activity = originalOf(item);
+                return editable && activity.access.update && !activity.completed_at;
+            },
+            delete: item => {
+                const activity = originalOf(item);
+                return editable && activity.access.delete && !blockedActivityIds.has(activity.id) && !hasApprovedRisk(activity);
+            },
         },
-        onCreated: item => save(item),
-        onUpdated: (item, previous) => save(item, previous),
-        onDeleted: async item => {
-            await runTableOperation(run, () => remove('ProjectActivity', item.id), 'Could not delete.');
+        bulkActions: false, externallyManagedData: true,
+        events: {
+            onCreated: item => save(item),
+            onUpdated: (item, previous) => save(item, originalOf(previous)),
+            onDeleted: async item => {
+                const activity = originalOf(item);
+                await runTableOperation(run, () => remove('ProjectActivity', activity.id), 'Could not delete.');
+            },
         },
-    }} commands={[
-        { label: t('Finish'), visible: item => !project.archived_at && item.access.update && !item.completed_at && !blockedActivityIds.has(item.id), onClick: item => toggleCompleted(item, run) },
-        { label: t('Reopen'), visible: item => !project.archived_at && item.access.update && !!item.completed_at && !blockedActivityIds.has(item.id), onClick: item => toggleCompleted(item, run) },
-    ]} columns={[
-        { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, pattern: '.*\\S.*', render: item => <>{item.name}{activityDetails(item)}</> },
-        { key: 'description', label: t('Description'), value: item => item.description, tableHidden: true, form: 'both', type: 'textarea', render: activityDetails },
-        { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'person_name', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))] },
-        { key: 'startdate', label: t('Start date'), value: item => dateValue(item.startdate), sortable: true, form: 'both', type: 'date' },
-        { key: 'due', label: t('Due'), value: item => dateValue(item.due), sortable: true, form: 'both', type: 'date' },
-        { key: 'estimated_cost', label: t('Estimated cost'), value: item => item.estimated_cost ?? '', form: 'both', type: 'number', min: 0, max: 99999999.99, step: 0.01 },
-        { key: 'estimated_hours', label: t('Estimated hours'), value: item => item.estimated_hours ?? '', form: 'both', type: 'number', min: 0, max: 4294967295, step: 1 },
-        ...(config.canReadRisks ? [{ key: 'risks', label: t('Linked risks'), value: (item: Action) => item.risks.map(risk => String(risk.id)), form: 'edit' as const, type: 'select' as const, multiple: true, options: risks.map(risk => ({ value: String(risk.id), label: risk.name, disabled: !!risk.assessed_at })), tableHidden: true, listHidden: true }] : []),
-        { key: 'status', label: t('Status'), value: item => t(item.completed_at ? 'Finished' : 'Planned'), render: item => <Badge tone={item.completed_at ? 'ok' : 'warn'}>{t(item.completed_at ? 'Finished' : 'Planned')}</Badge> },
-    ]} />;
+        rowCommands: [
+            { label: t('Finish'), visible: item => {
+                const activity = originalOf(item);
+                return !project.archived_at && activity.access.update && !activity.completed_at && !blockedActivityIds.has(activity.id);
+            }, onClick: item => toggleCompleted(originalOf(item), run) },
+            { label: t('Reopen'), visible: item => {
+                const activity = originalOf(item);
+                return !project.archived_at && activity.access.update && !!activity.completed_at && !blockedActivityIds.has(activity.id);
+            }, onClick: item => toggleCompleted(originalOf(item), run) },
+        ],
+    };
+    return <TableModule config={configTable} data={data} controllerRef={controller} />;
 }
 
 function toggleCompleted(item: Action, run: Run) {

@@ -229,7 +229,8 @@ and `api.ts` and `types.ts` hold CRUD helpers and shared domain types. The
 The projects page keeps selection, loading and shared state in
 `resources/js/apps/projects/index.tsx`; `ProjectListView.tsx` owns the project
 list and visualizations, while `ProjectDetailView.tsx` composes the selected
-project's tabs.
+project's tabs. Each project tab is implemented in its own TSX file, with its
+table configured directly through the shared `TableModule`.
 
 Authenticated GET requests under `/app` receive the common application shell;
 `/app` redirects to projects. The router fetches `/api/v1/permissions` once
@@ -422,8 +423,7 @@ For a computed display value, a column can define `value: (item) => ...`.
 This applies to API and local rows in tables, details, subtitles and CSV
 exports, but does not change form values, filtering or sorting. Mark computed
 keys not supplied by the API with `apiField: false` and list their dependencies
-in `dataSource.fields`. `ProjectTable` applies its existing `value` callbacks
-to computed (`apiField: false`) columns, including API-backed project rows.
+in `dataSource.fields`.
 
 The separate consumer regression project should cover mapped and unmapped
 values, empty values, computed API and local values, form editing, custom

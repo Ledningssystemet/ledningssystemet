@@ -1,7 +1,9 @@
 import React from 'react';
 import { t, type Action, type Configuration, type Project, type ProjectMeetingLink, type Risk, type Run, type WorkPackage } from './api';
-import { Overview, Risks, Team } from './Views';
-import { ProjectActions } from './ActionPlanPicker';
+import { Overview } from './Overview';
+import { Risks } from './Risks';
+import { Team } from './Team';
+import { ProjectActions } from './Activities';
 import { WorkPackages } from './WorkPackages';
 import { Gantt } from './Gantt';
 import { Meetings } from './Meetings';

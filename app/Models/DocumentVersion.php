@@ -54,6 +54,7 @@ class DocumentVersion extends Model
       static::saving(function ($model) {
          // Perform validation
          Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+
       });
 
    }
@@ -142,6 +143,7 @@ class DocumentVersion extends Model
    {
       return [
          'library_document_id' => 'required|exists:library_documents,id',
+         'contents' => 'sometimes|nullable|json',
       ];
    }
 
