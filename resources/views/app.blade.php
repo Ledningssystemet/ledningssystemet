@@ -3,7 +3,8 @@
 @section('container')
 @php
     $bootstrapUser = auth()->user();
-    $canAssignProjectUsers = $bootstrapUser->can('create', \Ledningssystemet\Ledningssystemet\Models\Project::class)
+    $canAssignProjectUsers = $bootstrapUser->hasPermissionTo('systemadministrator.edit')
+        || $bootstrapUser->can('create', \Ledningssystemet\Ledningssystemet\Models\Project::class)
         || \Ledningssystemet\Ledningssystemet\Models\Project::visibleTo($bootstrapUser)->exists();
     $projectUsersQuery = \Ledningssystemet\Ledningssystemet\Models\User::query()
         ->with(['int_access_groups' => fn ($query) => $query->select('access_groups.id', 'access_groups.risk_level_id')]);

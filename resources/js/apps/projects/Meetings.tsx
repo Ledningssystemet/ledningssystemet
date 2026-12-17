@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import { action, collection, confirmAction, create, errorMessage, item, remove, t, todayDate, update, type Action, type Configuration, type Meeting, type MeetingAgendaPreview, type MeetingMention, type Option, type Project, type ProjectMeetingLink } from './api';
+import { action, collection, confirmAction, create, errorMessage, item, remove, t, todayDate, update, type Action, type Configuration, type Meeting, type MeetingAgendaPreview, type MeetingMention, type Option, type Project, type ProjectMeetingLink, type Run } from './api';
 import { MeetingAgenda, newAgendaItem } from './MeetingAgenda';
-import { ActivityFields, activityPayload, activityValues } from './ActionPlanPicker';
+import { ActivityFields, activityPayload, activityValues } from './Activities';
 import { Badge, Btn, Card, Icon, Input, Label, Options, SectionTitle, Select } from '../../components/ui';
-import { ProjectTable } from './ProjectTable';
+import { TableModule } from '../../components/table/TableModule';
+import type { Item, ModuleConfig, ModuleController } from '../../components/table/helpers/types';
 
 type MeetingValues = Pick<Meeting, 'name' | 'date' | 'location' | 'agenda'>;
 type MeetingDraft = {
@@ -308,18 +309,52 @@ export function Meetings({ project, config, onDirty, onActivityChanged, initialL
                     }, false);
                     return created;
                 }} />
-                : <Card><SectionTitle title={t('Meetings')} action={!project.archived_at && project.access.write && <Btn onClick={() => { setDraft(null); setSelected('new'); }}>{t('New meeting')}</Btn>} />
-                    <ProjectTable title={t('Meetings')} rows={meetings} searchKeys={['name', 'location']} columns={[
-                        { key: 'name', label: t('Name'), value: meeting => meeting.name, sortable: true },
-                        { key: 'date', label: t('Date'), value: meeting => meeting.date, sortable: true },
-                        { key: 'location', label: t('Location'), value: meeting => meeting.location },
-                        { key: 'status', label: t('Status'), value: meeting => t(meeting.completed_at ? 'Finished' : 'Planned'), render: meeting => <Badge tone={meeting.completed_at ? 'ok' : 'info'}>{t(meeting.completed_at ? 'Finished' : 'Planned')}</Badge> },
-                        { key: 'actions', label: t('Actions'), value: () => '', render: meeting => <div className="d-flex flex-wrap gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
-                            <Btn variant="outline" onClick={() => { window.open(`/api/v1/crud/ProjectMeeting/${meeting.id}/downloadPdf`, '_blank', 'noopener'); }}><Icon name="download" />{t('Download PDF')}</Btn>
-                            {meeting.access.delete && <Btn variant="ghost" onClick={() => confirmAction('Delete this meeting and its mentions?', () => { void run(() => remove('ProjectMeeting', meeting.id)); }, 'Delete meeting')}>{t('Delete')}</Btn>}
-                        </div> },
-                    ]} />
+                : <Card><SectionTitle title={t('Meetings')} action={!project.archived_at && project.access.update && <Btn onClick={() => { setDraft(null); setSelected('new'); }}>{t('New meeting')}</Btn>} />
+                    <MeetingsTable meetings={meetings} setSelected={setSelected} run={run} />
                 </Card>}
         </fieldset>}
     </div>;
+}
+
+function MeetingsTable({ meetings, setSelected, run }: {
+    meetings: Meeting[];
+    setSelected: React.Dispatch<React.SetStateAction<Meeting | 'new' | null>>;
+    run: Run;
+}) {
+    const controller = useRef<ModuleController | null>(null);
+    const data = useMemo<Item[]>(() => meetings.map(meeting => ({
+        name: meeting.name,
+        date: meeting.date,
+        location: meeting.location,
+        status: t(meeting.completed_at ? 'Finished' : 'Planned'),
+        actions: '',
+        id: String(meeting.id),
+        original: meeting,
+    })), [meetings]);
+    useEffect(() => { controller.current?.reload(data); }, [data]);
+    const originalOf = (item: Item) => (item.original ?? item) as Meeting;
+    const tableConfig: ModuleConfig = {
+        listTitle: t('Meetings'), titleKey: 'name', subtitleKeys: [], defaultView: 'table', editMode: 'popup', perPage: 10,
+        persistState: false, searchKeys: ['name', 'location'],
+        columns: [
+            { key: 'name', label: t('Name'), sortable: true },
+            { key: 'date', label: t('Date'), sortable: true },
+            { key: 'location', label: t('Location') },
+            { key: 'status', label: t('Status'), render: item => {
+                const meeting = originalOf(item);
+                return <Badge tone={meeting.completed_at ? 'ok' : 'info'}>{item.status}</Badge>;
+            } },
+            { key: 'actions', label: t('Actions'), render: item => {
+                const meeting = originalOf(item);
+                return <div className="d-flex flex-wrap gap-2"><Btn variant="outline" onClick={() => setSelected(meeting)}>{t('Open meeting')}</Btn>
+                    <Btn variant="outline" onClick={() => { window.open(`/api/v1/crud/ProjectMeeting/${meeting.id}/downloadPdf`, '_blank', 'noopener'); }}><Icon name="download" />{t('Download PDF')}</Btn>
+                    {meeting.access.delete && <Btn variant="ghost" onClick={() => confirmAction('Delete this meeting and its mentions?', () => { void run(() => remove('ProjectMeeting', meeting.id)); }, 'Delete meeting')}>{t('Delete')}</Btn>}
+                </div>;
+            } },
+        ],
+        tableColumns: ['name', 'date', 'location', 'status', 'actions'],
+        detailSections: [], filters: [], newItemDefaults: {},
+        permissions: { create: false, update: false, delete: false },
+    };
+    return <TableModule config={tableConfig} data={data} controllerRef={controller} />;
 }

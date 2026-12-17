@@ -4,6 +4,7 @@ namespace Ledningssystemet\Ledningssystemet\Models;
 
 use Illuminate\Support\Facades\DB;
 use Ledningssystemet\Ledningssystemet\Traits\HasCustomProperties;
+use Ledningssystemet\Ledningssystemet\Traits\HasTags;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Incident extends Model
 {
-   use HasNotifications, HasCustomProperties;
+   use HasNotifications, HasTags, HasCustomProperties;
 
    public static function getPrettyName($plural = false){ if($plural) { return __("Incidents"); } else { return __("Incident"); }}
 
@@ -83,6 +84,7 @@ class Incident extends Model
       'status',
       'actioncount',
       'logcount',
+      'tags',
    ];
 
    public function getAccessAttribute($user = null)
@@ -125,6 +127,15 @@ class Incident extends Model
       return $this->int_logs()->count();
    }
 
+   public function getTagsAttribute()
+   {
+      if ($this->relationLoaded('tags')) {
+         return $this->getRelation('tags');
+      }
+
+      return $this->tags()->get();
+   }
+
    /**
     * Finished_at set mutator
     */
@@ -142,6 +153,7 @@ class Incident extends Model
    protected $visible = [
       'access',
       'id',
+      'tags',
       'name',
       'started_at',
       'finished_at',
@@ -208,7 +220,13 @@ class Incident extends Model
          ->when(0 < intval(request()->input('responsible_user_id', 0)), function (Builder $query) {
             $query->where('responsible_user_id', intval(request()->input('responsible_user_id', 0)));
          })
+         ->when(0 < intval(request()->input('tag_id', 0)), function (Builder $query) {
+            $query->whereHas('tags', function (Builder $query) {
+               $query->where('tags.id', intval(request()->input('tag_id', 0)));
+            });
+         })
          ->when(0 < count(array_filter(array_keys(request()->all()), function($var){ return (0 === strpos($var,'customproperty_')); })), function(Builder $query){ (__CLASS__)::getIndexQuery($query); })
+         ->with(['tags'])
          ->orderBy('name');
          
       if(request()->input('hidechecked', 0) && (new (__CLASS__))->status)  { return $returnCollection->get()->filter(function($item) { return ($item->status['level'] != 'info'); }); }

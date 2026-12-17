@@ -353,7 +353,7 @@ class SwaggerController extends Controller
                     ];
 
                     if ($modelname === 'Project' && $action === 'updateparticipants') {
-                        $actionDescription = 'Only the project responsible user may replace the entire participant list. '
+                        $actionDescription = 'Only the project responsible user or a system administrator may replace the entire participant list. '
                             .'Omitted users are removed; {"users":[]} removes all participants except the responsible user. '
                             .'Do not include the project responsible user, whose read/write participant membership is retained automatically.';
                         $actionParameters[] = [

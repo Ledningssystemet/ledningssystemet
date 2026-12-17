@@ -16,11 +16,14 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Ledningssystemet\Ledningssystemet\Support\DocumentVersionContent;
 use Ledningssystemet\Ledningssystemet\Support\PdfRenderer;
 
 class DocumentVersion extends Model
 {
+   private const ALLOWED_CONTENT_BLOCKS = ['paragraph', 'header', 'list'];
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Document versions"); } else { return __("Document version"); }}
 
    /* Retrieve status for the entire collection of objects */
@@ -54,6 +57,7 @@ class DocumentVersion extends Model
       static::saving(function ($model) {
          // Perform validation
          Validator::make($model->getAttributes(), $model->getValidationRules())->validate();
+         $model->validateContentBlocks();
       });
 
    }
@@ -142,7 +146,26 @@ class DocumentVersion extends Model
    {
       return [
          'library_document_id' => 'required|exists:library_documents,id',
+         'contents' => 'sometimes|nullable|json',
       ];
+   }
+
+   protected function validateContentBlocks(): void
+   {
+      if ($this->contents === null || $this->contents === '')
+         return;
+
+      $document = json_decode($this->contents);
+      if (! is_object($document) || ! isset($document->blocks) || ! is_array($document->blocks))
+         throw ValidationException::withMessages(['contents' => __('The saved document content is invalid.')]);
+
+      foreach ($document->blocks as $block) {
+         if (! is_object($block) || ! is_string($block->type ?? null)
+            || ! in_array($block->type, self::ALLOWED_CONTENT_BLOCKS, true)
+            || ! is_object($block->data ?? null)) {
+            throw ValidationException::withMessages(['contents' => __('The saved document content is invalid.')]);
+         }
+      }
    }
 
    /**

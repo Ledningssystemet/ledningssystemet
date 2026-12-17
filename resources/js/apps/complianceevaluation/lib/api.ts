@@ -6,7 +6,7 @@ import { t } from "../../../lib/i18n";
 type ApiRecord = Record<string, unknown>;
 
 const LIST_FIELDS = {
-  ComplianceEvaluation: "id,name,description,participants,startdate,created_at,finished,archived,summary,requirement_sources,statistics",
+  ComplianceEvaluation: "id,name,description,participants,startdate,created_at,finished,archived,summary,requirement_sources,scopes,statistics",
   RequirementSource: "id,name,reference,description",
   Requirement: "id,requirement_source_id,name,reference,description,applicable,governance,controls",
   ComplianceEvaluationRequirement: "id,compliance_evaluation_id,requirement_id,cers_id,name,reference,description,governance,note,evaluated,applicable,requirement_applicable,controls,requirement_source_id",
@@ -21,6 +21,20 @@ const LIST_FIELDS = {
   ProcessActivity: "id,name",
   Customer: "id,name",
 } satisfies Record<string, string>;
+
+const CACHEABLE_CONTEXT_MODELS = new Set<keyof typeof LIST_FIELDS>([
+  "RequirementSource",
+  "Requirement",
+  "Site",
+  "Asset",
+  "Process",
+  "Department",
+  "InformationType",
+  "Supplier",
+  "ProcessActivity",
+  "Customer",
+]);
+const contextListCache = new Map<string, Promise<ApiRecord[]>>();
 
 export interface ComplianceEvaluationData {
   audits: Audit[];
@@ -101,7 +115,7 @@ function lawsFromCatalog(sources: ApiRecord[], requirements: ApiRecord[]): LawDe
   }));
 }
 
-async function list(
+async function fetchList(
   model: keyof typeof LIST_FIELDS,
   params: Record<string, unknown> = {},
   signal?: AbortSignal,
@@ -122,6 +136,48 @@ async function list(
     page++;
   } while (page <= lastPage);
   return result;
+}
+
+function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new DOMException("The operation was aborted.", "AbortError"));
+
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new DOMException("The operation was aborted.", "AbortError"));
+    signal.addEventListener("abort", abort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", abort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", abort);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function list(
+  model: keyof typeof LIST_FIELDS,
+  params: Record<string, unknown> = {},
+  signal?: AbortSignal,
+  fields: string = LIST_FIELDS[model],
+): Promise<ApiRecord[]> {
+  if (!CACHEABLE_CONTEXT_MODELS.has(model)) {
+    return fetchList(model, params, signal, fields);
+  }
+
+  const key = JSON.stringify([model, params, fields]);
+  let request = contextListCache.get(key);
+  if (!request) {
+    request = fetchList(model, params, undefined, fields);
+    contextListCache.set(key, request);
+    void request.catch(() => {
+      if (contextListCache.get(key) === request) contextListCache.delete(key);
+    });
+  }
+  return abortable(request, signal);
 }
 
 async function listOptionalModel(
@@ -178,14 +234,20 @@ function addScope(audit: Audit, scope: ApiRecord): void {
   audit.scopeLinkIds[ref] = id(scope.id);
 }
 
+function evaluationScopes(evaluation: ApiRecord): ApiRecord[] {
+  if (!Array.isArray(evaluation.scopes)) {
+    throw new Error(t("The API response did not contain a list of records."));
+  }
+  return evaluation.scopes as ApiRecord[];
+}
+
 export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<ComplianceEvaluationData> {
-  const [evaluations, sources, requirements, evaluationRequirements, evaluationScopes, findings, sites, assets, processes, departments, informationTypes, suppliers, processActivities, customers] =
+  const [evaluations, sources, requirements, evaluationRequirements, findings, sites, assets, processes, departments, informationTypes, suppliers, processActivities, customers] =
     await Promise.all([
       list("ComplianceEvaluation", {}, signal),
       list("RequirementSource", {}, signal),
       list("Requirement", {}, signal),
       list("ComplianceEvaluationRequirement", {}, signal),
-      list("ComplianceEvaluationScope", {}, signal),
       list("ComplianceEvaluationFinding", {}, signal),
       list("Site", { sort: "name" }, signal),
       listOptionalModel("Asset", signal),
@@ -218,14 +280,6 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
         detail: text(row.description),
       });
     }
-  }
-
-  const scopesByEvaluation = new Map<string, ApiRecord[]>();
-  for (const scope of evaluationScopes) {
-    const evaluationId = id(scope.compliance_evaluation_id);
-    const grouped = scopesByEvaluation.get(evaluationId) ?? [];
-    grouped.push(scope);
-    scopesByEvaluation.set(evaluationId, grouped);
   }
 
   const itemsByEvaluation = new Map<string, Audit["items"]>();
@@ -311,7 +365,7 @@ export async function loadComplianceEvaluations(signal?: AbortSignal): Promise<C
     const items = level === "law"
       ? sourceLevelItemsByEvaluation.get(evaluationId) ?? []
       : itemsByEvaluation.get(evaluationId) ?? [];
-    const scope = scopesByEvaluation.get(evaluationId) ?? [];
+    const scope = evaluationScopes(evaluation);
     const audit: Audit = {
       id: evaluationId,
       title: text(evaluation.name),
@@ -437,16 +491,14 @@ function lawsFromSources(sources: ApiRecord[]): LawDefinition[] {
 }
 
 export async function loadComplianceEvaluationList(signal?: AbortSignal): Promise<ComplianceEvaluationData> {
-  const [evaluations, scopes] = await Promise.all([
+  const [evaluations, scopeOptions] = await Promise.all([
     list("ComplianceEvaluation", {}, signal),
-    list("ComplianceEvaluationScope", {}, signal),
+    loadComplianceEvaluationScopes(signal),
   ]);
   const audits = evaluations.map(evaluationBase);
-  const auditById = new Map(audits.map((audit) => [audit.id, audit]));
-  for (const scope of scopes) {
-    const audit = auditById.get(id(scope.compliance_evaluation_id));
-    if (audit) addScope(audit, scope);
-  }
+  evaluations.forEach((evaluation, index) => {
+    for (const scope of evaluationScopes(evaluation)) addScope(audits[index], scope);
+  });
   const sourceMap = new Map<string, ApiRecord>();
   for (const evaluation of evaluations) {
     for (const source of (evaluation.requirement_sources as ApiRecord[] | undefined) ?? []) {
@@ -456,8 +508,8 @@ export async function loadComplianceEvaluationList(signal?: AbortSignal): Promis
   return {
     audits,
     findings: [],
-    laws: lawsFromSources([...sourceMap.values()]),
-    scopeOptions: [],
+    laws: lawsFromSources(Array.from(sourceMap.values())),
+    scopeOptions,
     departments: [],
   };
 }
@@ -506,16 +558,36 @@ export async function loadApplicableRequirementSourceIds(signal?: AbortSignal): 
   });
 }
 
-export async function loadComplianceEvaluationCatalog(
+export async function loadComplianceEvaluationSourceCatalog(
   signal?: AbortSignal,
   existingScopes?: ScopeOption[],
 ): Promise<{
   laws: LawDefinition[];
   scopeOptions: ScopeOption[];
 }> {
+  const [sources, scopeOptions] = await Promise.all([
+    list("RequirementSource", {}, signal),
+    existingScopes ?? loadComplianceEvaluationScopes(signal),
+  ]);
+  return { laws: lawsFromSources(sources), scopeOptions };
+}
+
+export async function loadComplianceEvaluationCatalog(
+  signal?: AbortSignal,
+  existingScopes?: ScopeOption[],
+  requirementSourceIds?: string[],
+): Promise<{
+  laws: LawDefinition[];
+  scopeOptions: ScopeOption[];
+}> {
+  const requirementFilter = requirementSourceIds === undefined
+    ? {}
+    : { "filter[requirement_source_id]": requirementSourceIds.join(",") };
   const [sources, requirements, scopeOptions] = await Promise.all([
     list("RequirementSource", {}, signal),
-    list("Requirement", {}, signal),
+    requirementSourceIds?.length === 0
+      ? Promise.resolve([])
+      : list("Requirement", requirementFilter, signal),
     existingScopes ?? loadComplianceEvaluationScopes(signal),
   ]);
   return { laws: lawsFromCatalog(sources, requirements), scopeOptions };
@@ -531,15 +603,13 @@ export async function loadComplianceEvaluationDetail(
   });
   const evaluation = evaluationResponse.data as ApiRecord;
   const sourceLinks = (evaluation.requirement_sources as ApiRecord[] | undefined) ?? [];
-  const [requirements, scopes, departments, catalog] = await Promise.all([
+  const requirementSourceIds = Array.from(new Set(sourceLinks.map((source) => id(source.id))));
+  const [requirements, departments, catalog] = await Promise.all([
     list("ComplianceEvaluationRequirement", {
       "filter[compliance_evaluation_id]": evaluationId,
     }, signal),
-    list("ComplianceEvaluationScope", {
-      "filter[compliance_evaluation_id]": evaluationId,
-    }, signal),
     list("Department", { sort: "name" }, signal),
-    loadComplianceEvaluationCatalog(signal),
+    loadComplianceEvaluationCatalog(signal, undefined, requirementSourceIds),
   ]);
 
   const requirementIds = requirements.map((row) => id(row.id));
@@ -558,7 +628,7 @@ export async function loadComplianceEvaluationDetail(
   ]);
 
   const audit = evaluationBase(evaluation);
-  for (const scope of scopes) addScope(audit, scope);
+  for (const scope of evaluationScopes(evaluation)) addScope(audit, scope);
   const sourceByJoinId = new Map(sourceLinks.map((source) => [
     id(source.evaluation_source_id),
     source,

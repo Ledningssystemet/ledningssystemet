@@ -237,7 +237,15 @@ class Project extends Model
       if(null == $user)
          return null;
 
-      return ['create' => $user->can('create', $this), 'read' => $user->can('view', $this), 'update' => $user->can('update', $this), 'delete' => $user->can('delete', $this), 'write' => $this->canWrite($user), 'manageparticipants' => $this->responsible_user_id == $user->id];
+      return [
+         'create' => $user->can('create', $this),
+         'read' => $user->can('view', $this),
+         'update' => $user->can('update', $this),
+         'delete' => $user->can('delete', $this),
+         'write' => $this->canWrite($user),
+         'manageparticipants' => $this->responsible_user_id == $user->id
+            || $user->hasPermissionTo('systemadministrator.edit'),
+      ];
    }
 
    public function canWrite(User $user): bool
@@ -301,7 +309,9 @@ class Project extends Model
    
    public function updateparticipants(): void
    {
-      if (request()->user()->id != $this->responsible_user_id)
+      $user = request()->user();
+      if ($user->id != $this->responsible_user_id
+         && !$user->hasPermissionTo('systemadministrator.edit'))
          abort(403);
 
       $data = Validator::make(request()->all(), [
