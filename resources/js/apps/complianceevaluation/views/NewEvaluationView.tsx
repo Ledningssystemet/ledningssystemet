@@ -44,7 +44,7 @@ export function NewEvaluationView({
   const [description, setDescription] = useState("");
   const [level, setLevel] = useState<AuditLevel>(initialLaw ? "law" : "requirement");
   const [selectedLawIds, setSelectedLawIds] = useState<string[]>(() =>
-    initialLaw ? [initialLaw.id] : laws.slice(0, 2).map((l) => l.id),
+    initialLaw ? [initialLaw.id] : [],
   );
   const [scope, setScope] = useState<AuditScope>(() => {
     if (initialScopeOption) {
