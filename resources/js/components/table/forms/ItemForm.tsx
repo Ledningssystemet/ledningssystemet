@@ -143,7 +143,7 @@ export function ItemForm({ config, item, isNew, onSave, onCancel, tagSuggestions
         ? value.map((option) => String(option && typeof option === "object" ? option.id : option)).filter(Boolean)
         : [];
       control = <MultiSelect id={id} label={column.label} options={colOptions(column, draft)} value={selected} emptyLabel={t("Select…")} onChange={(next) => set(column.key, next)} />;
-    } else if (column.type === "select") {
+    } else if (column.type === "select" || column.type === "person_name") {
       const options = colOptions(column, draft);
       const chosen = options.find((option) => option.value === String(value ?? ""));
       control = (

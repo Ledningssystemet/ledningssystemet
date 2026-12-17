@@ -429,15 +429,6 @@
     color: var(--pm-muted);
 }
 
-.projects-module .pm-eyebrow {
-    margin-bottom: 6px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--pm-muted);
-}
-
 .projects-module .pm-project-title {
     margin: 0 0 6px;
     color: var(--pm-foreground);
@@ -449,24 +440,6 @@
 
 .projects-module .pm-header-meta {
     color: var(--pm-muted);
-}
-
-.projects-module .pm-project-select {
-    width: 240px;
-    max-width: 100%;
-    min-height: 40px;
-    padding: 8px 12px;
-    border: 1px solid var(--pm-border);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--pm-foreground);
-    font: inherit;
-    margin-left: 32px;
-}
-
-.projects-module .pm-project-select option {
-    color: var(--pm-foreground);
-    background: #fff;
 }
 
 .projects-module .pm-project-link {
@@ -706,7 +679,6 @@
     overflow-wrap: anywhere;
 }
 
-.projects-module .pm-project-select:focus-visible,
 .projects-module button:focus-visible {
     outline: 2px solid #006c68;
     outline-offset: 2px;
@@ -746,7 +718,7 @@
 }
 
 .projects-module .pm-project-list .ls-table table > thead > tr > th:first-child {
-    width: 25%;
+    width: 30%;
     min-width: 16rem;
 }
 
@@ -980,7 +952,6 @@
     .projects-module .pm-overview-grid { grid-template-columns: minmax(0, 1fr); }
     .projects-module .pm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .projects-module .pm-list-toolbar { padding: 20px 16px; }
-    .projects-module .pm-project-select { width: 100%; }
     .projects-module .pm-wp-heading { gap: 4px 8px; }
     .projects-module .pm-wp-title { flex-basis: 100%; }
     .projects-module .pm-wp-row { padding-left: 18px; }

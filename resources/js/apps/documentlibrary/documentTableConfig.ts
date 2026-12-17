@@ -38,7 +38,7 @@ export function createDocumentTableConfig({
     titleKey: "name",
     subtitleKeys: ["description"],
     defaultView: "table",
-    viewModes: { table: true, masterDetail: true, list: true },
+    viewModes: { table: true, masterDetail: true },
     editMode: "popup",
     perPage: 25,
     pageSizeOptions: [10, 25, 50, 100],
@@ -67,8 +67,6 @@ export function createDocumentTableConfig({
         options: userOptions.map(user => ({ value: String(user.id), label: user.name, disabled: user.enabled === false })),
         form: canAssignUsers && referencesLoaded ? "both" : "none",
         required: false,
-        render: item => userOptions.find(user => String(user.id) === String(item.responsible_user_id))?.name
-          ?? String(item.responsible_user_id ?? ""),
       },
       {
         key: "processes",

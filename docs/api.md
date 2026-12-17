@@ -331,6 +331,12 @@ document names and descriptions. This explicit model filter supports the
 document library's TableModule `searchKeys: ["name", "description"]`; the
 individual visible-field filters remain available as well.
 
+For `/api/v1/crud/Project`, `filter[name_or_description]` searches project names
+and descriptions, and `filter[archive_filter]=false|true` selects active or
+archived projects. The project list uses these filters with `per_page` and
+`page` so searching, filtering and pagination happen before project rows are
+returned.
+
 For writes, use the create, item-update, delete, and custom-action operations
 defined for the model in Swagger. The server applies authorization and validation;
 do not assume that a field visible in a response is writable. See

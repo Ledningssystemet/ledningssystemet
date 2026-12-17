@@ -24,9 +24,9 @@ import { CalendarDays, ChartGantt, FolderOpen, LayoutDashboard, ListChecks, Pane
 import { Tabs, type TabItem } from '../../components/tabs';
 import { ProjectTable } from './ProjectTable';
 
-export function ProjectHeader({ project, projects, config, tab, loading, onSelect, onTab }: {
-    project?: ProjectSummary; projects: ProjectSummary[]; config: Configuration; tab: string; loading: boolean;
-    onSelect: (id: Id | null) => void; onTab: (tab: string) => void;
+export function ProjectHeader({ project, showBack, config, tab, onBack, onTab }: {
+    project?: ProjectSummary; config: Configuration; tab: string;
+    showBack: boolean; onBack: () => void; onTab: (tab: string) => void;
 }) {
     const tabs: TabItem[] = [
         { value: 'overview', label: t('Overview'), icon: LayoutDashboard },
@@ -39,13 +39,9 @@ export function ProjectHeader({ project, projects, config, tab, loading, onSelec
         { value: 'files', label: t('Files'), icon: FolderOpen },
     ];
     return <header className="pm-header">
-        <select className="pm-project-select" aria-label={t('Select project')} value={project?.id ?? ''} disabled={loading} onChange={event => onSelect(Number(event.target.value) || null)}>
-            <option value="">{t('All projects')}</option>
-            {projects.map(item => <option key={item.id} value={item.id} title={item.description || undefined}>{item.name}{item.archived_at ? ` (${t('Archived')})` : ''}</option>)}
-        </select>
         <div className="pm-header-main">
             <div className="pm-header-copy">
-                <div className="pm-eyebrow">{t('Project')}</div>
+                {showBack && <Btn variant="outline" className="mb-4" onClick={onBack}>{t('All projects')}</Btn>}
                 <h1 className="pm-project-title">{project?.name ?? t('Projects')}</h1>
                 {project && <div className="pm-header-meta">{nameOf(config.users, project.responsible_user_id)} · {dateValue(project.start_date)}{project.end_date && ` – ${dateValue(project.end_date)}`}{project.archived_at && <> · {t('Archived')}</>}</div>}
                 {project?.description && <ExpandableDescription text={project.description} className="pm-project-row-description text-break" />}
@@ -374,7 +370,7 @@ export function Risks({ project, risks, actions, config, run }: { project: Proje
     return <Card><SectionTitle title={t('Risks')} />
         <ProjectTable title={t('Risks')} rows={risks} searchKeys={['name', 'scenario']} titleKey="name" hideStatusMessage defaultView="master-detail"
             formTabs={[t('Description'), assessmentSection, treatmentSection]}
-            viewModes={{ masterDetail: true, table: false, list: true }} crud={{
+            viewModes={{ masterDetail: true, table: false }} crud={{
                 defaults: {
                     name: '', scenario: '', consequence: project.users.some(user => user.id === project.responsible_user_id) ? String(project.responsible_user_id) : '',
                     probability_id: '', consequence_id: '', note: '',

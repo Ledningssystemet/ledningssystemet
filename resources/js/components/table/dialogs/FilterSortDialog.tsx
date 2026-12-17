@@ -10,6 +10,7 @@ import { t } from "../../../lib/i18n";
 
 type Props = {
   open: boolean;
+  filterLocked: boolean;
   onOpenChange: (open: boolean) => void;
   config: ModuleConfig;
   filters: Record<string, string | string[]>;
@@ -23,15 +24,16 @@ type Props = {
 
 const ALL = "__all__";
 const NONE = "__none__";
-export function FilterSortDialog({ open, onOpenChange, config, filters, setFilters, setFilter, allValues, sort, setSort, setPage }: Props) {
+export function FilterSortDialog({ open, filterLocked, onOpenChange, config, filters, setFilters, setFilter, allValues, sort, setSort, setPage }: Props) {
+  const selectableFilters = config.filters.filter((filter) => filter.userSelectable !== false);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <div className="ls-table">
           <Dialog.Overlay className={overlay} />
           <Dialog.Content className={dialogBox}>
-            <Dialog.Title className="mb-4 text-lg font-semibold">{t("Filter and sorting")}</Dialog.Title>
-            <Dialog.Description className="sr-only">{t("Select sorting and filters for the list.")}</Dialog.Description>
+            <Dialog.Title className="mb-4 text-lg font-semibold">{t(filterLocked ? "Sorting" : "Filter and sorting")}</Dialog.Title>
+            <Dialog.Description className="sr-only">{t(filterLocked ? "Select sorting for the list." : "Select sorting and filters for the list.")}</Dialog.Description>
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Sorting")}</h3>
             <div className="mb-5 grid grid-cols-2 gap-3">
               <div><Label.Root className="mb-1 block text-sm">{t("Sort by")}</Label.Root>
@@ -41,9 +43,9 @@ export function FilterSortDialog({ open, onOpenChange, config, filters, setFilte
                 <RSelect label={t("Direction")} value={sort.dir} onChange={(value) => setSort((current) => ({ ...current, dir: value as "asc" | "desc" }))} placeholder=""
                   options={[{ value: "asc", label: t("Ascending") }, { value: "desc", label: t("Descending") }]} /></div>
             </div>
-            {config.filters.length > 0 && <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Filter")}</h3>}
+            {!filterLocked && selectableFilters.length > 0 && <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Filter")}</h3>}
             <div className="space-y-3">
-              {config.filters.map((filter) => {
+              {!filterLocked && selectableFilters.map((filter) => {
                 const options = normalizeOptions(filter.options ?? allValues(filter.key));
                 return <div key={filter.key}><Label.Root className="mb-1 block text-sm">{filter.label}{filter.mode === "multi" && <span className="ml-1 text-xs text-muted-foreground">{t("(multiple choice)")}</span>}{filter.mode === "tags" && <span className="ml-1 text-xs text-muted-foreground">{t("(multiple choice, search tags)")}</span>}</Label.Root>
                   {filter.mode === "multi" ? (
@@ -57,7 +59,14 @@ export function FilterSortDialog({ open, onOpenChange, config, filters, setFilte
               })}
             </div>
             <div className="mt-6 flex justify-between">
-              <button className={btnOutline} onClick={() => { setFilters({}); setSort({ key: null, dir: "asc" }); setPage(1); }}>{t("Clear all")}</button>
+              <button className={btnOutline} onClick={() => {
+                if (!filterLocked) {
+                  const hiddenKeys = new Set(config.filters.filter((filter) => filter.userSelectable === false).map((filter) => filter.key));
+                  setFilters(Object.fromEntries(Object.entries(filters).filter(([key]) => hiddenKeys.has(key))));
+                }
+                setSort({ key: null, dir: "asc" });
+                setPage(1);
+              }}>{t(filterLocked ? "Clear sorting" : "Clear all")}</button>
               <Dialog.Close className={btnPrimary}>{t("Done")}</Dialog.Close>
             </div>
           </Dialog.Content>

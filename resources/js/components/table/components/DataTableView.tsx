@@ -1,6 +1,6 @@
 import React, { Fragment, type ReactNode } from "react";
 import * as Checkbox from "@radix-ui/react-checkbox";
-import { Check, ChevronRight, GripVertical, X } from "lucide-react";
+import { Check, ChevronRight, GripVertical, MoreHorizontal, X } from "lucide-react";
 import { ItemForm } from "../forms/ItemForm";
 import type { DetailSection, Item, ModuleConfig, SortState } from "../helpers/types";
 import { btnOutline, cbCls } from "../helpers/styles";
@@ -27,7 +27,8 @@ type Props = {
   onCancelEdit: () => void;
   onSave: (item: Item) => Promise<{ fields?: Record<string, string>; message?: string } | null>;
   renderValue: (key: string, value: any, item?: Item) => ReactNode;
-  renderActions: (item: Item) => ReactNode;
+  onShowDetails: (item: Item, trigger: HTMLButtonElement) => void;
+  detailsDisabled: boolean;
   onMove: (item: Item, toIndex: number) => void;
   onMoveBy: (item: Item, direction: -1 | 1) => void;
   dragId: string | null;
@@ -44,7 +45,7 @@ export function DataTableView(props: Props) {
   const {
     items, config, columns, childSections, canMove, isReorderMode, checked, onToggle,
     onTogglePage, sort, onSortChange, editing, isInlineEditing, isNew, tagSuggestions,
-    onCancelEdit, onSave, renderValue, renderActions, onMove, onMoveBy, dragId,
+    onCancelEdit, onSave, renderValue, onShowDetails, detailsDisabled, onMove, onMoveBy, dragId,
     setDragId, dropIndex, setDropIndex, openChild, onToggleChild, onCloseChild,
     renderChildTable,
   } = props;
@@ -56,7 +57,7 @@ export function DataTableView(props: Props) {
   const colLabel = (key: string) => config.columns.find((column) => column.key === key)?.label ?? key;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto ls-table-datatable">
       <table className="w-full text-sm">
         <thead className="bg-muted text-left"><tr>
           {showSelection && <th className="w-8 px-2 py-2">
@@ -107,7 +108,7 @@ export function DataTableView(props: Props) {
                     )}
                   </td>
                 )}
-                {columns.map((key) => <td key={key} className="px-3 py-2">{renderValue(key, item[key], item)}{key === config.titleKey && <ServerItemStatus item={item} />}</td>)}
+                {columns.map((key) => <td key={key} className="px-3 py-2">{key === config.titleKey && <ServerItemStatus item={item} />}{renderValue(key, item[key], item)}</td>)}
                 {extraColumns > 0 && (
                   <td className="px-3 py-2"><div className="flex flex-wrap gap-1">
                     {childSections.map((section) => {
@@ -121,7 +122,11 @@ export function DataTableView(props: Props) {
                     })}
                   </div></td>
                 )}
-                <td className="px-3 py-2">{renderActions(item)}</td>
+                <td className="px-3 py-2">
+                  <button type="button" className={`${btnOutline} px-2`} aria-label={`${t("Show details")}: ${String(item[config.titleKey] ?? "")}`} title={t("Show details")} disabled={detailsDisabled} onClick={(event) => onShowDetails(item, event.currentTarget)}>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </button>
+                </td>
               </tr>
               {openChild[item.id] && (() => {
                 const section = childSections.find((candidate) => candidate.key === openChild[item.id])!;

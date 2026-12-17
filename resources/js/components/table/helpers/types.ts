@@ -1,6 +1,9 @@
 export type Item = Record<string, any> & { id: string };
+/** "list" is accepted for legacy configuration but is no longer an available view. */
 export type ViewMode = "master-detail" | "table" | "list";
+export type AvailableViewMode = Exclude<ViewMode, "list">;
 export type Tone = "success" | "info" | "warning" | "danger" | "secondary";
+export type BadgeTone = Tone | "primary";
 
 /** Ett valalternativ: etikett i stället för internt värde, kan grupperas, inaktiveras och ha beskrivning. */
 export interface OptionDef {
@@ -12,7 +15,7 @@ export interface OptionDef {
 }
 export type OptionInput = string | OptionDef;
 
-export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "file" | "select";
+export type FieldType = "text" | "textarea" | "number" | "date" | "datetime" | "file" | "select" | "person_name" | "status-badge";
 
 export interface ColumnConfig {
   key: string;
@@ -20,12 +23,17 @@ export interface ColumnConfig {
   apiField?: boolean;
   /** Tillåt att ett fält med apiField: false skickas till API:t, t.ex. ett formulärstyrande fält. */
   apiWriteField?: boolean;
+  /** Beräkna visningsvärdet från posten; påverkar inte formulär, filtrering eller sortering. */
+  value?: (item: Item) => string | number | string[] | null | undefined;
   /** FK-06: eget postberoende innehåll (text, länkar, knappar …). */
   render?: (item: Item) => import("react").ReactNode;
   label: string;
   /** Låt fältet sträcka sig över hela detaljvyns grid. */
   fullWidth?: boolean;
+  /** `person_name` uses a select in forms; `status-badge` uses a text input. */
   type?: FieldType;
+  /** Colors for exact string values of a `status-badge` column; unmapped values use secondary. */
+  badgeColors?: Record<string, BadgeTone>;
   options?: OptionInput[];
   /** Render a select field as a multi-value selector. */
   multiple?: boolean;
@@ -33,7 +41,7 @@ export interface ColumnConfig {
   dependsOn?: string;
   optionsFor?: (draft: Record<string, any>) => OptionInput[];
   sortable?: boolean;
-  /** Dölj fältet i listan/detaljerna (finns ändå i formuläret om `form` tillåter). */
+  /** Dölj fältet i detaljer och standardvalet för tabellkolumner. */
   listHidden?: boolean;
   /** I vilka formulär fältet ingår. "readonly-edit" = visas som ej redigerbar info vid redigering. */
   form?: "both" | "create" | "edit" | "none" | "readonly-edit";
@@ -66,6 +74,10 @@ export interface FilterConfig {
   options?: OptionInput[];
   /** "single" = one value, "multi" = checkbox multiselect, "tags" = multiselect with tagging */
   mode?: "single" | "multi" | "tags";
+  /** Initial selection; URL filters for the same key take precedence. */
+  defaultValue?: string | string[];
+  /** Set to false to hide this filter from manual selection (default: true). */
+  userSelectable?: boolean;
 }
 export interface Permissions {
   create?: boolean;
@@ -86,8 +98,9 @@ export interface ModuleConfig {
   listTitle: string;
   titleKey: string;
   subtitleKeys: string[];
+  /** The legacy "list" value falls back to an enabled view. */
   defaultView: ViewMode;
-  /** Aktiverade vyer; utelämnade värden är aktiverade. Minst en vy måste vara aktiverad. */
+  /** Aktiverade vyer; utelämnade värden är aktiverade. Minst en vy måste vara aktiverad. `list` är legacy och ignoreras. */
   viewModes?: { masterDetail?: boolean; table?: boolean; list?: boolean };
   editMode: "inline" | "popup";
   perPage: number;
@@ -101,6 +114,10 @@ export interface ModuleConfig {
   defaultTableColumns?: string[];
   detailSections: DetailSection[];
   filters: FilterConfig[];
+  /** Label for the normal, manually filterable tab (default: "All"). */
+  allTabLabel?: string;
+  /** Fixed filter combinations shown as tabs; each replaces the manual filters. */
+  filterPresets?: { label: string; filters: Record<string, string | string[]> }[];
   badges?: Record<string, Record<string, Tone>>;
   statusDots?: Record<string, Record<string, Tone>>;
   /** Dölj statusmeddelandet över detaljvyn när status visas på annat sätt. */
