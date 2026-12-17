@@ -17,6 +17,20 @@ $(function(){
          addNewRecord: '{{ __('New incident') }}',
       },
       filter: {
+@php $tags = \Ledningssystemet\Ledningssystemet\Models\Incident::allUsedTags(); @endphp
+@if(0 < count($tags))
+         tag_id: {
+            type: 'select',
+            text: '{{ __("Tag") }}',
+            default: 0,
+            options: [
+               { value: 0, text: '{{ __('Show all') }}' },
+@foreach($tags as $obj)
+               { value: {{ $obj->id }}, text: <?php echo(json_encode($obj->name)); ?> },
+@endforeach
+            ]
+         },
+@endif
          responsible_user_id: {
             type: 'select',
             text: '{{ __("Responsible user") }}',
@@ -62,6 +76,7 @@ $(function(){
             maxlength: 255,
             header: true,
          },
+         tags: showTags('Incident', $('#tableContainer')),
          id: {
             title: '{{ __('ID') }}',
             key: true,

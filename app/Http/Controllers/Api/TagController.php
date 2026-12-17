@@ -97,7 +97,7 @@ class TagController extends Controller
      $modelobj = $classname::findOrFail($id);
      
      // Authorize action
-     $this->authorize('update', $modelobj);
+     $this->authorize('view', $modelobj);
      
      // Derive and validate tags
      $tags = [];
