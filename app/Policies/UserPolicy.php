@@ -18,7 +18,7 @@ class UserPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['systemadministrator.edit']);
+        return config('ledningssystemet.local_user_management') && $user->hasAnyPermission(['systemadministrator.edit']);
     }
 
     public function update(User $user, User $model): bool
@@ -28,7 +28,7 @@ class UserPolicy extends ModelPolicy
 
     public function delete(User $user, User $model): bool
     {
-        return $user->can('update', $model);
+        return config('ledningssystemet.local_user_management') && $user->can('update', $model);
     }
 
     public function restore(User $user, User $model): bool

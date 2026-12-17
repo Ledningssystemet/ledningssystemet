@@ -4,6 +4,7 @@ namespace Ledningssystemet\Ledningssystemet\Models;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -182,6 +183,7 @@ class ComplianceEvaluation extends Model
    protected $appends = [
       'access',
       'requirement_sources',
+      'scopes',
       'statistics',
       'status',
    ];
@@ -263,6 +265,26 @@ class ComplianceEvaluation extends Model
       $this->syncRelationAttribute('requirementsources', fn ($model) => $model->int_requirement_sources()->sync($value));
    }
 
+   public function getScopesAttribute()
+   {
+      if (!$this->exists) {
+         return collect();
+      }
+
+      $scopes = $this->relationLoaded('int_compliance_evaluation_scope')
+         ? $this->getRelation('int_compliance_evaluation_scope')
+         : $this->int_compliance_evaluation_scope()->get();
+
+      if ($user = auth()->user()) {
+         Gate::forUser($user)->authorize('viewAny', ComplianceEvaluationScope::class);
+         foreach ($scopes as $scope) {
+            Gate::forUser($user)->authorize('view', $scope);
+         }
+      }
+
+      return $scopes;
+   }
+
    public function setScopesAttribute($value): void
    {
       Validator::make(['scopes' => $value], [
@@ -288,6 +310,7 @@ class ComplianceEvaluation extends Model
          foreach ($desired as $scope) {
             $model->int_compliance_evaluation_scope()->create($scope);
          }
+         $model->unsetRelation('int_compliance_evaluation_scope');
       });
    }
    
@@ -366,6 +389,7 @@ class ComplianceEvaluation extends Model
       'created_at',
       'updated_at',
       'requirement_sources',
+      'scopes',
       'statistics',
       'status',
    ];
@@ -410,7 +434,10 @@ class ComplianceEvaluation extends Model
     
    public function scopeVisibleTo(Builder $query, User $user): Builder
    {
-     return $query->with('int_requirement_sources:id,name,reference,not_applicable_at')
+     return $query->with([
+            'int_requirement_sources:id,name,reference,not_applicable_at',
+            'int_compliance_evaluation_scope',
+         ])
          ->withCount([
             'int_compliance_evaluation_requirements as stats_requirements_count',
             'int_compliance_evaluation_requirements as stats_open_count' => function ($query) {
@@ -472,7 +499,7 @@ class ComplianceEvaluation extends Model
    public function getValidationRules()
    {
       return [
-         'name' => ['required', Rule::unique('compliance_evaluations')->ignore($this->id)],
+         'name' => ['required', 'max:100'],
          'startdate' => 'required|date',
       ];
    }

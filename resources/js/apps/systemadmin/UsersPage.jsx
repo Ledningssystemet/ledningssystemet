@@ -20,7 +20,7 @@ const linkedObjectCounts = [
 ];
 
 function hasLinkedObjects(user) {
-    return Boolean(user.external_id) || linkedObjectCounts.some(key => Number(user[key]) > 0);
+    return linkedObjectCounts.some(key => Number(user[key]) > 0);
 }
 
 function relationText(value, options) {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { action, confirmAction, create, dateValue, remove, t, todayDate, update, type Action, type Configuration, type Project, type Run, type WorkPackage } from './api';
 import { Badge, Btn, Card, Icon, Input, Label, MultiSelect2, SectionTitle, Textarea } from '../../components/ui';
-import { ActivityFields, activityPayload, activityValues } from './ActionPlanPicker';
+import { ActivityFields, activityPayload, activityValues } from './Activities';
 
 export const canCompleteWorkPackage = (item: WorkPackage) =>
     item.activities.length > 0 && item.activities.every(activity => Boolean(activity.completed_at));
@@ -87,7 +87,7 @@ export function WorkPackageRow({ item, project, actions, config, run }: {
     item: WorkPackage; project: Project; actions: Action[]; config: Configuration; run: Run;
 }) {
     const [editor, setEditor] = useState<'details' | 'links' | 'activity' | null>(null);
-    const editable = !project.archived_at && project.access.write;
+    const editable = !project.archived_at && project.access.update;
     const canChange = editable && item.access.update;
     const canEditContents = canChange && !item.completed_at;
     const finished = item.activities.filter(activity => activity.completed_at).length;
@@ -148,7 +148,7 @@ export function WorkPackageRow({ item, project, actions, config, run }: {
 export function WorkPackages({ project, workPackages, actions, config, run }: {
     project: Project; workPackages: WorkPackage[]; actions: Action[]; config: Configuration; run: Run;
 }) {
-    const editable = !project.archived_at && project.access.write;
+    const editable = !project.archived_at && project.access.update;
 
     return <Card className="pm-work-packages">
         <SectionTitle title={t('Work packages')} />

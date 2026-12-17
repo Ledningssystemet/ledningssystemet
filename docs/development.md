@@ -205,6 +205,11 @@ approvers, approved versions and non-latest versions cannot be withdrawn.
 Check document-version PDF output in Swedish and English, including headings,
 formatted paragraphs, nested lists, checklists, draft/version metadata, author
 and approver labels, and the localized footer.
+In the consumer project, save documents with paragraph, header and list blocks,
+including an empty draft, through the editor and CRUD API. Verify unsupported
+block types and malformed block structures are rejected on save, including when
+updating an existing version, and check how existing invalid versions are
+corrected. Block-specific Editor.js data is not fully validated on save.
 Verify changing the approver is saved with the draft and remains selected after
 reloading the document. Verify unrelated versions remain inaccessible.
 Also check compatibility redirects from the old library and editor URLs,
@@ -236,8 +241,11 @@ system as its denominator and shows covered and uncovered source counts for the
 active filters. The program matrix should still show requirement sources against scope objects
 and contain only sources used by evaluations. Opening the program may load
 requirement-source IDs and applicability status, but must not request the full
-requirement-source catalog. Creating or editing an evaluation must still load
-the full catalog, including after visiting the program.
+requirement-source catalog. Creating or editing an evaluation must load the
+requirement sources, including after visiting the program, without fetching the
+requirement catalog. Opening the checklist must still show requirement details,
+including on source-level items, while its requirement-catalog request is filtered
+to the requirement sources linked to the opened evaluation.
 Verify that evaluations without a selected scope appear under "Hela
 verksamheten" in both the annual plan and coverage matrix, and that planning
 from that row creates an evaluation without assigning a scope object.
@@ -251,7 +259,10 @@ Check that overview, program, checklist, findings and selection controls use
 plural counts, empty states, search prompts and accessible labels.
 Check the evaluation module in English and Swedish, including validation and
 API errors, accessible labels, dynamic counts, notifications and timeline
-labels. In a consuming application, verify the package's JavaScript translations
+labels. When creating an evaluation, verify that a 422 response with a message
+from the initial create request is shown in the form, entered values are retained,
+and retrying works. Also check errors during checklist generation and scope
+creation, including cleanup failures. In a consuming application, verify the package's JavaScript translations
 are loaded and host JSON translations override package translations. The bundled
 sample catalog and sample evaluations represent Swedish source data rather than
 interface labels; real requirement sources and evaluation content must remain

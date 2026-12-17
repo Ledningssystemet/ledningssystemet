@@ -7,6 +7,7 @@ import { Textarea } from "../components/ui/textarea";
 import { LawRequirementSelector } from "../components/LawRequirementSelector";
 import { ScopeSelector } from "../components/ScopeSelector";
 import type { AuditLevel, AuditScope } from "../lib/audit-data";
+import { getApiErrorMessage } from "../lib/api";
 import { getScopeOptionsForAudit, validateNewAudit } from "../lib/audit-logic";
 import { useAudits } from "../lib/audit-store";
 import { t } from "../../../lib/i18n";
@@ -44,7 +45,7 @@ export function NewEvaluationView({
   const [description, setDescription] = useState("");
   const [level, setLevel] = useState<AuditLevel>(initialLaw ? "law" : "requirement");
   const [selectedLawIds, setSelectedLawIds] = useState<string[]>(() =>
-    initialLaw ? [initialLaw.id] : laws.slice(0, 2).map((l) => l.id),
+    initialLaw ? [initialLaw.id] : [],
   );
   const [scope, setScope] = useState<AuditScope>(() => {
     if (initialScopeOption) {
@@ -103,7 +104,7 @@ export function NewEvaluationView({
         .replace(":count", String(created.items.length)).replace(":title", created.title), "success");
       onCreated(created.id);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("The evaluation could not be saved."));
+      setError(cause instanceof Error ? getApiErrorMessage(cause) : t("The evaluation could not be saved."));
     } finally {
       setSaving(false);
     }
@@ -307,7 +308,7 @@ export function NewEvaluationView({
             disabled={saving || checkpointCount === 0}
           >
             <CheckCircle2 className="h-4 w-4" />
-            {saving ? t("Saving...") : t("Create evaluation and open checklist")}
+            {saving ? t("Saving...") : t("Create evaluation")}
           </Button>
         </aside>
       </form>

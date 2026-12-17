@@ -91,6 +91,15 @@ model's existing creation lifecycle. Creating a draft requires the caller to
 be authorized to update the `LibraryDocument`; the frontend's visibility
 checks are only presentation.
 
+On every `DocumentVersion` save, non-empty `contents` must be a JSON object with
+a `blocks` array. Each block must have an object-valued `data` and a `type` of
+`paragraph`, `header` or `list`, as defined in the model. Null and empty
+contents remain valid for empty drafts. This checks block types and their basic
+shape, not the complete Editor.js data schema; the PDF renderer also validates
+the data it needs. Existing versions with unsupported blocks must be corrected
+before they can be saved again. When adding a block type, update the model,
+editor and renderer together.
+
 The legacy document-library and document-editor URLs redirect to this app.
 Document listing, editing and version creation do not depend on those
 document-specific web routes. The editor loads approver choices from
@@ -131,10 +140,16 @@ Evaluation scopes use `ComplianceEvaluationScope` and polymorphic
 sites, assets, processes, departments, information types, suppliers, process
 activities and customers. An optional `compliance_evaluation_scope_id` on a
 finding refers to an object in that evaluation's scope; it is checked on save.
+Evaluation list and item responses expose `scopes` as an array of related
+`ComplianceEvaluationScope` records, including their IDs, evaluation IDs,
+`scopeable_type` and `scopeable_id`. List clients using `fields[_]` must request
+`scopes` explicitly. Access requires both scope list and individual scope view
+permissions; a denied permission fails the request. Scope records are eagerly
+loaded for evaluation lists, rather than fetched separately for each evaluation.
 Closing the evaluation copies that object to the resulting finding's context.
 The general `Finding` context setter accepts these same object types, so the
 copied context remains valid when that finding is edited.
-An evaluation update may supply `scopes` as a non-empty array of
+An evaluation update may supply `scopes` as an array of
 `scopeable_type`/`scopeable_id` pairs. Scope objects must be visible to the
 user; an object referenced by an observation cannot be removed or changed.
 
@@ -146,12 +161,30 @@ report in a dialog and limits printing to the report.
 The evaluation application's CRUD list requests explicitly select response fields
 with `fields[_]`, retaining pagination and filters. Checklist requirements omit
 `controls`, `access`, `status` and finding counts; findings are loaded separately.
-Scope and catalog lists likewise request only the fields consumed by the UI.
-Evaluation lists retain `requirement_sources` and `statistics` for grouping and
+Catalog lists likewise request only the fields consumed by the UI.
+Evaluation lists retain `requirement_sources`, `scopes` and `statistics` for grouping and
 progress. The single-evaluation GET still uses the full response, since CRUD item
 routes do not apply field selection. In the consumer regression project, check
 the requested fields, pagination, both checklist levels, notes, findings and scope
-links, and compare authenticated response times without control serialization.
+links, empty and multiple scopes across pages, scope permission overrides,
+changes to scopes and finding references, and compare authenticated response
+times without control serialization. Verify the same scenarios in a Composer
+and npm host application.
+
+The evaluation overview loads the scope-object catalog alongside the evaluation
+list, so names are available immediately and the same options can be reused by
+the program and create/edit forms. Detail loads provide requirement-source and
+catalog records, with the requirement catalog filtered to the sources linked to
+that evaluation.
+Verify initial scope labels for every supported object type, navigation between
+overview and detail, program coverage, and creating and editing with scopes in
+the consumer regression project. A failure to load a required catalog is reported
+as a page-load error.
+
+Creating or editing an evaluation loads requirement sources but not the full
+requirement catalog. Checklist generation retrieves requirements on the server;
+the detail view loads requirement data only for its selected sources, including
+the source-level checklist descriptions.
 
 Findings can belong to either a checklist requirement or its source link.
 `ComplianceEvaluationFinding` accepts one of
@@ -363,7 +396,7 @@ values, creation, and permission-denied records.
 in older terminology. Use `/api/v1/crud/Project`; `RiskProject` is not a supported
 model and `/api/v1/crud/RiskProject` returns 404.
 
-The project responsible user can replace participants with:
+The project responsible user or a user with `systemadministrator.edit` can replace participants with:
 
 ```http
 POST /api/v1/crud/Project/123/updateparticipants
@@ -382,7 +415,7 @@ responsible user in the request: the responsible user remains a project particip
 with write access. When changing a project's `responsible_user_id`, the new
 responsible user must already be in `project_user`; the project's create operation
 adds its responsible user as a participant automatically. Invalid input returns
-422; callers other than the project responsible user receive 403.
+422; callers other than the project responsible user or a system administrator receive 403.
 
 ## ControlAction sources
 

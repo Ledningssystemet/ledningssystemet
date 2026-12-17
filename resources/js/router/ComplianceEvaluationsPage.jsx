@@ -5,10 +5,9 @@ import ErrorPage from "../components/errorpage";
 import { ComplianceEvaluation } from "../apps/complianceevaluation/index.tsx";
 import {
     getApiErrorMessage,
-    loadComplianceEvaluationCatalog,
+    loadComplianceEvaluationSourceCatalog,
     loadComplianceEvaluationDetail,
     loadComplianceEvaluationList,
-    loadComplianceEvaluationScopes,
     loadApplicableRequirementSourceIds,
     scopeModel,
 } from "../apps/complianceevaluation/lib/api";
@@ -58,8 +57,6 @@ export function Component() {
     const navigate = useNavigate();
     const evaluationAccess = access?.models?.complianceEvaluation;
     const [catalog, setCatalog] = useState(null);
-    const [programScopes, setProgramScopes] = useState(null);
-    const catalogRef = useRef(null);
 
     const queueWrite = (key, write) => {
         const previous = writeQueues.current.get(key) ?? Promise.resolve();
@@ -85,20 +82,10 @@ export function Component() {
     }
 
     const loadCatalog = async () => {
-        if (catalog) return catalog;
-        const loaded = await loadComplianceEvaluationCatalog(undefined, programScopes ?? undefined);
-        catalogRef.current = loaded;
+        if (catalog) return { ...catalog, scopeOptions: dataRef.current.scopeOptions };
+        const loaded = await loadComplianceEvaluationSourceCatalog(undefined, dataRef.current.scopeOptions);
         setCatalog(loaded);
         return loaded;
-    };
-
-    const loadProgram = async () => {
-        const [scopes, sourceIds] = await Promise.all([
-            programScopes ?? loadComplianceEvaluationScopes(),
-            loadApplicableRequirementSourceIds(),
-        ]);
-        if (!programScopes) setProgramScopes(scopes);
-        return sourceIds;
     };
 
     const createAudit = async (audit, payload) => {
@@ -120,7 +107,7 @@ export function Component() {
                 include_requirements: payload.level === "requirement",
             });
 
-            const scopeOptions = catalogRef.current?.scopeOptions ?? dataRef.current.scopeOptions;
+            const scopeOptions = dataRef.current.scopeOptions;
             const selectedScopeIds = [
                 ...audit.scope.locations,
                 ...audit.scope.assets,
@@ -232,8 +219,8 @@ export function Component() {
         <ComplianceEvaluation
             initialAudits={data.audits}
             initialFindings={data.findings}
-            laws={catalog?.laws ?? data.laws}
-            scopeOptions={catalog?.scopeOptions ?? programScopes ?? data.scopeOptions}
+            laws={id ? data.laws : catalog?.laws ?? data.laws}
+            scopeOptions={data.scopeOptions}
             departments={data.departments}
             initialView={id ? "detail" : "overview"}
             initialAuditId={id}
@@ -247,7 +234,7 @@ export function Component() {
                 await axios.patch(`/api/v1/crud/ComplianceEvaluation/${numericId(auditId, "The evaluation")}`, patch);
             }}
             onEditAudit={async (auditId, patch) => {
-                const scopeOptions = catalogRef.current?.scopeOptions ?? dataRef.current.scopeOptions;
+                const scopeOptions = dataRef.current.scopeOptions;
                 const selectedScopeIds = [
                     ...patch.scope.locations, ...patch.scope.assets, ...patch.scope.processes,
                     ...(patch.scope.others ?? []),
@@ -318,7 +305,7 @@ export function Component() {
                 return response.data;
             }}
             onLoadCatalog={loadCatalog}
-            onLoadProgram={loadProgram}
+            onLoadProgram={loadApplicableRequirementSourceIds}
             onLoadCatalogData={loadCatalog}
             onViewChange={onViewChange}
         />

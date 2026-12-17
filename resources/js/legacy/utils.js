@@ -615,7 +615,7 @@ window.showTags = function(modeltype, parentContainer){
                   .text('sell'))
                .on('click', function(event){
                   editTags(modeltype, data.record.id, $(this).closest('tr').find('span.tagcontainer'), function(){
-                     $('#tableContainer').jtable('reloadRow', $(event.target).closest('.jtable-data-row'));
+                     parentContainer.jtable('reloadRow', $(event.target).closest('.jtable-data-row'));
                   });
                })
          );
