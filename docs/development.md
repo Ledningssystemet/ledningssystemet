@@ -61,6 +61,13 @@ check responsible-user selection (including the current user), the default
 non-archived filter, archived and all projects, and clearing filters. Check
 these after creating, archiving, unarchiving or changing records, and check
 completed-activity filters.
+For the project list, verify search, responsible-user and archive filters, and
+page changes are sent to the CRUD API with the selected `per_page` and `page`;
+confirm the separate header project selector is gone and the project detail
+header returns to the list. The table should not request risk-level data or show
+a risk-level column; risk assessment lookups should load only after opening a
+project. The full project collection should load only when the Gantt or
+year-wheel overview is selected.
 For local and API-backed tables, verify single and multi-value default filters,
 URL overrides, clearing filters, remounting and CSV exports.
 Create, edit and delete projects through the table's standard dialogs in every

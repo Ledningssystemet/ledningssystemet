@@ -226,6 +226,11 @@ editor UI and Editor.js lifecycle; `PendingApprovals.tsx` renders review items;
 and `api.ts` and `types.ts` hold CRUD helpers and shared domain types. The
 `index.tsx` entry point re-exports the page for the app router.
 
+The projects page keeps selection, loading and shared state in
+`resources/js/apps/projects/index.tsx`; `ProjectListView.tsx` owns the project
+list and visualizations, while `ProjectDetailView.tsx` composes the selected
+project's tabs.
+
 Authenticated GET requests under `/app` receive the common application shell;
 `/app` redirects to projects. The router fetches `/api/v1/permissions` once
 when the app loads and reuses it for presentation and project creation controls
