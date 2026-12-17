@@ -7,7 +7,7 @@ import { ServerItemStatus } from "./ServerItemStatus";
 type Props = {
   config: ModuleConfig;
   item: Item;
-  listColumns: ColumnConfig[];
+  detailColumns: ColumnConfig[];
   editing: Item | null;
   inlineEditing: boolean;
   tagSuggestions: (key: string) => string[];
@@ -19,7 +19,7 @@ type Props = {
   onSave: (item: Item) => Promise<{ fields?: Record<string, string>; message?: string } | null>;
 };
 
-export function ItemDetails({ config, item, listColumns, editing, inlineEditing, tagSuggestions, renderActions, renderCommands, renderValue, renderChildTable, onCancelEdit, onSave }: Props) {
+export function ItemDetails({ config, item, detailColumns, editing, inlineEditing, tagSuggestions, renderActions, renderCommands, renderValue, renderChildTable, onCancelEdit, onSave }: Props) {
   return (
     <div className="flex flex-col gap-4">
       {!config.hideStatusMessage && <ServerItemStatus item={item} details />}
@@ -32,7 +32,7 @@ export function ItemDetails({ config, item, listColumns, editing, inlineEditing,
             <p key={index} role="status" className={`rounded-md px-3 py-2 text-sm ${badgeTone[config.status!(item)!.tone]}`}>{message}</p>
           ))}
           <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-            {listColumns.filter((column) => column.key !== config.titleKey && !(config.hiddenFields?.(item) ?? []).includes(column.key)).map((column) => (
+            {detailColumns.filter((column) => column.key !== config.titleKey && !(config.hiddenFields?.(item) ?? []).includes(column.key)).map((column) => (
               <div className={`mb-3 ${column.fullWidth ? "sm:col-span-2" : ""}`} key={column.key}><dt className="text-xs uppercase tracking-wide text-muted-foreground">{column.label}</dt><dd className="text-sm">{renderValue(column.key, item[column.key], item)}</dd></div>
             ))}
           </dl>

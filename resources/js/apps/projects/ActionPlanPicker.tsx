@@ -97,7 +97,7 @@ function ActivityTable({ actions, project, risks, config, blockedActivityIds, ru
     ]} columns={[
         { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, pattern: '.*\\S.*', render: item => <>{item.name}{activityDetails(item)}</> },
         { key: 'description', label: t('Description'), value: item => item.description, tableHidden: true, form: 'both', type: 'textarea', render: activityDetails },
-        { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'select', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))], render: item => nameOf(config.users, item.responsible_user_id) },
+        { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'person_name', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))] },
         { key: 'startdate', label: t('Start date'), value: item => dateValue(item.startdate), sortable: true, form: 'both', type: 'date' },
         { key: 'due', label: t('Due'), value: item => dateValue(item.due), sortable: true, form: 'both', type: 'date' },
         { key: 'estimated_cost', label: t('Estimated cost'), value: item => item.estimated_cost ?? '', form: 'both', type: 'number', min: 0, max: 99999999.99, step: 0.01 },

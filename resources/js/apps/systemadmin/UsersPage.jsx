@@ -55,7 +55,7 @@ function openNotificationChannels(user, props) {
                 titleKey: 'name',
                 subtitleKeys: [],
                 defaultView: 'table',
-                viewModes: { masterDetail: false, table: true, list: false },
+                viewModes: { masterDetail: false, table: true },
                 editMode: 'inline',
                 perPage: 10,
                 searchKeys: ['name'],

@@ -23,12 +23,87 @@ use Ledningssystemet\Ledningssystemet\Http\Controllers\UserNotificationControlle
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Query\JoinClause;
 use Ledningssystemet\Ledningssystemet\Models\Concerns\DefersRelationAttributeSync;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 
 class Project extends Model
 {
    use DefersRelationAttributeSync, HasTags, HasMessages;
 
    public static function getPrettyName($plural = false){ if($plural) { return __("Projects"); } else { return __("Project"); }}
+
+   public static function getAllowedFilters(): array
+   {
+      return [
+         AllowedFilter::exact('id'),
+         AllowedFilter::partial('name'),
+         AllowedFilter::partial('description'),
+         AllowedFilter::exact('responsible_user_id'),
+         AllowedFilter::partial('created_at'),
+         AllowedFilter::partial('updated_at'),
+         AllowedFilter::partial('archived_at'),
+         AllowedFilter::partial('start_date'),
+         AllowedFilter::partial('end_date'),
+         AllowedFilter::exact('project_type_id'),
+         AllowedFilter::callback('name_or_description', static function (Builder $query, $value) {
+            $searches = array_values(array_filter(
+               is_array($value) ? $value : [$value],
+               static fn ($search) => trim((string) $search) !== ''
+            ));
+
+            if ($searches === []) {
+               return;
+            }
+
+            $query->where(static function (Builder $query) use ($searches) {
+               foreach ($searches as $search) {
+                  $search = (string) $search;
+                  $query->orWhere(static function (Builder $query) use ($search) {
+                     $query->where('name', 'LIKE', '%'.$search.'%')
+                        ->orWhere('description', 'LIKE', '%'.$search.'%');
+                  });
+               }
+            });
+         }),
+         AllowedFilter::callback('archive_filter', static function (Builder $query, $value) {
+            $states = array_map(
+               static fn ($state) => strtolower(trim((string) $state)),
+               is_array($value) ? $value : explode(',', (string) $value)
+            );
+            $archived = in_array('true', $states, true) || in_array('1', $states, true);
+            $active = in_array('false', $states, true) || in_array('0', $states, true);
+
+            if ($archived === $active) {
+               return;
+            }
+
+            $archived ? $query->whereNotNull('archived_at') : $query->whereNull('archived_at');
+         }),
+      ];
+   }
+
+   public static function getAllowedSorts(): array
+   {
+      return [
+         AllowedSort::field('id'),
+         AllowedSort::field('name'),
+         AllowedSort::field('description'),
+         AllowedSort::field('responsible_user_id'),
+         AllowedSort::field('created_at'),
+         AllowedSort::field('updated_at'),
+         AllowedSort::field('archived_at'),
+         AllowedSort::field('start_date'),
+         AllowedSort::field('end_date'),
+         AllowedSort::field('project_type_id'),
+         AllowedSort::callback('responsible_user_name', static function (Builder $query, bool $descending) {
+            $responsibleUserId = $query->getModel()->qualifyColumn('responsible_user_id');
+            $query->orderBy(
+               User::query()->select('name')->whereColumn('users.id', $responsibleUserId),
+               $descending ? 'desc' : 'asc'
+            );
+         }),
+      ];
+   }
 
    /* Retrieve status for the entire collection of objects */
    public static function getItemsStatus($department = null, $user = null, $personalOnly = false)
@@ -77,6 +152,7 @@ class Project extends Model
       parent::boot();
       
       static::saving(function ($model) {
+         $model->name = trim((string) $model->name);
          if (!$model->exists && !$model->start_date)
             $model->start_date = date("Y-m-d");
       });

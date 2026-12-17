@@ -39,7 +39,7 @@ export type Project = {
     riskdistribution: Record<string, Record<string, { count: number }>>;
     access: Access & { write: boolean; manageparticipants: boolean };
 };
-export type ProjectSummary = Pick<Project, 'id' | 'name' | 'description' | 'responsible_user_id' | 'responsible_user_name' | 'start_date' | 'end_date' | 'archived_at' | 'status' | 'maxrisklevel' | 'users' | 'access'>;
+export type ProjectSummary = Pick<Project, 'id' | 'name' | 'description' | 'responsible_user_id' | 'responsible_user_name' | 'start_date' | 'end_date' | 'archived_at' | 'status' | 'users' | 'access'>;
 export type ProjectRisk = {
     id: Id;
     name: string;
@@ -187,9 +187,7 @@ export async function configuration(
     bootstrap: ProjectBootstrap,
     signal?: AbortSignal,
 ): Promise<Configuration> {
-    const [projectTypes, controls, probabilities, consequences, riskLevels] = await Promise.all([
-        collection<Option>('ProjectType', { 'fields[project_types]': 'id,name,description', sort: 'name' }, signal),
-        collection<Option>('Control', { 'fields[controls]': 'id,name,description', sort: 'name' }, signal),
+    const [probabilities, consequences, riskLevels] = await Promise.all([
         collection<Option & { ordinal: number }>('ProbabilityLevel', { 'fields[probability_levels]': 'id,name,description,ordinal', sort: '-ordinal' }, signal),
         collection<Option & { ordinal: number }>('ConsequenceLevel', { 'fields[consequence_levels]': 'id,name,description,ordinal', sort: 'ordinal' }, signal),
         collection<RiskLevelOption>('RiskLevel', { 'fields[risk_levels]': 'id,name,color,ordinal,risk_mappings' }, signal),
@@ -199,11 +197,11 @@ export async function configuration(
     return {
         ...permissions,
         users: bootstrap.users.map(({ id, name, enabled }) => ({ id, name, enabled: Boolean(enabled) })),
-        projectTypes,
+        projectTypes: [],
         riskOwners: bootstrap.users
             .filter(user => user.access_groups.some(group => riskLevelAccessGroups.has(group.id)))
             .map(({ id, name }) => ({ id, name })),
-        controls,
+        controls: [],
         probabilities,
         consequences,
         riskMappings: riskLevels.flatMap(level => level.risk_mappings.map(mapping => ({
@@ -212,6 +210,10 @@ export async function configuration(
             name: level.name,
         }))),
     };
+}
+
+export function projectTypes(signal?: AbortSignal): Promise<Option[]> {
+    return collection<Option>('ProjectType', { 'fields[project_types]': 'id,name,description', sort: 'name' }, signal);
 }
 
 export async function collection<T>(model: string, params: Record<string, string | number> = {}, signal?: AbortSignal): Promise<T[]> {
@@ -231,7 +233,7 @@ export async function item<T>(model: string, id: Id, signal?: AbortSignal): Prom
 
 export function projectList(signal?: AbortSignal): Promise<ProjectSummary[]> {
     return collection<ProjectSummary>('Project', {
-        'fields[projects]': 'id,name,description,responsible_user_id,responsible_user_name,start_date,end_date,archived_at,status,maxrisklevel,users,access',
+        'fields[projects]': 'id,name,description,responsible_user_id,responsible_user_name,start_date,end_date,archived_at,status,users,access',
         sort: 'name',
     }, signal);
 }

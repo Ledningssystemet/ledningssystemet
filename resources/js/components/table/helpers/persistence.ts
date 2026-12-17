@@ -1,9 +1,9 @@
-import type { ModuleConfig, ViewMode } from "./types";
+import type { AvailableViewMode, ModuleConfig, ViewMode } from "./types";
 
 export const DEFAULT_PAGE_SIZES = [10, 25, 50, 100, 250];
-const VIEWS: ViewMode[] = ["master-detail", "table", "list"];
+const VIEWS: AvailableViewMode[] = ["master-detail", "table"];
 
-export function availableViews(config: ModuleConfig): ViewMode[] {
+export function availableViews(config: ModuleConfig): AvailableViewMode[] {
   const views = VIEWS.filter((view) => {
     const key = view === "master-detail" ? "masterDetail" : view;
     return config.viewModes?.[key] !== false;
@@ -13,9 +13,13 @@ export function availableViews(config: ModuleConfig): ViewMode[] {
   return views;
 }
 
-export function resolveView(config: ModuleConfig, views: ViewMode[], preferred: ViewMode | null): ViewMode {
-  if (preferred && views.includes(preferred)) return preferred;
-  return views.includes(config.defaultView) ? config.defaultView : views[0];
+export function resolveView(config: ModuleConfig, views: AvailableViewMode[], preferred: ViewMode | null): AvailableViewMode {
+  if (preferred) {
+    const match = views.find((view) => view === preferred);
+    if (match) return match;
+  }
+  const defaultView = config.defaultView === "list" ? null : config.defaultView;
+  return defaultView && views.includes(defaultView) ? defaultView : views[0];
 }
 
 function readCookie(name: string) {
@@ -61,7 +65,7 @@ export function writeTableColumns(config: ModuleConfig, columns: string[] | null
   }
 }
 
-export function initialView(config: ModuleConfig, views = availableViews(config)): ViewMode {
+export function initialView(config: ModuleConfig, views = availableViews(config)): AvailableViewMode {
   const cookie = config.persistState === false ? null : readCookie("md_view") as ViewMode | null;
   return resolveView(config, views, cookie);
 }
