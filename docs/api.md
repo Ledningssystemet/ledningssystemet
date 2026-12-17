@@ -91,6 +91,15 @@ model's existing creation lifecycle. Creating a draft requires the caller to
 be authorized to update the `LibraryDocument`; the frontend's visibility
 checks are only presentation.
 
+On every `DocumentVersion` save, non-empty `contents` must be a JSON object with
+a `blocks` array. Each block must have an object-valued `data` and a `type` of
+`paragraph`, `header` or `list`, as defined in the model. Null and empty
+contents remain valid for empty drafts. This checks block types and their basic
+shape, not the complete Editor.js data schema; the PDF renderer also validates
+the data it needs. Existing versions with unsupported blocks must be corrected
+before they can be saved again. When adding a block type, update the model,
+editor and renderer together.
+
 The legacy document-library and document-editor URLs redirect to this app.
 Document listing, editing and version creation do not depend on those
 document-specific web routes. The editor loads approver choices from

@@ -205,6 +205,11 @@ approvers, approved versions and non-latest versions cannot be withdrawn.
 Check document-version PDF output in Swedish and English, including headings,
 formatted paragraphs, nested lists, checklists, draft/version metadata, author
 and approver labels, and the localized footer.
+In the consumer project, save documents with paragraph, header and list blocks,
+including an empty draft, through the editor and CRUD API. Verify unsupported
+block types and malformed block structures are rejected on save, including when
+updating an existing version, and check how existing invalid versions are
+corrected. Block-specific Editor.js data is not fully validated on save.
 Verify changing the approver is saved with the draft and remains selected after
 reloading the document. Verify unrelated versions remain inaccessible.
 Also check compatibility redirects from the old library and editor URLs,
