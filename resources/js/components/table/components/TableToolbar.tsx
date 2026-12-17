@@ -14,6 +14,7 @@ type Props = {
   onSearchChange: (value: string) => void;
   searchMax: number;
   activeFilterCount: number;
+  filterLocked: boolean;
   view: AvailableViewMode;
   availableViews: AvailableViewMode[];
   viewChangeDisabled: boolean;
@@ -23,7 +24,7 @@ type Props = {
   onOpenFilters: () => void;
 };
 
-export function TableToolbar({ title, count, reorderMode, idFilter, searchInput, onSearchChange, searchMax, activeFilterCount, view, availableViews, viewChangeDisabled, onViewChange, canCreate, onCreate, onOpenFilters }: Props) {
+export function TableToolbar({ title, count, reorderMode, idFilter, searchInput, onSearchChange, searchMax, activeFilterCount, filterLocked, view, availableViews, viewChangeDisabled, onViewChange, canCreate, onCreate, onOpenFilters }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b p-3">
       <h2 className="mr-2 text-lg font-semibold">{title} <span className="text-sm font-normal text-muted-foreground">({count})</span></h2>
@@ -33,7 +34,7 @@ export function TableToolbar({ title, count, reorderMode, idFilter, searchInput,
           <input type="search" disabled={!!idFilter} aria-label={t("Search")} placeholder={t("Search…")} maxLength={searchMax} value={searchInput} onChange={(event) => onSearchChange(event.target.value.slice(0, searchMax))} className={`${inputCls} pl-8`} />
         </div>
         <button className={btnOutline} disabled={!!idFilter} onClick={onOpenFilters}>
-          <SlidersHorizontal className="h-4 w-4" />{t("Filter and sorting")}
+          <SlidersHorizontal className="h-4 w-4" />{t(filterLocked ? "Sorting" : "Filter and sorting")}
           {activeFilterCount > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{activeFilterCount}</span>}
         </button>
         <ToggleGroup.Root type="single" value={view} disabled={viewChangeDisabled} onValueChange={(value) => value && onViewChange(value as AvailableViewMode)} aria-label={t("Select view")} className="inline-flex overflow-hidden rounded-md border">

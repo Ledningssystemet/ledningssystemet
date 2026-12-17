@@ -67,8 +67,6 @@ export function createDocumentTableConfig({
         options: userOptions.map(user => ({ value: String(user.id), label: user.name, disabled: user.enabled === false })),
         form: canAssignUsers && referencesLoaded ? "both" : "none",
         required: false,
-        render: item => userOptions.find(user => String(user.id) === String(item.responsible_user_id))?.name
-          ?? String(item.responsible_user_id ?? ""),
       },
       {
         key: "processes",

@@ -72,6 +72,10 @@
    margin: 0;
 }
 
+.ls-table :is( dt) {
+   margin-bottom: 0.3rem;
+}
+
 .ls-table ul {
    padding: 0;
    list-style: none;
@@ -88,10 +92,13 @@
 
 .ls-table .ls-item-status-icon {
    display: inline-flex;
-   margin-left: 0.5rem;
-   padding: 0.125rem;
-   border-radius: 0.25rem;
+   padding: 0.1rem 0.25rem 0.1rem 0.25rem;
+   border-radius: 999px;
    vertical-align: middle;
+}
+
+.ls-table .ls-table-datatable .ls-item-status-icon {
+   margin-right: 0.25rem;
 }
 
 .ls-table .ls-item-status-icon .material-symbols-rounded {
@@ -101,4 +108,52 @@
 
 .ls-table .ls-item-status-message {
    white-space: pre-line;
+}
+
+.ls-table .ls-table-content[aria-busy="true"] {
+   min-height: 10rem;
+}
+
+.ls-table .ls-table-loading {
+   position: absolute;
+   margin: 0;
+   padding: 0;
+   inset: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   z-index: 1;
+   background: rgba(255, 255, 255, 0.9);
+}
+
+.ls-table .ls-table-loading span {
+   position: relative;
+   display: grid;
+   width: 8rem;
+   height: 8rem;
+   padding: 1rem;
+   place-items: center;
+   text-align: center;
+}
+
+.ls-table .ls-table-loading span::before {
+   content: "";
+   position: absolute;
+   inset: 0;
+   border: 0.3rem solid hsl(var(--border));
+   border-top-color: hsl(var(--primary));
+   border-radius: 50%;
+   animation: ls-table-loading-rotate 1s linear infinite;
+}
+
+@keyframes ls-table-loading-rotate {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .ls-table .ls-table-loading span::before {
+      animation: none;
+   }
 }

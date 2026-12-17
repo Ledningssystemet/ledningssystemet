@@ -38,6 +38,7 @@ export async function exportTableCsv({ dataSource, query, rows, columns, label, 
   const text = (node: ReactNode) => {
     const template = document.createElement("template");
     template.innerHTML = renderToStaticMarkup(<>{node}</>);
+    template.content.querySelectorAll("[data-csv-exclude]").forEach((element) => element.remove());
     return template.content.textContent ?? "";
   };
   const csv = createCsv(columns, rows, label, (key, item) => text(renderValue(key, item)));

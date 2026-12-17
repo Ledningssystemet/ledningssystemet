@@ -269,6 +269,9 @@
 .inline-flex{
    display: inline-flex !important;
 }
+.\!table{
+   display: table !important;
+}
 .table{
    display: table !important;
 }
@@ -388,6 +391,9 @@
 }
 .w-6{
    width: 1.5rem !important;
+}
+.w-7{
+   width: 1.75rem !important;
 }
 .w-72{
    width: 18rem !important;
@@ -817,6 +823,10 @@
 }
 .bg-current{
    background-color: currentColor !important;
+}
+.bg-cyan-700{
+   --tw-bg-opacity: 1 !important;
+   background-color: rgb(14 116 144 / var(--tw-bg-opacity, 1)) !important;
 }
 .bg-destructive{
    background-color: hsl(var(--destructive)) !important;
@@ -1455,6 +1465,9 @@
 }
 .data-\[highlighted\]\:text-accent-foreground[data-highlighted]{
    color: hsl(var(--accent-foreground)) !important;
+}
+.data-\[state\=active\]\:text-foreground[data-state="active"]{
+   color: hsl(var(--foreground)) !important;
 }
 .data-\[state\=checked\]\:text-primary-foreground[data-state="checked"]{
    color: hsl(var(--primary-foreground)) !important;

@@ -25,7 +25,7 @@ export function TablePagination({ range, page, pageSize, totalPages, pageSizeOpt
       <div className="flex flex-wrap items-center gap-2">
         {pageSizeOptions.length > 0 && (
           <div className="flex items-center gap-2">
-            <Label.Root className="text-muted-foreground">{t("Items per page")}</Label.Root>
+            <Label.Root className="shrink-0 whitespace-nowrap text-muted-foreground">{t("Items per page")}</Label.Root>
             <RSelect label={t("Items per page")} value={String(pageSize)} onChange={(value) => onPageSizeChange(Number(value))} placeholder="" options={options(pageSizeOptions)} />
           </div>
         )}

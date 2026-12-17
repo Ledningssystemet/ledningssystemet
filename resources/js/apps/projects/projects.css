@@ -718,7 +718,7 @@
 }
 
 .projects-module .pm-project-list .ls-table table > thead > tr > th:first-child {
-    width: 25%;
+    width: 30%;
     min-width: 16rem;
 }
 

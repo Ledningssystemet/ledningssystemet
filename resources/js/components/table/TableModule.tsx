@@ -1,5 +1,8 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { createContext, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { flushSync } from "react-dom";
 import { Columns3, Download, Pencil, Trash2, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import * as Tabs from "@radix-ui/react-tabs";
 import type { AvailableViewMode, ColumnConfig, DetailSection, Item, ModuleConfig, ModuleController, SortState } from "./helpers/types";
 import { bulkPatch, filterItems, moveItem, formatDate, normalizeSearch, pageRange, paginate, SEARCH_DEBOUNCE_MS, SEARCH_MAX, sortItems } from "./helpers/logic";
 import { ApiError, crud } from "./helpers/api";
@@ -10,13 +13,15 @@ import { ItemForm } from "./forms/ItemForm";
 import { NestedTable } from "./components/NestedTable";
 import { TableDialogs } from "./dialogs";
 import { ColumnSelectionDialog } from "./dialogs/ColumnSelectionDialog";
-import { btnOutline } from "./helpers/styles";
+import { btnOutline, dialogBoxBase, overlay } from "./helpers/styles";
 import { TablePagination } from "./components/TablePagination";
 import { TableToolbar } from "./components/TableToolbar";
 import { DataTableView } from "./components/DataTableView";
 import { ItemDetails } from "./components/ItemDetails";
 import { MasterDetailView } from "./components/MasterDetailView";
 import { RowActions } from "./components/RowActions";
+import { PersonName } from "./components/PersonName";
+import { StatusBadge } from "./components/StatusBadge";
 import { availableViews, DEFAULT_PAGE_SIZES, initialPageSize, initialTableColumns, initialView, resolveView, writeCookie, writeTableColumns } from "./helpers/persistence";
 import { colOptions, customToColumns, linkState, tableDataSource } from "./helpers/tableConfig";
 import { badgeTone, dotTone } from "./helpers/tones";
@@ -38,7 +43,10 @@ interface Props {
 
 function today() { return new Date().toISOString().slice(0, 10); }
 
+const CloseDetailsContext = createContext<() => void>(() => {});
+
 export function TableModule({ config: rawConfig, data, onDataChange, controllerRef, parentId }: Props) {
+  const closeParentDetails = useContext(CloseDetailsContext);
   const config = useMemo<ModuleConfig>(() => rawConfig.customProperties?.length ? {
     ...rawConfig,
     columns: [...rawConfig.columns, ...customToColumns(rawConfig.customProperties, rawConfig.references)],
@@ -47,6 +55,10 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   } : rawConfig, [rawConfig]);
   const link = useMemo(() => linkState(rawConfig.tableId), [rawConfig.tableId]);
   const [idFilter, setIdFilter] = useState<string | null>(link.id);
+  const [tabIndex, setTabIndex] = useState(0);
+  const activeTab = tabIndex > 0 && config.filterPresets?.[tabIndex - 1] ? tabIndex : 0;
+  const preset = activeTab ? config.filterPresets?.[activeTab - 1] : undefined;
+  const effectiveIdFilter = preset ? null : idFilter;
   const persist = config.persistState !== false;
   const views = availableViews(config);
   const [items, setItems] = useState<Item[]>(data);
@@ -72,6 +84,9 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   useEffect(() => { if (persist) writeCookie("md_view", activeView); }, [activeView, persist]);
   useEffect(() => { if (persist) writeCookie("md_pageSize", String(pageSize)); }, [pageSize, persist]);
   const [selectedId, setSelectedId] = useState<string | null>(data[0]?.id ?? null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const detailsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeDetails = () => { setDetailsId(null); closeParentDetails(); };
   const [editing, setEditing] = useState<Item | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [deleting, setDeleting] = useState<Item | null>(null);
@@ -143,15 +158,18 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     if (err.status === 401) config.onUnauthorized?.();
     return err;
   };
+  const reorderMode = !!config.reorder && !preset;
+  const effectiveFilters = preset ? preset.filters : filters;
+  const effectiveFiltersKey = JSON.stringify(effectiveFilters);
   const listQuery = () => {
-    const f: Record<string, string | string[]> = config.reorder ? {} : { ...filters };
-    if (idFilter) f.id = idFilter;
+    const f: Record<string, string | string[]> = reorderMode ? {} : { ...effectiveFilters };
+    if (effectiveIdFilter) f.id = effectiveIdFilter;
     if (ds?.parentKey && parentId) f[ds.parentKey] = parentId;
     return {
-      search: idFilter || config.reorder ? "" : search,
+      search: effectiveIdFilter || reorderMode ? "" : search,
       searchKeys: config.searchKeys ?? [],
       filters: f,
-      sort: config.reorder ? { key: null, dir: "asc" as const } : sort,
+      sort: reorderMode ? { key: null, dir: "asc" as const } : sort,
     };
   };
   // API-läge: hämta från servern när sökning, filter, sortering eller sida ändras.
@@ -172,24 +190,32 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       .catch((e) => { if (alive) setLoadError(reportError(e).message); })
       .finally(() => { if (alive) { setBusy(false); const d = loadDoneRef.current; loadDoneRef.current = []; setTimeout(() => d.forEach((f) => f())); } });
     return () => { alive = false; };
-  }, [dsKey, search, searchKeysKey, filters, page, pageSize, sort, idFilter, parentId, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dsKey, search, searchKeysKey, effectiveFiltersKey, activeTab, page, pageSize, sort, effectiveIdFilter, parentId, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const reload = () => setReloadKey((k) => k + 1);
 
-  const visible = useMemo(() => ds ? items : idFilter ? items.filter((i) => String(i.id) === idFilter) : config.reorder ? items : sortItems(filterItems(items, search, config.searchKeys, filters), sort), [ds, items, search, filters, sort, config.searchKeys, idFilter]);
+  const visible = useMemo(() => ds ? items : effectiveIdFilter ? items.filter((i) => String(i.id) === effectiveIdFilter) : reorderMode ? items : sortItems(filterItems(items, search, config.searchKeys, effectiveFilters), sort), [ds, items, search, effectiveFiltersKey, sort, config.searchKeys, effectiveIdFilter, reorderMode]); // eslint-disable-line react-hooks/exhaustive-deps
   const local = paginate(visible, page, pageSize);
   const pageItems = ds ? items : local.pageItems;
   const totalPages = ds ? Math.max(1, Math.ceil((total ?? 0) / pageSize)) : local.totalPages;
   const current = ds ? page : local.current;
   const totalCount = ds ? total : visible.length;
   const range = pageRange(current, pageSize, totalCount ?? 0);
-  const activeFilterCount = Object.values(filters).filter((v) => (Array.isArray(v) ? v.length : v)).length + (sort.key ? 1 : 0);
+  const hiddenFilterKeys = new Set(config.filters.filter((filter) => filter.userSelectable === false).map((filter) => filter.key));
+  const activeFilterCount = (preset ? 0 : Object.entries(filters).filter(([key, value]) => !hiddenFilterKeys.has(key) && (Array.isArray(value) ? value.length : value)).length) + (sort.key ? 1 : 0);
   const allValues = (key: string) => Array.from(new Set(items.flatMap((i) => (Array.isArray(i[key]) ? i[key] : i[key] != null ? [i[key]] : [])).map(String))).sort((a, b) => a.localeCompare(b, "sv"));
   const setFilter = (key: string, v: string | string[]) => { setFilters((p) => ({ ...p, [key]: v })); setPage(1); };
   const selected = pageItems.find((i) => i.id === selectedId) ?? pageItems[0] ?? null;
+  const detailsItem = items.find((item) => item.id === detailsId) ?? null;
 
+  const columnValue = (key: string, item: Item) => {
+    const col = config.columns.find((c) => c.key === key);
+    return col?.value ? col.value(item) : item[key];
+  };
   const renderValue = (key: string, value: any, item?: Item) => {
     const col = config.columns.find((c) => c.key === key);
     if (col?.render && item) return <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>{col.render(item)}</span>;
+    if (col?.value && item) value = col.value(item);
+    if (col?.type === "status-badge") return <StatusBadge value={String(value ?? "")} colors={col.badgeColors} />;
     const b = config.badges?.[key]?.[value];
     if (b) return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${badgeTone[b]}`}>{value}</span>;
     const d = config.statusDots?.[key]?.[value];
@@ -197,6 +223,13 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     if (col?.type === "date") return <>{formatDate(value)}</>;
     if (col?.type === "datetime") return <>{formatDate(value, true)}</>;
     if (col?.type === "file") return <>{value?.name ?? ""}</>;
+    if (col?.type === "person_name") {
+      const personId = value && typeof value === "object" ? value.id : value;
+      const optionName = colOptions(col, item).find((option) => option.value === String(personId ?? ""))?.label;
+      const name = optionName
+        ?? (value && typeof value === "object" ? String(value.name ?? "") : String(value ?? ""));
+      return <PersonName name={name} avatar={optionName !== t("None")} />;
+    }
     if (col?.type === "textarea") return <span className="whitespace-pre-wrap break-words">{String(value ?? "")}</span>;
     if (col && (col.options || col.optionsFor)) {
       const opts = colOptions(col);
@@ -317,7 +350,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         if (isNew) config.events?.onCreated?.(saved); else if (prev) config.events?.onUpdated?.(saved, prev);
         setEditing(null);
         setSelectedId(saved.id);
-        if (isNew && config.retainCreatedItem) {
+        if (isNew && config.retainCreatedItem && !preset) {
           setItems((current) => [saved, ...current.filter((existing) => existing.id !== saved.id)].slice(0, pageSize));
           setTotal((current) => current === null ? null : current + 1);
         } else {
@@ -355,6 +388,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         await crud.remove(ds, item.id);
         config.events?.onDeleted?.(item);
         setDeleting(null);
+        setDetailsId((id) => id === item.id ? null : id);
         reload();
       } catch (e) {
         setDeleteError(reportError(e).message);
@@ -378,6 +412,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       if (selectedId === item.id) setSelectedId(null);
     }
     setDeleting(null);
+    setDetailsId((id) => id === item.id ? null : id);
   };
   const updateChildRows = (parentId: string, key: string, rows: Item[]) =>
     setItems((all) => all.map((p) => (p.id === parentId ? { ...p, [key]: rows } : p)));
@@ -434,12 +469,14 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       try { await crud.action(ds, item.id, c.serverAction.name, c.serverAction.method); reload(); }
       catch (e) { setCmdError(reportError(e).message); }
     }
-    c.onClick?.(item);
+    if (c.onClick) {
+      flushSync(closeDetails);
+      c.onClick(item);
+    }
   };
   // Reorder-läge: endast tabellvy, ingen sökning, filtrering eller sortering; dra och släpp rader.
-  const reorderMode = !!config.reorder;
   const effView: AvailableViewMode = reorderMode ? "table" : activeView;
-  const canMove = reorderMode && !idFilter;
+  const canMove = reorderMode && !effectiveIdFilter;
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const moveTo = (it: Item, toIndex: number) => {
@@ -468,18 +505,18 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   };
   const move = (it: Item, dir: -1 | 1) => moveTo(it, pageItems.findIndex((x) => x.id === it.id) + dir);
 
-  return (
-    <div className="ls-table">
+  const table = (
     <div className="rounded-lg border bg-card shadow-sm">
       <TableToolbar
         title={config.listTitle}
         count={totalCount ?? items.length}
         reorderMode={reorderMode}
-        idFilter={idFilter}
+        idFilter={effectiveIdFilter}
         searchInput={searchInput}
         onSearchChange={setSearchInput}
         searchMax={SEARCH_MAX}
         activeFilterCount={activeFilterCount}
+        filterLocked={!!preset}
         view={activeView}
         availableViews={views}
         viewChangeDisabled={!!inlineEditing}
@@ -490,7 +527,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       />
       {effView === "table" && (
         <div className="flex flex-wrap items-center justify-end gap-2 border-b px-3 py-2">
-          <button className={btnOutline} disabled={!!inlineEditing || busy || !!loadError || exporting || (!idFilter && !reorderMode && search !== normalizeSearch(searchInput))} onClick={exportCsv}>
+          <button className={btnOutline} disabled={!!inlineEditing || busy || !!loadError || exporting || (!effectiveIdFilter && !reorderMode && search !== normalizeSearch(searchInput))} onClick={exportCsv}>
             <Download className="h-4 w-4" />{t("Export as CSV")}
           </button>
           {config.defaultTableColumns && <button className={btnOutline} disabled={!!inlineEditing} onClick={() => setColumnOpen(true)}>
@@ -499,9 +536,9 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         </div>
       )}
 
-      {idFilter && (
+      {effectiveIdFilter && (
         <div className="flex items-center gap-2 border-b bg-accent/50 px-3 py-1.5 text-sm text-accent-foreground">
-          {t("Showing only item with ID")} <strong>{idFilter}</strong>
+          {t("Showing only item with ID")} <strong>{effectiveIdFilter}</strong>
           <button aria-label={t("Remove ID filter")} className="ml-1 rounded p-0.5 hover:bg-accent" onClick={() => setIdFilter(null)}><X className="h-3.5 w-3.5" /></button>
         </div>
       )}
@@ -535,8 +572,8 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         </div>
       )}
       {/* Views */}
-      <div aria-busy={busy} className={`relative ${busy ? "pointer-events-none" : ""}`}>
-      {busy && <div className="absolute inset-0 z-10 flex items-start justify-center bg-card/60 pt-6 text-sm text-muted-foreground" role="status">{t("Loading…")}</div>}
+      <div aria-busy={busy} className={`ls-table-content relative ${busy ? "pointer-events-none" : ""}`}>
+      {busy && <div className="ls-table-loading" role="status"><span>{t("Loading…")}</span></div>}
       {pageItems.length === 0 ? (
         <p className="p-8 text-center text-muted-foreground">{busy ? "" : t("No results.")}</p>
       ) : effView === "master-detail" ? (
@@ -547,6 +584,8 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
           selectedId={selected?.id ?? null}
           onSelect={setSelectedId}
           renderStatus={statusMark}
+          renderSubtitleValue={(key, item) => renderValue(key, item[key], item)}
+          subtitleValue={columnValue}
           renderDetails={details}
         />
       ) : (
@@ -567,13 +606,18 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
           sort={sort}
           onSortChange={setSort}
           editing={editing}
-          isInlineEditing={!!inlineEditing}
+          isInlineEditing={!!inlineEditing && !detailsItem}
           isNew={isNew}
           tagSuggestions={allValues}
           onCancelEdit={() => setEditing(null)}
           onSave={save}
           renderValue={renderValue}
-          renderActions={(item) => actions(item, true)}
+          onShowDetails={(item, trigger) => {
+            detailsTriggerRef.current = trigger;
+            setCmdError(null);
+            setDetailsId(item.id);
+          }}
+          detailsDisabled={!!inlineEditing && !detailsItem}
           onMove={moveTo}
           onMoveBy={move}
           dragId={dragId}
@@ -611,6 +655,42 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       )}
 
       {config.defaultTableColumns && <ColumnSelectionDialog open={columnOpen} onOpenChange={setColumnOpen} config={config} selected={selectedColumns} onChange={changeColumns} />}
+      <Dialog.Root open={!!detailsItem} onOpenChange={(open) => {
+        if (!open) {
+          setDetailsId(null);
+          setCmdError(null);
+          if (config.editMode === "inline") setEditing(null);
+        }
+      }}>
+        <Dialog.Portal>
+          <div className="ls-table">
+            <Dialog.Overlay className={overlay} />
+            <Dialog.Content
+              className={dialogBoxBase}
+              style={{ maxWidth: "56rem" }}
+              aria-describedby={undefined}
+              onCloseAutoFocus={(event) => {
+                if (detailsTriggerRef.current?.isConnected) {
+                  event.preventDefault();
+                  detailsTriggerRef.current.focus();
+                }
+              }}
+              onEscapeKeyDown={(event) => { if (inlineEditing) event.preventDefault(); }}
+              onPointerDownOutside={(event) => { if (inlineEditing) event.preventDefault(); }}
+              onInteractOutside={(event) => { if (inlineEditing) event.preventDefault(); }}
+            >
+              {detailsItem && <>
+                <div className="mb-4 flex items-start justify-between gap-4">
+                  <Dialog.Title className="text-xl font-semibold">{String(detailsItem[config.titleKey] ?? "")}</Dialog.Title>
+                  <Dialog.Close className={`${btnOutline} px-2`} aria-label={t("Close")} disabled={!!inlineEditing}><X className="h-4 w-4" /></Dialog.Close>
+                </div>
+                {cmdError && <p role="alert" className="mb-3 text-sm text-destructive">{cmdError}</p>}
+                <CloseDetailsContext.Provider value={closeDetails}>{details(detailsItem)}</CloseDetailsContext.Provider>
+              </>}
+            </Dialog.Content>
+          </div>
+        </Dialog.Portal>
+      </Dialog.Root>
       <TableDialogs
         config={config}
         filters={filters}
@@ -621,6 +701,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
         setSort={setSort}
         setPage={setPage}
         filterOpen={filterOpen}
+        filterLocked={!!preset}
         setFilterOpen={setFilterOpen}
         editing={editing}
         setEditing={setEditing}
@@ -649,6 +730,30 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
       />
 
     </div>
+  );
+
+  return (
+    <div className="ls-table">
+      {config.filterPresets?.length ? (
+        <Tabs.Root value={String(activeTab)} activationMode="manual" onValueChange={(value) => {
+          const next = Number(value);
+          if (next === activeTab) return;
+          if (ds) setBusy(true);
+          setTabIndex(next);
+          setPage(1);
+          setChecked(new Set());
+          setOpenChild({});
+        }}>
+          <Tabs.List aria-label={config.listTitle} className="mb-3 flex overflow-x-auto border-b">
+            {[config.allTabLabel ?? t("All"), ...config.filterPresets.map((entry) => entry.label)].map((label, index) => (
+              <Tabs.Trigger key={index} value={String(index)} disabled={!!inlineEditing} className="-mb-px inline-flex shrink-0 items-center border-b-2 border-transparent px-3 py-1.5 text-sm text-muted-foreground data-[state=active]:border-primary data-[state=active]:font-medium data-[state=active]:text-foreground">
+                {label}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+          <Tabs.Content value={String(activeTab)}>{table}</Tabs.Content>
+        </Tabs.Root>
+      ) : table}
     </div>
   );
 }

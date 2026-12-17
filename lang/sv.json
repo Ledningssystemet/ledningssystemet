@@ -785,6 +785,9 @@
    "Submitted": "Skickad",
    "Answered": "Besvarad",
    "Archived": "Arkiverad",
+   "Archived projects": "Arkiverade",
+   "Clear sorting": "Rensa sortering",
+   "Select sorting for the list.": "Välj sortering för listan.",
    "Unknown": "Okänd",
    "Cannot recall this form since it has not been activated": "Kan inte återkalla detta formulär eftersom det inte har aktiverats",
    "Cannot archive this form since it has not been answered": "Det går inte att arkivera detta formulär eftersom det inte har besvarats",
@@ -2104,5 +2107,6 @@
    "Author:": "Författare:",
    "Approved by:": "Fastställd av:",
    "- Not approved -": "- Ej fastställd -",
-   "Printed document is not guaranteed to be valid. Always refer to the digital version for the latest information.": "Utskrivet dokument är inte säkert gällande. Se den digitala versionen för aktuell information."
+   "Printed document is not guaranteed to be valid. Always refer to the digital version for the latest information.": "Utskrivet dokument är inte säkert gällande. Se den digitala versionen för aktuell information.",
+   "My projects": "Mina projekt"
 }

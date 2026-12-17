@@ -404,11 +404,61 @@ The table module offers master-detail and table views. Legacy `viewModes.list`
 configuration is ignored; a saved or default `list` view falls back to an
 enabled view. At least one of the two remaining views must be enabled.
 
+Use a column with `type: "person_name"` to show a person's name with an initials
+avatar. Its value may be a name directly, or an ID resolved through the
+column's `options`/`optionsFor` labels. In forms, this type remains a single
+select, so ID-backed responsible-user fields keep their existing editing
+behavior. Decorative initials are omitted from CSV exports.
+
+Use `type: "status-badge"` for a string column to display its value as a
+badge. Set `badgeColors` on the column to map exact values to `primary`,
+`secondary`, `success`, `info`, `warning` or `danger`, for example
+`badgeColors: { Archived: "secondary", Ongoing: "primary" }`. Unmapped values
+use `secondary`; empty and null values are not displayed. The column uses a
+text input when included in a form, and CSV export contains the value rather
+than the badge styling. A custom column `render` takes precedence.
+
+For a computed display value, a column can define `value: (item) => ...`.
+This applies to API and local rows in tables, details, subtitles and CSV
+exports, but does not change form values, filtering or sorting. Mark computed
+keys not supplied by the API with `apiField: false` and list their dependencies
+in `dataSource.fields`. `ProjectTable` applies its existing `value` callbacks
+to computed (`apiField: false`) columns, including API-backed project rows.
+
+The separate consumer regression project should cover mapped and unmapped
+values, empty values, computed API and local values, form editing, custom
+renderers and CSV export in table and master-detail views, including npm
+package consumption.
+
 Filter configurations may specify `defaultValue` as a string for a single
 filter or an array of strings for a multi-value filter. Defaults apply when
 the table mounts, including to API requests and exports; URL filters override
-defaults for the same key. Clearing filters removes defaults for the current
-table instance, and remounting applies them again.
+defaults for the same key. Clearing manual filters removes selectable defaults
+for the current table instance, and remounting applies them again.
+Set a filter's `userSelectable` to `false` to hide it from the manual filter
+dialog and its active-filter count. Its default and URL values still apply, and
+clearing manual filters preserves it. This is a UI setting, not an access
+control; a URL can still provide that filter's value.
+
+`filterPresets` optionally defines named tabs with fixed filter combinations,
+for example `[{ label: "Archived", filters: { archive_filter: "true" } }]`.
+The first tab retains the usual manual filters and is labelled `All` by default;
+`allTabLabel` can override its label. Each preset replaces the manual and URL
+filters (including an ID filter), which are restored when returning to the
+first tab. Preset tabs retain search and sorting, but do not expose manual
+filter controls. Switching tabs resets pagination and selected rows; API tables
+reload with the preset filters and CSV export uses the same query. Filter keys
+must be allowed by `dataSource.allowedFilters` when that list is configured;
+local data must contain matching fields. A preset temporarily disables row
+reordering, so that its filtering and sorting remain available.
+
+The project list retains its existing default of active projects on the first
+tab and adds an archived-projects tab using `filter[archive_filter]=true`;
+the archive filter is not manually selectable.
+The separate consumer regression project should cover tab switching, manual
+and URL filter restoration, search, sorting, pagination, CSV export and errors
+for API and local tables, including hidden filters, clearing filters, and the
+project archive and unarchive actions.
 
 In the master-detail view, edit and delete actions appear above the details,
 while configured `rowCommands` appear below all fields and detail
@@ -419,6 +469,11 @@ repositioned. Command visibility, badges and callbacks continue to apply.
 The separate consumer regression project should cover master-detail and table
 views, inline and popup editing, permission-dependent actions, hidden
 commands, badges, command callbacks and server actions, and nested tables.
+In table view, each row opens the shared details view in a dialog using the
+ellipsis button. Editing, deletion and row commands remain available there,
+subject to the same permissions and visibility rules as in master-detail view.
+The details dialog closes before invoking a row-command callback, allowing
+the callback to open its own dialog or navigate without a modal focus trap.
 
 For locally supplied table data, create, update and delete event callbacks may
 return promises; a rejected callback leaves the form or delete confirmation

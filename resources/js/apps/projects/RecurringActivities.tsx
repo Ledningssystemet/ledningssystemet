@@ -74,7 +74,7 @@ export function RecurringActivities({ project, config, run }: { project: Project
         }} columns={[
             { key: 'name', label: t('Name'), value: item => item.name, sortable: true, form: 'both', required: true, maxLength: 255, pattern: '.*\\S.*' },
             { key: 'description', label: t('Description'), value: item => item.description, form: 'both', type: 'textarea' },
-            { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'select', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))], render: item => nameOf(config.users, item.responsible_user_id) },
+            { key: 'responsible_user_id', label: t('Responsible'), value: item => String(item.responsible_user_id ?? 0), sortable: true, form: 'both', type: 'person_name', options: [{ value: '0', label: t('None') }, ...config.users.map(user => ({ value: String(user.id), label: user.name }))] },
             { key: 'estimated_cost', label: t('Estimated cost'), value: item => item.estimated_cost ?? '', tableHidden: true, listHidden: true, form: 'both', type: 'number', min: 0, max: 99999999.99, step: 0.01 },
             { key: 'estimated_hours', label: t('Estimated hours'), value: item => item.estimated_hours ?? '', tableHidden: true, listHidden: true, form: 'both', type: 'number', min: 0, max: 4294967295, step: 1 },
             { key: 'frequency', label: t('Recurrence'), value: item => item.frequency, form: 'both', required: true, type: 'select',

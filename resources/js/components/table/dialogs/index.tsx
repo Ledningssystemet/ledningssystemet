@@ -17,6 +17,7 @@ type Props = {
   setSort: (sort: SortState | ((current: SortState) => SortState)) => void;
   setPage: (page: number) => void;
   filterOpen: boolean;
+  filterLocked: boolean;
   setFilterOpen: (open: boolean) => void;
   editing: Item | null;
   setEditing: (item: Item | null) => void;
@@ -47,7 +48,7 @@ type Props = {
 export function TableDialogs(props: Props) {
   const {
     config, filters, setFilters, setFilter, allValues, sort, setSort, setPage,
-    filterOpen, setFilterOpen, editing, setEditing, isNew, save, bulkStep,
+    filterOpen, filterLocked, setFilterOpen, editing, setEditing, isNew, save, bulkStep,
     setBulkStep, checkedCount, checkedItems, canUpdate, bulkFields, setBulkFields,
     bulkConfig, bulkStart, saveBulk, bulkDelete, setBulkDelete, bulkBusy,
     runBulkDelete, deleting, setDeleting, deleteError, setDeleteError, canDelete, remove,
@@ -57,6 +58,7 @@ export function TableDialogs(props: Props) {
     <>
       <FilterSortDialog
         open={filterOpen}
+        filterLocked={filterLocked}
         onOpenChange={setFilterOpen}
         config={config}
         filters={filters}

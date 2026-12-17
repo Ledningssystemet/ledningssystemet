@@ -1,11 +1,12 @@
-import type { Tone } from "./types";
+import type { BadgeTone, Tone } from "./types";
 
-export const badgeTone: Record<Tone, string> = {
+export const badgeTone: Record<BadgeTone, string> = {
   success: "bg-badge-success text-badge-success-foreground",
   info: "bg-badge-info text-badge-info-foreground",
   warning: "bg-badge-warning text-badge-warning-foreground",
   danger: "bg-[hsl(var(--badge-danger))] text-[hsl(var(--badge-danger-foreground))]",
   secondary: "bg-secondary text-secondary-foreground",
+  primary: "bg-primary text-primary-foreground",
 };
 
 export const dotTone: Record<Tone, string> = {

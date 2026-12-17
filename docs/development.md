@@ -70,6 +70,8 @@ project. The full project collection should load only when the Gantt or
 year-wheel overview is selected.
 For local and API-backed tables, verify single and multi-value default filters,
 URL overrides, clearing filters, remounting and CSV exports.
+While a table loads, check that its loading text and surrounding spinner are
+centered over populated and empty views, including with reduced motion enabled.
 Create, edit and delete projects through the table's standard dialogs in every
 view; verify required fields, default responsible user and start date,
 project-type options, API validation failures, and that failed saves leave the
@@ -110,8 +112,10 @@ status icons are shown in the table module's views, including risk-warning and
 archived statuses.
 The project visualization defaults to "No overview"; the personal Gantt chart
 and year wheel are shown only after selecting them.
-Check that the project name column has adequate width in table view, including
-on narrow screens where the table can scroll horizontally.
+Check that the project name column takes approximately 30% of the table width,
+including on narrow screens where the table can scroll horizontally. Start date
+and status should not be table columns; confirm start date remains available in
+project forms and other views.
 For project meetings, verify each agenda item has a save action, saving a new or
 existing meeting keeps the editor open, repeated saves use the latest revision,
 and success or failure is reported without closing the meeting.

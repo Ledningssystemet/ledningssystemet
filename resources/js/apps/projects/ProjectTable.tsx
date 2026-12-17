@@ -3,7 +3,7 @@ import { TableModule } from '../../components/table/TableModule';
 import type { ColumnConfig, Item, ModuleConfig, ModuleController } from '../../components/table/helpers/types';
 import type { DataSource } from '../../components/table/helpers/api';
 
-type Column<T> = Pick<ColumnConfig, 'form' | 'type' | 'options' | 'optionsFor' | 'multiple' | 'required' | 'maxLength' | 'min' | 'max' | 'step' | 'help' | 'pattern' | 'patternMessage' | 'tab' | 'fullWidth'> & {
+type Column<T> = Pick<ColumnConfig, 'form' | 'type' | 'badgeColors' | 'options' | 'optionsFor' | 'multiple' | 'required' | 'maxLength' | 'min' | 'max' | 'step' | 'help' | 'pattern' | 'patternMessage' | 'tab' | 'fullWidth'> & {
     key: string;
     label: string;
     value: (item: T) => string | number | string[] | null;
@@ -14,9 +14,12 @@ type Column<T> = Pick<ColumnConfig, 'form' | 'type' | 'options' | 'optionsFor' |
     apiField?: boolean;
 };
 
-export function ProjectTable<T extends { id: number; status?: Item['status'] }>({ title, rows, columns, searchKeys, filters = [], commands, titleKey = columns[0].key, defaultView = 'table', viewModes, formTabs, hideStatusMessage, createConfig, crud, dataSource, controllerRef }: {
+export function ProjectTable<T extends { id: number; status?: Item['status'] }>({ title, rows, columns, searchKeys, filters = [], filterPresets, allTabLabel, subtitleKeys = [], commands, titleKey = columns[0].key, defaultView = 'table', viewModes, formTabs, hideStatusMessage, createConfig, crud, dataSource, controllerRef }: {
     title: string; rows: T[]; columns: Column<T>[]; searchKeys: string[];
     filters?: ModuleConfig['filters'];
+    filterPresets?: ModuleConfig['filterPresets'];
+    allTabLabel?: ModuleConfig['allTabLabel'];
+    subtitleKeys?: ModuleConfig['subtitleKeys'];
     commands?: { label: string; onClick: (item: T) => void; visible?: (item: T) => boolean }[];
     titleKey?: string;
     defaultView?: ModuleConfig['defaultView'];
@@ -49,7 +52,7 @@ export function ProjectTable<T extends { id: number; status?: Item['status'] }>(
 
     const config: ModuleConfig = {
         dataSource,
-        listTitle: title, titleKey, subtitleKeys: [],
+        listTitle: title, titleKey, subtitleKeys,
         defaultView,
         viewModes,
         formTabs,
@@ -61,12 +64,14 @@ export function ProjectTable<T extends { id: number; status?: Item['status'] }>(
             return {
                 key: column.key, label: column.label, sortable: column.sortable,
                 apiField: column.apiField,
+                value: column.apiField === false ? row => column.value(originalOf(row)) : undefined,
                 render: render ? row => render(row.original ?? row) : undefined,
                 listHidden: column.listHidden,
                 fullWidth: column.fullWidth,
                 form: column.form ?? 'none',
                 tab: column.tab,
                 type: column.type,
+                badgeColors: column.badgeColors,
                 options: column.options,
                 optionsFor: column.optionsFor,
                 multiple: column.multiple,
@@ -77,7 +82,7 @@ export function ProjectTable<T extends { id: number; status?: Item['status'] }>(
             };
         }),
         tableColumns: columns.filter(column => !column.tableHidden).map(column => column.key),
-        detailSections: [], filters, newItemDefaults: crud?.defaults ?? createConfig?.defaults ?? {},
+        detailSections: [], filters, filterPresets, allTabLabel, newItemDefaults: crud?.defaults ?? createConfig?.defaults ?? {},
         permissions: crud ? {
             create: crud.permissions.create,
             update: row => crud.permissions.update(originalOf(row)),
