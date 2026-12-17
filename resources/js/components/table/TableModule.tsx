@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { Columns3, Download, Pencil, Trash2, X } from "lucide-react";
-import type { ColumnConfig, DetailSection, Item, ModuleConfig, ModuleController, SortState, ViewMode } from "./helpers/types";
+import type { AvailableViewMode, ColumnConfig, DetailSection, Item, ModuleConfig, ModuleController, SortState } from "./helpers/types";
 import { bulkPatch, filterItems, moveItem, formatDate, normalizeSearch, pageRange, paginate, SEARCH_DEBOUNCE_MS, SEARCH_MAX, sortItems } from "./helpers/logic";
 import { ApiError, crud } from "./helpers/api";
 import { tablePayload } from "./helpers/payload";
@@ -13,7 +13,6 @@ import { ColumnSelectionDialog } from "./dialogs/ColumnSelectionDialog";
 import { btnOutline } from "./helpers/styles";
 import { TablePagination } from "./components/TablePagination";
 import { TableToolbar } from "./components/TableToolbar";
-import { ListView } from "./components/ListView";
 import { DataTableView } from "./components/DataTableView";
 import { ItemDetails } from "./components/ItemDetails";
 import { MasterDetailView } from "./components/MasterDetailView";
@@ -40,7 +39,7 @@ interface Props {
 function today() { return new Date().toISOString().slice(0, 10); }
 
 export function TableModule({ config: rawConfig, data, onDataChange, controllerRef, parentId }: Props) {
-  const config = useMemo(() => rawConfig.customProperties?.length ? {
+  const config = useMemo<ModuleConfig>(() => rawConfig.customProperties?.length ? {
     ...rawConfig,
     columns: [...rawConfig.columns, ...customToColumns(rawConfig.customProperties, rawConfig.references)],
     formTabs: rawConfig.formTabs ? [...rawConfig.formTabs, t("Custom properties")] : rawConfig.formTabs,
@@ -51,13 +50,19 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   const persist = config.persistState !== false;
   const views = availableViews(config);
   const [items, setItems] = useState<Item[]>(data);
-  const [view, setView] = useState<ViewMode>(() => initialView(config, views));
+  const [view, setView] = useState<AvailableViewMode>(() => initialView(config, views));
   const activeView = resolveView(config, views, view);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string | string[]>>(() => {
     const out: Record<string, string | string[]> = {};
-    for (const [k, v] of Object.entries(link.filters)) { const f = rawConfig.filters.find((x) => x.key === k); if (f) out[k] = f.mode === "multi" || f.mode === "tags" ? v : v[0]; }
+    for (const filter of config.filters) {
+      const value = link.filters[filter.key] ?? filter.defaultValue;
+      if (value === undefined) continue;
+      out[filter.key] = filter.mode === "multi" || filter.mode === "tags"
+        ? Array.isArray(value) ? [...value] : [value]
+        : Array.isArray(value) ? value[0] ?? "" : value;
+    }
     return out;
   });
   const [sort, setSort] = useState<SortState>({ key: null, dir: "asc" });
@@ -120,7 +125,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   const canDelete = (it: Item) => it.access?.delete !== false && it.accessFlags?.delete !== false && (typeof perm?.delete === "function" ? perm.delete(it) : perm?.delete !== false);
 
   const colLabel = (k: string) => config.columns.find((c) => c.key === k)?.label ?? k;
-  const listCols = config.columns.filter((c) => !c.listHidden);
+  const detailColumns = config.columns.filter((c) => !c.listHidden);
   const tableCols = config.defaultTableColumns
     ? config.tableColumns.filter((k) => selectedColumns.includes(k))
     : config.tableColumns.filter((k) => !config.columns.find((c) => c.key === k)?.listHidden);
@@ -404,7 +409,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
     <ItemDetails
       config={config}
       item={item}
-      listColumns={listCols}
+      detailColumns={detailColumns}
       editing={editing}
       inlineEditing={!!inlineEditing}
       tagSuggestions={allValues}
@@ -433,7 +438,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
   };
   // Reorder-läge: endast tabellvy, ingen sökning, filtrering eller sortering; dra och släpp rader.
   const reorderMode = !!config.reorder;
-  const effView: ViewMode = reorderMode ? "table" : activeView;
+  const effView: AvailableViewMode = reorderMode ? "table" : activeView;
   const canMove = reorderMode && !idFilter;
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
@@ -544,7 +549,7 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
           renderStatus={statusMark}
           renderDetails={details}
         />
-      ) : effView === "table" ? (
+      ) : (
         <DataTableView
           items={pageItems}
           config={config}
@@ -589,8 +594,6 @@ export function TableModule({ config: rawConfig, data, onDataChange, controllerR
           })}
           renderChildTable={childTable}
         />
-      ) : (
-        <ListView items={pageItems} config={config} renderStatus={statusMark} renderDetails={details} />
       )}
 
       </div>

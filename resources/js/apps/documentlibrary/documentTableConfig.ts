@@ -38,7 +38,7 @@ export function createDocumentTableConfig({
     titleKey: "name",
     subtitleKeys: ["description"],
     defaultView: "table",
-    viewModes: { table: true, masterDetail: true, list: true },
+    viewModes: { table: true, masterDetail: true },
     editMode: "popup",
     perPage: 25,
     pageSizeOptions: [10, 25, 50, 100],

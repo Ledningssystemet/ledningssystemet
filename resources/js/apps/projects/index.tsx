@@ -9,7 +9,7 @@ import { PersonalGantt } from './PersonalGantt';
 import { AnnualWheel } from './AnnualWheel';
 import { Meetings } from './Meetings';
 import { ProjectFiles } from './ProjectFiles';
-import { Badge, Btn, Card, ExpandableDescription, Icon, Label, Options, SectionTitle, Select } from '../../components/ui';
+import { Badge, Btn, Card, ExpandableDescription, Icon } from '../../components/ui';
 import { ProjectTable } from './ProjectTable';
 // @ts-ignore
 import './projects.css';
@@ -29,9 +29,6 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
     const [risks, setRisks] = useState<Risk[]>([]);
     const [actions, setActions] = useState<Action[]>([]);
     const [tab, setTab] = useState(initialLink ? 'meetings' : initialActivityProjectId ? 'actions' : 'overview');
-    const [responsible, setResponsible] = useState('');
-    const [archived, setArchived] = useState(false);
-    const [mine, setMine] = useState(false);
     const [loading, setLoading] = useState(true);
     const [detailLoading, setDetailLoading] = useState(false);
     const detailProjectRef = useRef<number | null>(null);
@@ -192,9 +189,6 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
         },
     } : null;
     const headerProject = project ?? projects.find(item => item.id === selectedId);
-    const visible = projects.filter(item => (archived || !item.archived_at)
-        && (!mine || item.responsible_user_id === config.currentUserId)
-        && (!responsible || item.responsible_user_id === Number(responsible)));
     return <div className="projects-module">
         <fieldset disabled={busy} className="border-0 p-0 m-0">
             <ProjectHeader project={headerProject} projects={projects} config={config} tab={tab} loading={loading || detailLoading} onSelect={id => navigate(() => { setSelectedId(id); setTab('overview'); })} onTab={next => { if (next !== tab) navigate(() => setTab(next)); }} />
@@ -229,19 +223,12 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                 {visualization === 'gantt' && <PersonalGantt projects={projects} config={config} />}
                 {visualization === 'year-wheel' && <AnnualWheel projects={projects} config={config} />}
                 <Card className="pm-project-list">
-                    <div className="pm-list-toolbar">
-                        <div className="pm-eyebrow">{t('Overview')}</div>
-                        <SectionTitle title={t('Projects')} />
-                        {needsConfig && !detailConfig && !configError && <p role="status">{t('Loading data…')}</p>}
-                        <div className="row mt-3">
-                            <div className="col-md-6"><Label text={t('Responsible user')}><Select value={responsible} onChange={event => setResponsible(event.target.value)}><option value="">{t('Show all')}</option><Options empty={false} items={config.users.filter(user => projects.some(item => item.responsible_user_id === user.id))} /></Select></Label></div>
-                        </div>
-                        <div className="pm-list-toggles">
-                            <label><input className="form-check-input me-2" type="checkbox" checked={archived} onChange={event => setArchived(event.target.checked)} />{t('Show archived')}</label>
-                            <label><input className="form-check-input me-2" type="checkbox" checked={mine} onChange={event => setMine(event.target.checked)} />{t('Show only my projects')}</label>
-                        </div>
-                    </div>
-                    <ProjectTable title={t('Projects')} rows={visible} searchKeys={['name', 'description']} defaultView="master-detail"
+                    {needsConfig && !detailConfig && !configError && <p role="status">{t('Loading data…')}</p>}
+                    <ProjectTable title={t('Projects')} rows={projects} searchKeys={['name', 'description']} defaultView="master-detail"
+                        filters={[
+                            { key: 'responsible_user_id', label: t('Responsible user'), options: responsibleUsers.map(user => ({ value: String(user.id), label: user.name })) },
+                            { key: 'archive_filter', label: t('Archived'), defaultValue: 'false', options: [{ value: 'false', label: t('No') }, { value: 'true', label: t('Yes') }] },
+                        ]}
                         crud={{
                             defaults: {
                                 name: '', description: '', responsible_user_id: String(config.currentUserId),
@@ -289,6 +276,7 @@ export function ProjectsView({ config: initialConfig, onDirty }: { config: Confi
                         { key: 'end_date', label: t('End date'), value: item => item.end_date, sortable: true, form: 'both', type: 'date' },
                         { key: 'project_type_id', label: t('Project type'), value: () => 'none', listHidden: true, tableHidden: true, form: 'create', type: 'select', options: [{ value: 'none', label: t('None') }, ...config.projectTypes.map(type => ({ value: String(type.id), label: type.name }))] },
                         { key: 'archived', label: t('Status'), value: item => item.archived_at ? t('Archived') : '', render: item => item.archived_at && <Badge>{t('Archived')}</Badge> },
+                        { key: 'archive_filter', label: t('Archived'), value: item => item.archived_at ? 'true' : 'false', listHidden: true, tableHidden: true },
                         { key: 'risk', label: t('Risk level'), value: item => item.maxrisklevel?.name ?? '', render: item => item.maxrisklevel && <span className="ls-badge" style={{ backgroundColor: `color-mix(in srgb, #${item.maxrisklevel.color} 25%, white)` }}>{item.maxrisklevel.name}</span> },
                     ]} />
                 </Card>

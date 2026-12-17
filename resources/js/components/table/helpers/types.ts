@@ -1,5 +1,7 @@
 export type Item = Record<string, any> & { id: string };
+/** "list" is accepted for legacy configuration but is no longer an available view. */
 export type ViewMode = "master-detail" | "table" | "list";
+export type AvailableViewMode = Exclude<ViewMode, "list">;
 export type Tone = "success" | "info" | "warning" | "danger" | "secondary";
 
 /** Ett valalternativ: etikett i stället för internt värde, kan grupperas, inaktiveras och ha beskrivning. */
@@ -33,7 +35,7 @@ export interface ColumnConfig {
   dependsOn?: string;
   optionsFor?: (draft: Record<string, any>) => OptionInput[];
   sortable?: boolean;
-  /** Dölj fältet i listan/detaljerna (finns ändå i formuläret om `form` tillåter). */
+  /** Dölj fältet i detaljer och standardvalet för tabellkolumner. */
   listHidden?: boolean;
   /** I vilka formulär fältet ingår. "readonly-edit" = visas som ej redigerbar info vid redigering. */
   form?: "both" | "create" | "edit" | "none" | "readonly-edit";
@@ -66,6 +68,8 @@ export interface FilterConfig {
   options?: OptionInput[];
   /** "single" = one value, "multi" = checkbox multiselect, "tags" = multiselect with tagging */
   mode?: "single" | "multi" | "tags";
+  /** Initial selection; URL filters for the same key take precedence. */
+  defaultValue?: string | string[];
 }
 export interface Permissions {
   create?: boolean;
@@ -86,8 +90,9 @@ export interface ModuleConfig {
   listTitle: string;
   titleKey: string;
   subtitleKeys: string[];
+  /** The legacy "list" value falls back to an enabled view. */
   defaultView: ViewMode;
-  /** Aktiverade vyer; utelämnade värden är aktiverade. Minst en vy måste vara aktiverad. */
+  /** Aktiverade vyer; utelämnade värden är aktiverade. Minst en vy måste vara aktiverad. `list` är legacy och ignoreras. */
   viewModes?: { masterDetail?: boolean; table?: boolean; list?: boolean };
   editMode: "inline" | "popup";
   perPage: number;

@@ -374,7 +374,7 @@ export function Risks({ project, risks, actions, config, run }: { project: Proje
     return <Card><SectionTitle title={t('Risks')} />
         <ProjectTable title={t('Risks')} rows={risks} searchKeys={['name', 'scenario']} titleKey="name" hideStatusMessage defaultView="master-detail"
             formTabs={[t('Description'), assessmentSection, treatmentSection]}
-            viewModes={{ masterDetail: true, table: false, list: true }} crud={{
+            viewModes={{ masterDetail: true, table: false }} crud={{
                 defaults: {
                     name: '', scenario: '', consequence: project.users.some(user => user.id === project.responsible_user_id) ? String(project.responsible_user_id) : '',
                     probability_id: '', consequence_id: '', note: '',

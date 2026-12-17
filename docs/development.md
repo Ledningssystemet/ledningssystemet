@@ -54,10 +54,15 @@ hover states and the generated stylesheet when used from the npm package.
 For project deep links, verify `/app/projects?project=<id>&tab=activities`
 selects the project and opens its Activities tab, while meeting mention links
 continue to open the corresponding meeting.
-For project tables, check all three view modes, searching, sorting, pagination,
+For project tables, check both view modes, searching, sorting, pagination,
 CSV export and empty states in the project overview, activities, recurring
-activities, meetings, files and participants. Check the responsible-user, archived, own-project and
-completed-activity filters, including after creating or changing records.
+activities, meetings, files and participants. In the project table filter dialog,
+check responsible-user selection (including the current user), the default
+non-archived filter, archived and all projects, and clearing filters. Check
+these after creating, archiving, unarchiving or changing records, and check
+completed-activity filters.
+For local and API-backed tables, verify single and multi-value default filters,
+URL overrides, clearing filters, remounting and CSV exports.
 Create, edit and delete projects through the table's standard dialogs in every
 view; verify required fields, default responsible user and start date,
 project-type options, API validation failures, and that failed saves leave the
@@ -79,7 +84,7 @@ In the consumer project, migrate permissions consumers from `pages` to `models`
 and `modules`; check missing models, host policy overrides, separate users and
 tokens, request-dependent policies, database changes and reloading the app.
 For activities and recurring activities, create, edit and delete through the
-table dialogs in all three views. Check default values, validation and API
+table dialogs in both available views. Check default values, validation and API
 failures, linked risks, completion/reopening, work-package restrictions and
 row-level permissions. Confirm saving a table row refreshes its data without
 replacing the project detail view with a full-page loading state. Confirm
@@ -89,9 +94,9 @@ frequency and selecting the last day of a month. Check that creation refreshes
 the generated activity, that failed operations leave their dialog open, and
 that these tables do not offer unsupported bulk operations.
 Read-only tables must not offer bulk editing or deletion.
-In all three views, open projects using the table's row command. In master/detail
-and list views, exercise the same row actions
-and activity details as in table view. In master/detail view, filtering or
+In both views, open projects using the table's row command. In master/detail
+view, exercise the same row actions and activity details as in table view.
+In master/detail view, filtering or
 changing pages must not leave the details of an invisible record selected.
 The project overview defaults to master/detail when opened. Verify that project
 status icons are shown in the table module's views, including risk-warning and

@@ -12,8 +12,9 @@ type Column<T> = Pick<ColumnConfig, 'form' | 'type' | 'options' | 'optionsFor' |
     tableHidden?: boolean;
 };
 
-export function ProjectTable<T extends { id: number; status?: Item['status'] }>({ title, rows, columns, searchKeys, commands, titleKey = columns[0].key, defaultView = 'table', viewModes, formTabs, hideStatusMessage, createConfig, crud }: {
+export function ProjectTable<T extends { id: number; status?: Item['status'] }>({ title, rows, columns, searchKeys, filters = [], commands, titleKey = columns[0].key, defaultView = 'table', viewModes, formTabs, hideStatusMessage, createConfig, crud }: {
     title: string; rows: T[]; columns: Column<T>[]; searchKeys: string[];
+    filters?: ModuleConfig['filters'];
     commands?: { label: string; onClick: (item: T) => void; visible?: (item: T) => boolean }[];
     titleKey?: string;
     defaultView?: ModuleConfig['defaultView'];
@@ -68,7 +69,7 @@ export function ProjectTable<T extends { id: number; status?: Item['status'] }>(
             };
         }),
         tableColumns: columns.filter(column => !column.tableHidden).map(column => column.key),
-        detailSections: [], filters: [], newItemDefaults: crud?.defaults ?? createConfig?.defaults ?? {},
+        detailSections: [], filters, newItemDefaults: crud?.defaults ?? createConfig?.defaults ?? {},
         permissions: crud ? {
             create: crud.permissions.create,
             update: row => crud.permissions.update(row.original),

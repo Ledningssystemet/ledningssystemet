@@ -395,14 +395,24 @@ their own migration; the component does not change their API or policies.
 
 ## Table details and CSV export
 
-In the list and master-detail views, edit and delete actions appear above the
-details, while configured `rowCommands` appear below all fields and detail
+The table module offers master-detail and table views. Legacy `viewModes.list`
+configuration is ignored; a saved or default `list` view falls back to an
+enabled view. At least one of the two remaining views must be enabled.
+
+Filter configurations may specify `defaultValue` as a string for a single
+filter or an array of strings for a multi-value filter. Defaults apply when
+the table mounts, including to API requests and exports; URL filters override
+defaults for the same key. Clearing filters removes defaults for the current
+table instance, and remounting applies them again.
+
+In the master-detail view, edit and delete actions appear above the details,
+while configured `rowCommands` appear below all fields and detail
 sections. Row commands are hidden when that item is edited inline. The table
 view retains its existing combined row actions; custom field renderers are not
 repositioned. Command visibility, badges and callbacks continue to apply.
 
-The separate consumer regression project should cover both detail views and the
-table view, inline and popup editing, permission-dependent actions, hidden
+The separate consumer regression project should cover master-detail and table
+views, inline and popup editing, permission-dependent actions, hidden
 commands, badges, command callbacks and server actions, and nested tables.
 
 For locally supplied table data, create, update and delete event callbacks may
@@ -518,7 +528,7 @@ documents and uploads and that the server independently enforces permissions.
 Items may expose `status: { icon, level, text }`, where `level` is `info`,
 `warning` or `danger`. Include `status` in `dataSource.fields` when the model
 supports it; the table does not request it from every model automatically.
-All three views show a colored Material Symbols Rounded icon immediately after
+Both views show a colored Material Symbols Rounded icon immediately after
 the title, with `text` as its tooltip and accessible label. ItemDetails shows
 the text in a matching colored div above actions and fields, including during
 inline editing, but omits the message when `text` is empty or null. The icon
