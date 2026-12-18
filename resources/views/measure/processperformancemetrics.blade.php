@@ -497,11 +497,14 @@ $(function(){
 function drawKpi(target)
 {
    var dataRow = $(target).closest('.jtable-data-row');
-   dataRow.find('.chartarea').empty();
+   var graphContainer = dataRow.find('.chartarea').get(0);
+   if(graphContainer)
+      window.unmountGraphChart(graphContainer);
+
    if(3 == dataRow.data('record').metric_type)
       return;
    
-   var chartArea = $('<canvas></canvas>').css({'max-height': '200px'}).hide().appendTo(dataRow.find('.chartarea'));
+   var chartArea = dataRow.find('.chartarea').css({'max-height':'200px'}).hide();
    ajaxGet('/api/v1/items/ProcessPerformanceMetricReport?process_performance_metric_id='+dataRow.data('record-key'), function(tabledata){
       if(tabledata.total)
       {

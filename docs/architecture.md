@@ -155,6 +155,30 @@ The npm exports `@ledningssystemet/ledningssystemet/app` and
 load its styles for consuming applications. The app entry also registers the
 editors and component registry and mounts UI extension slots on DOM ready.
 
+## Shared graph component
+
+`GraphChart` in `resources/js/components/ui/GraphChart.tsx` provides reusable
+React line and bubble charts, using Chart.js data and options. Import it from
+`@ledningssystemet/ledningssystemet/components/ui` or the direct
+`@ledningssystemet/ledningssystemet/components/ui/GraphChart` export. Its
+`type`, `data` and optional `options` props follow Chart.js, with optional
+`height`, `className` and `ariaLabel` presentation props. The legacy page
+integration can mount it with `window.mountGraphChart(container, props)` and
+unmount it with `window.unmountGraphChart(container)`.
+The dashboard's System utilization tab presents each activity series in its
+own KPI-style card (four for the organization view; findings and risks for a
+department view) and uses the same card styling for its risk bubble charts.
+
+```tsx
+import { GraphChart } from '@ledningssystemet/ledningssystemet/components/ui';
+
+<GraphChart
+    type="line"
+    height={180}
+    data={{ labels: ['Jan', 'Feb'], datasets: [{ label: 'Reports', data: [2, 4] }] }}
+/>;
+```
+
 The shared `ErrorPage` component lives in `resources/js/components/errorpage`
 and is exported as `@ledningssystemet/ledningssystemet/components/errorpage`.
 Pass `errorType`, `title`, `text`, `homeLabel` and `retryLabel` when rendering it.

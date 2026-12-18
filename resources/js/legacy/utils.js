@@ -1163,47 +1163,75 @@ window.userFinishActivity = function(id, callback=null){
 }
 
 /* Draw kpi */
-window.showKpi = function(canvas, dataset, unit, showaskpi = false) {
-  new Chart(canvas,
-    {
-      type: 'line',
-      data: {
-         labels: dataset.map(row => row.date),
-         datasets: [
-            {
-               label: '',
-               data: dataset.map(row => row.value),
-               borderColor: showaskpi ? '#779a9e30': '#779a9eff',
-               fill: false,
-               tension: 0.3,
-            }
-        ],
-      },
-      options: {
-         plugins: {
-            legend: {
-                display: false,
-            }
-         },
-         scales: {
-            x:{
-               display: !showaskpi,
-               grid: {
-                  display:!showaskpi,
-               }
-            },
-            y:{
-               display: !showaskpi,
-               grid: {
-                  display:!showaskpi,
-               }
-            },
-         }
-      },
+window.showKpi = function(container, dataset, unit, showaskpi = false) {
+  const element = container instanceof HTMLElement ? container : container?.[0];
+  if (!element) {
+    throw new Error('KPI chart container is not available');
+  }
 
-    }
-  );
-}
+  let graphContainer = element;
+  if ('CANVAS' === element.tagName) {
+    graphContainer = document.createElement('div');
+    element.replaceWith(graphContainer);
+  }
+
+  window.mountGraphChart(graphContainer, {
+    type: 'line',
+    height: showaskpi ? 72 : 200,
+    ariaLabel: 'KPI trend',
+    data: {
+      labels: dataset.map(row => row.date),
+      datasets: [
+        {
+          label: '',
+          data: dataset.map(row => row.value),
+          borderColor: '#16869a',
+          backgroundColor: showaskpi ? '#d9eff0aa' : 'transparent',
+          borderWidth: showaskpi ? 2 : 1,
+          pointRadius: showaskpi ? 2.5 : 3,
+          pointHoverRadius: showaskpi ? 3 : 4,
+          pointBackgroundColor: '#16869a',
+          pointBorderColor: '#fff',
+          fill: showaskpi,
+          tension: 0.3,
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: {
+          display: false,
+        },
+      },
+      scales: {
+        x: {
+          display: !showaskpi,
+          grid: {
+            display: !showaskpi,
+          },
+          border: {
+            display: !showaskpi,
+          },
+          ticks: {
+            display: !showaskpi,
+          },
+        },
+        y: {
+          display: !showaskpi,
+          grid: {
+            display: !showaskpi,
+          },
+          border: {
+            display: !showaskpi,
+          },
+          ticks: {
+            display: !showaskpi,
+          },
+        },
+      },
+    },
+  });
+};
 
 /* Set cookie */
 window.setCookieValue = function(name, value) {

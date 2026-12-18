@@ -20,6 +20,9 @@ const SystemSettingsForm = lazy(() =>
     import('../../apps/systemadmin/SystemSettingsForm.tsx').then(module => ({ default: module.SystemSettingsForm }))
 );
 const AppRouter = lazy(() => import('../../router/index.jsx'));
+const GraphChart = lazy(() =>
+    import('../ui/GraphChart.tsx').then(module => ({ default: module.GraphChart }))
+);
 
 const registry = {
     'ghg-calculator': GhgCalculator,
@@ -29,6 +32,7 @@ const registry = {
     'table-module': TableModule,
     'system-settings-form': SystemSettingsForm,
     'app-router': AppRouter,
+    'graph-chart': GraphChart,
 };
 
 /**
@@ -50,6 +54,35 @@ window.mountTableModule = function (container, props) {
         </React.StrictMode>
     );
     return () => root.unmount();
+};
+
+const graphRoots = new WeakMap();
+
+window.mountGraphChart = function (container, props) {
+    window.unmountGraphChart(container);
+    const root = ReactDOM.createRoot(container);
+    graphRoots.set(container, root);
+    root.render(
+        <React.StrictMode>
+            <Suspense fallback={null}>
+                <GraphChart {...props} />
+            </Suspense>
+        </React.StrictMode>
+    );
+    return () => {
+        if (graphRoots.get(container) === root) {
+            root.unmount();
+            graphRoots.delete(container);
+        }
+    };
+};
+
+window.unmountGraphChart = function (container) {
+    const root = graphRoots.get(container);
+    if (root) {
+        root.unmount();
+        graphRoots.delete(container);
+    }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
