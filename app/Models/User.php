@@ -516,7 +516,6 @@ class User extends Authenticatable
       return [
          'name' => ['required'],
          'email' => ['required', 'email', Rule::unique('users')->ignore($this->id)],
-         'password' => ['required', 'string'],
          'manager_user_id' => 'nullable|exists:users,id',
       ];
    }

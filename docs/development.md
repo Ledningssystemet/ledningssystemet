@@ -326,6 +326,7 @@ creates one unfinished instance for the next scheduled date, and creating a
 recurrence immediately creates its first instance. Completing that instance
 continues the series. Cover daily, weekly, monthly and yearly schedules,
 including month-end dates, and verify yearly activities appear in the selected
-month of the annual wheel. Confirm the daily scheduler still creates a due
-instance when the previous unfinished instance was deleted, and does not
-create a duplicate when an active instance already exists.
+month of the annual wheel and that activities within each month are ordered by
+their scheduled date. Confirm the daily scheduler still creates a due instance
+when the previous unfinished instance was deleted, and does not create a
+duplicate when an active instance already exists.
