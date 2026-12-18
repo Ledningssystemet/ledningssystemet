@@ -5,10 +5,6 @@ return [
    'application_name' => env('APP_NAME', 'Ledningssystemet.se'),
    'application_url' => env('APP_URL', 'https://ledningssystemet.se'),
 
-   // Microsoft Exchange / mail integration configuration
-   'exchangeproxy_url' => env('EXCHANGEPROXY_URL'),
-   'exchangeproxy_token' => env('EXCHANGEPROXY_TOKEN'),
-
    // Company branding and local account settings
    'company_name' => env('COMPANY_NAME', ''),
    'company_uid' => env('COMPANY_UID', ''),

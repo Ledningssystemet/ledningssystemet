@@ -26,11 +26,11 @@ hooks run after `saving`. Query-builder updates and saves without model events
 do not run this validation.
 
 Required descriptions, dates, associations and file metadata are checked on
-model saves. This includes project owners, process and risk departments, form
-contexts and due dates, and activity due dates, even where an older database
+model saves. This includes project owners, process and risk departments,
+and activity due dates, even where an older database
 schema or existing record permits null or empty values. Such records must be
 corrected before a later save. Internal documents may have an empty filename
-and zero content length. Form context and internal-document metadata are set
+and zero content length. Internal-document metadata is set
 before validation. BPMN identifiers and password hashes are validation inputs,
 not new serialized API fields. The project list requires an owner.
 
@@ -46,7 +46,7 @@ existing records whose values do not satisfy the newly enforced rules.
 Also check missing, null, empty and duplicate competence and qualification
 names, unrelated-field PATCH requests, and a competence and qualification
 sharing the same name.
-Also cover generated document metadata and empty files, form context resolution,
+Also cover generated document metadata and empty files,
 process activity BPMN identifiers, project-owner selection, historical empty
 descriptions and missing dates, risk-level settings, generated user passwords,
 and paths that bypass model events.
@@ -154,6 +154,134 @@ The npm exports `@ledningssystemet/ledningssystemet/app` and
 `@ledningssystemet/ledningssystemet/loadstyles` initialize the frontend and
 load its styles for consuming applications. The app entry also registers the
 editors and component registry and mounts UI extension slots on DOM ready.
+
+## Personal dashboard
+
+The home view mounts the lazy `user-dashboard` React application through the
+shared component registry, also available to Composer/npm consumers through the
+existing app entry. It uses shared `Tabs`, `TodoList`, `TableModule` and `RiskMatrix`.
+The screenshot-inspired home presentation adds a local-date greeting, summary
+cards and a compact to-do list with navigation links, not completion checkboxes.
+Cards count dated overdue items, items due today through seven days ahead,
+undated reminders and the percentage of personal objectives marked on target.
+Counts include status row quantities; loading/failed sections show a dash, not
+zero. No company-wide completion percentage or document acknowledgements are
+inferred from the personal summary. The existing risk and process tabs retain
+their content.
+The tabs are To-do, Performance, My risks and Our processes.
+Only To-do is shown while the dashboard initially loads. Each other tab appears
+once its content is loaded, and tabs with no content are omitted. My risks is
+omitted after loading when no current owned risks exist. The first available tab
+is selected without overriding a subsequent user choice.
+
+Each dashboard section uses a separate request to the authenticated user's CRUD
+`dashboard` action with its own `section`. Requests run sequentially in tab order;
+the next request starts only after the previous section has completed, including
+failures. Each non-empty tab appears independently as its request finishes. A
+progress bar at the top reflects completed sections; failures open a popup with
+the error and a retry action. Aborted AJAX requests are ignored. Process chart
+loading is part of the final section.
+To-do retains the previous home page's personal status groups and unfinished
+activities/control actions due before one month from today. The Performance tab
+shows active process metrics linked to processes in the user's departments and
+company-wide processes when the user has `processmetrics.read` or
+`processmetrics.edit`. Metric policies and process module availability are
+checked on the server, and process names are shown only when the process policy
+allows them; each quantitative metric uses its latest 20 reports in the same
+compact KPI card layout as the main dashboard. Objectives remain in the To-do
+status overview and header summary. Risks use `riskowner_id`, exclude replaced
+assessments and retain the risk matrix.
+On the To-do tab, project activities, activities and control actions occupy 60%
+of the content width in an unbounded, non-scrolling list. Goal status appears
+above Inventory, Assess and mitigate, and Measure and improve in the remaining
+40% at desktop widths.
+The goal card includes active objectives with no department or with a department
+that the user belongs to. Each goal shows a department badge or Company-wide.
+Each linked process metric contributes equally. Values below the acceptable
+threshold contribute 0%, exact acceptable values contribute 50%, exact target
+values contribute 100%, and values between thresholds are interpolated.
+The progress bar's filled width equals the objective total, while each metric
+is a segment within that filled width proportional to that metric's progress.
+A 0% metric is rendered as a dot.
+Metric segments are ordered by descending progress.
+Each metric segment retains its own status color: green at 100%, yellow
+between 50% and below 100%, and orange below 50%.
+Rows are ordered by due date oldest first, including while filtering by All or
+a category. Project activities, activities and control actions have distinct
+row, category and filter colors.
+
+Our processes loads its initial published chart before showing the tab. It
+honours `?process=<id>`, otherwise selects the latest start process or the first
+available process. It retains department grouping, subprocess navigation,
+object descriptions, document/external links, detail visibility and fullscreen.
+The process description uses the shared expandable description component.
+The chart supports mouse, touch and keyboard navigation, with controls to zoom
+and fit it to the available view.
+Only published BPMN is returned by the Process CRUD action; drafts stay private.
+No new API routes or shared table/tab capabilities are introduced.
+
+### Reusable to-do list
+
+Import `TodoList`, `TodoListProps` and `TodoListItem` from
+`@ledningssystemet/ledningssystemet/components/todo-list`. The component imports
+its own scoped stylesheet and has no API, router or dashboard dependencies.
+`types.ts` defines the contract, `dates.ts` handles local-calendar due dates,
+`TodoListFilters.tsx` provides category filters, and `TodoListRow.tsx` renders
+links and status badges. Category filters are ordinary pressed buttons, not
+page tabs. Uncategorized items remain visible under All; a removed selected
+category resets the effective filter to All.
+
+```tsx
+<TodoList
+    title="Tasks"
+    eyebrow="My work"
+    items={[{
+        id: 'review-1', title: 'Review process', description: 'Delivery',
+        href: '/inventory/processes', dueDate: '2026-12-20',
+        subName: 'Delivery', subUrl: '/app/projects?project=1',
+        category: { id: 'reviews', label: 'Reviews' },
+    }]}
+/>
+```
+
+Items require unique IDs and titles; optional fields include description, href,
+subName and subUrl. A non-empty subName appears in a secondary badge to the
+right of the title; with subUrl it is a separate link, otherwise plain text.
+A subUrl without subName renders no badge. Dashboard project/control context
+uses these fields instead of concatenating context into the task name.
+Other optional fields include
+category, dueDate (`YYYY-MM-DD` or a date-prefixed timestamp), count and tone
+(`info`, `warning`, `danger`). Omit href for a non-actionable reminder. Counts
+default to one and represent quantities, not list row counts. Category filters
+are derived from the items and can be hidden with `showFilters={false}`. The
+optional `today` calendar date and `locale` support deterministic rendering and
+number formatting. Invalid date strings remain visible rather than being
+classified as overdue. `emptyMessage`, `className` and a header `action` slot
+allow reuse without changing global table or tab components.
+
+## Shared graph component
+
+`GraphChart` in `resources/js/components/ui/GraphChart.tsx` provides reusable
+React line and bubble charts, using Chart.js data and options. Import it from
+`@ledningssystemet/ledningssystemet/components/ui` or the direct
+`@ledningssystemet/ledningssystemet/components/ui/GraphChart` export. Its
+`type`, `data` and optional `options` props follow Chart.js, with optional
+`height`, `className` and `ariaLabel` presentation props. The legacy page
+integration can mount it with `window.mountGraphChart(container, props)` and
+unmount it with `window.unmountGraphChart(container)`.
+The dashboard's System utilization tab presents each activity series in its
+own KPI-style card (four for the organization view; findings and risks for a
+department view) and uses the same card styling for its risk bubble charts.
+
+```tsx
+import { GraphChart } from '@ledningssystemet/ledningssystemet/components/ui';
+
+<GraphChart
+    type="line"
+    height={180}
+    data={{ labels: ['Jan', 'Feb'], datasets: [{ label: 'Reports', data: [2, 4] }] }}
+/>;
+```
 
 The shared `ErrorPage` component lives in `resources/js/components/errorpage`
 and is exported as `@ledningssystemet/ledningssystemet/components/errorpage`.

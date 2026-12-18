@@ -4,17 +4,14 @@ import ReactDOM from 'react-dom/client';
 const GhgCalculator = lazy(() =>
     import('../../apps/ghgcalculator/index.jsx').then(module => ({ default: module.GhgCalculator }))
 );
-const FormBuilder = lazy(() =>
-    import('../formbuilder/index.jsx').then(module => ({ default: module.FormBuilder }))
-);
-const FormViewer = lazy(() =>
-    import('../formbuilder/index.jsx').then(module => ({ default: module.FormViewer }))
-);
 const AuthApp = lazy(() =>
     import('../../apps/auth/AuthApp.jsx').then(module => ({ default: module.AuthApp }))
 );
 const Projects = lazy(() =>
     import('../../apps/projects/index.tsx').then(module => ({ default: module.Projects }))
+);
+const UserDashboard = lazy(() =>
+    import('../../apps/user-dashboard/index.tsx').then(module => ({ default: module.UserDashboard }))
 );
 const ProjectMentions = lazy(() =>
     import('../../apps/projects/ProjectMentions.tsx').then(module => ({ default: module.ProjectMentions }))
@@ -26,17 +23,20 @@ const SystemSettingsForm = lazy(() =>
     import('../../apps/systemadmin/SystemSettingsForm.tsx').then(module => ({ default: module.SystemSettingsForm }))
 );
 const AppRouter = lazy(() => import('../../router/index.jsx'));
+const GraphChart = lazy(() =>
+    import('../ui/GraphChart.tsx').then(module => ({ default: module.GraphChart }))
+);
 
 const registry = {
     'ghg-calculator': GhgCalculator,
-    'form-builder': FormBuilder,
-    'form-viewer': FormViewer,
     'auth-app': AuthApp,
     'projects-module': Projects,
+    'user-dashboard': UserDashboard,
     'project-mentions': ProjectMentions,
     'table-module': TableModule,
     'system-settings-form': SystemSettingsForm,
     'app-router': AppRouter,
+    'graph-chart': GraphChart,
 };
 
 /**
@@ -48,18 +48,6 @@ export function registerComponent(tag, Component) {
     registry[tag] = Component;
 }
 
-window.mountFormViewer = function (container, props) {
-    const root = ReactDOM.createRoot(container);
-    root.render(
-        <React.StrictMode>
-            <Suspense fallback={null}>
-                <FormViewer {...props} />
-            </Suspense>
-        </React.StrictMode>
-    );
-    return () => root.unmount();
-};
-
 window.mountTableModule = function (container, props) {
     const root = ReactDOM.createRoot(container);
     root.render(
@@ -70,6 +58,35 @@ window.mountTableModule = function (container, props) {
         </React.StrictMode>
     );
     return () => root.unmount();
+};
+
+const graphRoots = new WeakMap();
+
+window.mountGraphChart = function (container, props) {
+    window.unmountGraphChart(container);
+    const root = ReactDOM.createRoot(container);
+    graphRoots.set(container, root);
+    root.render(
+        <React.StrictMode>
+            <Suspense fallback={null}>
+                <GraphChart {...props} />
+            </Suspense>
+        </React.StrictMode>
+    );
+    return () => {
+        if (graphRoots.get(container) === root) {
+            root.unmount();
+            graphRoots.delete(container);
+        }
+    };
+};
+
+window.unmountGraphChart = function (container) {
+    const root = graphRoots.get(container);
+    if (root) {
+        root.unmount();
+        graphRoots.delete(container);
+    }
 };
 
 document.addEventListener('DOMContentLoaded', () => {

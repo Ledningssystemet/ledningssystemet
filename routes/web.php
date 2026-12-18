@@ -84,7 +84,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
        * React application
        */
       Route::prefix('app')->name('app.')->group(function () {
-         Route::get('/', function () { abort(404); });
+         Route::get('/', function () { return redirect('/'); });
          Route::get('/{path}', function() { return view('app'); })
             ->where('path', '.*')
             ->name('page');
@@ -145,15 +145,6 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::get('/assessment/findings', function() { return view('assessment.findings'); }); // Display findings
       Route::get('/assessment/incidents', function() { return view('assessment.incidents'); }); // Display incidents
       Route::get('/assessment/controlactions', function() { return view('assessment.controlactions'); }); // Display actions
-      Route::get('/assessment/evaluations', function (Request $request) {
-         return redirect()->to(url()->query('/app/compliance-evaluations', $request->query()));
-      });
-      Route::get('/assessment/evaluate/{eval}', function (Request $request, \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation $eval) {
-         return redirect()->to(url()->query('/app/compliance-evaluations/'.$eval->id, $request->query()));
-      });
-
-      if(config('ledningssystemet.exchangeproxy_url'))
-         Route::get('/assessment/forms', function() { return view('assessment.forms'); }); // Display forms
 
       /**
       * Measurement and objective routes
@@ -197,31 +188,6 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::get('/appsettings/assessment', function() { return view('appsettings.assessment'); }); // Display assessment settings
       Route::get('/appsettings/tags', function() { return view('appsettings.tags'); }); // Display tags
 
-
-      if(config('ledningssystemet.exchangeproxy_url')) {
-         Route::get('/appsettings/formtemplates', function () {
-            return view('appsettings.formtemplates');
-         }); // Display form templates
-
-         Route::get('/appsettings/formtemplate/{formtemplate}', function (Ledningssystemet\Ledningssystemet\Models\FormTemplate $formtemplate) {
-            // Return blade view with form template
-            if(auth()->user()->cannot('view', $formtemplate))
-               abort(403);
-
-            return view('appsettings.formtemplate', ['template' => $formtemplate]);
-         });
-
-      }
-
-      Route::get('/management/documenteditor/{id}', function ($id) {
-         return redirect()->to(url()->query('/app/documentlibrary/'.$id, request()->query()));
-      });
-      Route::get('/management/documentlibrary', function () {
-         return redirect()->to(url()->query('/app/documentlibrary', request()->query()));
-      });
-      Route::get('/management/activities', function () {
-         return redirect()->to(url()->query('/assessment/activities', request()->query()));
-      });
 
       Route::get('/documents/documenteditor/{id}', function ($id) {
          return redirect()->to(url()->query('/app/documentlibrary/'.$id, request()->query()));

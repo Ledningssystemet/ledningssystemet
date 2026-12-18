@@ -102,7 +102,6 @@ function openReassignment(user, userOptions, supplierEnabled, onChanged) {
         ['control_actionscount', 'control_actions', 'Control actions'],
         ['customercount', 'customers', 'Customers'],
         ['findingscount', 'findings', 'Findings'],
-        ['formcount', 'forms', 'Forms'],
         ['incidentscount', 'incidents', 'Incidents'],
         ['information_typescount', 'information_types', 'Information types'],
         ['objectivescount', 'objectives', 'Objectives'],
@@ -210,7 +209,7 @@ export function Component() {
                 fields: [
                     'access', 'external_id', 'activitiescount', 'agreementcount',
                     'assetscount', 'controlscount', 'control_actionscount', 'customercount',
-                    'findingscount', 'formcount', 'incidentscount', 'information_typescount',
+                    'findingscount', 'incidentscount', 'information_typescount',
                     'objectivescount', 'processescount', 'process_performance_metricscount',
                     'projectcount', 'projectactivitycount', 'riskscount', 'supplierscount',
                     'status'

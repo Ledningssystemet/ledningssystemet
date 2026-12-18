@@ -40,13 +40,33 @@ export function occurrencesInMonth(activity: WheelActivity, year: number, month:
     return (activity.months ?? []).map(Number).includes(month) ? 1 : 0;
 }
 
+function firstOccurrenceDay(activity: WheelActivity, year: number, month: number): number {
+    if (activity.frequency === 'daily') return 1;
+    if (activity.frequency === 'weekly') {
+        const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        for (let day = 1; day <= days; day++) {
+            if ((new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7 + 1 === activity.weekday) return day;
+        }
+        return days + 1;
+    }
+    const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return Math.min(activity.day_of_month ?? days, days);
+}
+
 export function wheelEntries(activities: WheelActivity[], year: number, projectOrder: Id[] = []): WheelEntry[][] {
     const order = (id: Id) => { const index = projectOrder.indexOf(id); return index < 0 ? projectOrder.length : index; };
-    const sorted = [...activities].sort((a, b) => order(a.project_id) - order(b.project_id) || a.name.localeCompare(b.name) || a.id - b.id);
-    return Array.from({ length: 12 }, (_, index) => sorted.flatMap(activity => {
-        const count = occurrencesInMonth(activity, year, index + 1);
-        return count ? [{ id: activity.id, name: activity.name, project_id: activity.project_id, month: index + 1, count }] : [];
-    }));
+    const stableOrder = (a: WheelActivity, b: WheelActivity) =>
+        order(a.project_id) - order(b.project_id) || a.name.localeCompare(b.name) || a.id - b.id;
+    return Array.from({ length: 12 }, (_, index) => {
+        const month = index + 1;
+        return activities.flatMap(activity => {
+            const count = occurrencesInMonth(activity, year, month);
+            return count ? [{ activity, count, day: firstOccurrenceDay(activity, year, month) }] : [];
+        }).sort((a, b) => a.day - b.day || stableOrder(a.activity, b.activity))
+            .map(({ activity, count }) => ({
+                id: activity.id, name: activity.name, project_id: activity.project_id, month, count,
+            }));
+    });
 }
 
 export const wheelLabel = (entry: Pick<WheelEntry, 'name' | 'count'>) => {

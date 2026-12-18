@@ -28,6 +28,43 @@ Start from [`.env.example`](.env.example) and supply deployment-specific values.
 
 Keep `.env` outside public web access, restrict access to credentials, and mount it at `/var/www/html/.env` when using the image. If using the public filesystem disk, run `php artisan storage:link` with the deployed application files and persistent storage in place. Optional SSO, Graph and branding settings are defined in `config/ledningssystemet.php`.
 
+### Microsoft Entra ID and Microsoft Graph
+Ledningssystemet supports browser-based single sign-on (SSO) and background user and group synchronization. Graph synchronization uses Microsoft Graph with application credentials; it is separate from SSO.
+
+#### Register an application
+1. In Microsoft Entra ID, register an application for **Accounts in this organizational directory only** (single tenant).
+2. Create a client secret and store it securely.
+3. If using SSO, add a **Web** platform under **Authentication** and set the redirect URI to `https://<your-instance-domain>/oauthcallback`. Use the exact URL configured for the instance. Graph synchronization alone does not require a redirect URI or platform.
+
+#### Grant Microsoft Graph permissions
+For synchronization, add these as **Application permissions** and grant admin consent:
+- `User.Read.All`
+- `GroupMember.Read.All`
+
+`User.ReadBasic.All` is insufficient for the current user synchronization. SSO and Graph synchronization may use the same app registration, but must use matching tenant and app credentials.
+
+#### Configure the environment
+Set the tenant ID, client ID, secret, and enable synchronization:
+- OAUTH_TENANT_ID=<tenant-id>
+- OAUTH_CLIENTID=<application-client-id>
+- OAUTH_SECRET=<client-secret>
+- GRAPH_SYNC_ENABLED=true
+
+Keep secrets out of source control. If `AZURE_CLIENT_ID` or `AZURE_CLIENT_SECRET` is also configured for SSO, make sure they refer to the same app registration.
+
+#### Limit synchronization (optional)
+By default, the sync can retrieve all eligible users and groups in the tenant. To limit group synchronization, set a Microsoft Graph OData filter, for example:
+- GRAPH_GROUPSYNC_FILTER=id eq '<group-object-id>'
+
+Leave `GRAPH_GROUPSYNC_PATH` unset when using this filter; a configured path takes precedence. User synchronization can also be limited with `GRAPH_USERSYNC_FILTER` or a custom `GRAPH_USERSYNC_PATH`; a custom path takes precedence over the filter.
+Review the scope before the first run. Users missing from the synchronization result can be disabled and unlinked, and groups no longer returned can be removed from the imported group list. Group-based role assignments use direct group membership; group owners are not members.
+
+#### Run synchronization
+Run a synchronization manually with:
+- php artisan ledningssystemet:graphsync
+
+When Laravel’s scheduler is running, synchronization runs hourly. Manager hierarchy synchronization is optional and controlled by `GRAPH_MANAGEMENT_SYNC`.
+
 ## Deploy and verify
 
 1. Prepare the database, storage, environment file, HTTPS routing, backups, and monitoring. Pin the application image to a tested tag or digest. Do not mount the repository's `.env.example` unchanged.

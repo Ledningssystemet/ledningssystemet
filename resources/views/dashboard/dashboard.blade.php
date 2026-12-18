@@ -15,6 +15,112 @@
    div:has(>.status-container):not(:has(.status-item)){
       display: none;
    }
+
+   .kpi-summary-card {
+      min-height: 200px;
+      padding: 14px;
+      margin: 0;
+      border: 1px solid #dce5e9;
+      border-radius: 8px;
+      background: linear-gradient(125deg, #fff, #fbfdfe);
+      box-shadow: 0 2px 8px #1c34400c;
+   }
+
+   .kpi-dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin: 0;
+   }
+
+   @media (min-width: 768px) {
+      .kpi-dashboard {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+   }
+
+   .kpi-summary-heading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      margin-bottom: 5px;
+   }
+
+   .kpi-summary-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e0f3f5;
+      color: #16869a;
+      font-size: 19px;
+   }
+
+   .kpi-summary-title {
+      min-width: 0;
+      overflow: hidden;
+      color: #152c38;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+
+   .kpi-summary-context {
+      margin-top: 2px;
+      color: #59758a;
+      font-size: 11px;
+      font-weight: 400;
+   }
+
+   .kpi-summary-card .card-body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0;
+   }
+
+   .kpi-summary-value {
+      margin: 1px 0 0;
+      color: #126f88;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+   }
+
+   .kpi-summary-chart {
+      min-height: 72px;
+      margin-top: auto;
+   }
+
+   .system-bubble-card {
+      min-height: 280px;
+   }
+
+   .kpicontainer .card-footer.kpi-summary-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 3px;
+      padding: 7px 0 0;
+      border-top: 1px solid #e8eef0;
+      background: transparent;
+      color: #59758a;
+      font-size: 10px;
+      font-style: normal;
+   }
+
+   .kpi-summary-footer .material-symbols-rounded {
+      color: #59758a;
+      font-size: 17px;
+   }
 </style>
 
 <div class="department-selector">
@@ -154,45 +260,45 @@
       </div>
    </div>
    <div class="tab-pane fade show" id="kpitabcontent" role="tabpanel" aria-labelledby="kpitab">
-      <div class="dashboard row">
+      <div class="dashboard kpi-dashboard">
 <?php
-   $metricheaderCreated = false;
-
    foreach(((null == $department) ? \Ledningssystemet\Ledningssystemet\Models\Process::orderBy('name')->select(['id','name'])->get()->each->setAppends([]) : \Ledningssystemet\Ledningssystemet\Models\Process::whereNotNull('department_id')->where('department_id', $department->id)->orderBy('name')->select(['id','name'])->get()->each->setAppends([])) as $process)
    {
       $metrics = $process->int_process_performance_metrics;
       if(0 < count($metrics))
       {
-         if(!$metricheaderCreated)
-         {
-            $metricheaderCreated = true; 
-         }
    ?>
-      <h3>{{ __("Process") }} {{ $process->name }}</h3>
    @foreach($metrics as $metric)
-      <div class="card kpicontainer col-12 col-md-4" data-kpi-id="{{ $process->id }}-{{ $metric->id }}">
-         <div class="card-header">{{ $metric->name }}</div>
+      <div class="card kpicontainer kpi-summary-card" data-kpi-id="{{ $process->id }}-{{ $metric->id }}">
+         <div class="kpi-summary-heading">
+            <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+            <div class="kpi-summary-title">
+               <div>{{ $metric->name }}</div>
+               <div class="kpi-summary-context">{{ __("Process") }} {{ $process->name }}</div>
+            </div>
+         </div>
    <?php
    $data = $metric->int_process_performance_metric_reports()->orderBy('reporting_date_at')->take(-20)->get();
    ?>   
    @if(0 == count($data))
-         <div class="card-body">
-         {{ __("No reports available") }}
+         <div class="card-body justify-content-center">
+            {{ __("No reports available") }}
          </div>
       </div>
    @else
    @if($metric->quantitative)   
          <div class="card-body quantitative">
-            <canvas id="kpi-{{ $process->id}}-{{ $metric->id }}"></canvas>
-            <div class="kpivalue">{{ number_format($data->last()->calculatedvalue, $metric->precision, ',', ' ') }} {{ $metric->unit }}</div>
+            <div class="kpi-summary-value">{{ number_format($data->last()->calculatedvalue, $metric->precision, ',', ' ') }} {{ $metric->unit }}</div>
+            <div id="kpi-{{ $process->id}}-{{ $metric->id }}" class="kpi-summary-chart"></div>
          </div>
-         <div class="card-footer">
-            <div class="kpilastdate">{{ __("Last report") }} {{ $data->last()->reporting_date_at}}</div>
+         <div class="card-footer kpi-summary-footer">
+            <span>{{ __("Last report") }} {{ $data->last()->reporting_date_at}}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
          </div>
       </div>
       <script>
          $(function(){
-            var chartArea = $('.kpicontainer[data-kpi-id="{{ $process->id }}-{{ $metric->id }}"] canvas');       
+            var chartArea = $('.kpicontainer[data-kpi-id="{{ $process->id }}-{{ $metric->id }}"] #kpi-{{ $process->id}}-{{ $metric->id }}');
             showKpi(chartArea, [
    @foreach($data as $dataitem)
                { date: '{{ $dataitem->reporting_date_at }}', value: {{ number_format($dataitem->calculatedvalue, $metric->precision, '.','') }} },
@@ -203,10 +309,11 @@
       </script>
    @else
          <div class="card-body non-quantitative">
-            <div class="kpivalue">{{ $data->last()->comment }}</div>
+            <div class="kpi-summary-value">{{ $data->last()->comment }}</div>
          </div>
-         <div class="card-footer">
-            <div class="kpilastdate">{{ __("Last report") }} {{ $data->last()->reporting_date_at}}</div>
+         <div class="card-footer kpi-summary-footer">
+            <span>{{ __("Last report") }} {{ $data->last()->reporting_date_at}}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
          </div>
       </div>
    @endif
@@ -220,23 +327,18 @@
    ?>
       </div>
    </div>
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
     <script>
 
       $(function(){
 
-         google.charts.load('current', {'packages':['corechart']});
-         google.charts.setOnLoadCallback(drawPerformanceCharts);
-
-         function drawPerformanceCharts() {
-           var data = google.visualization.arrayToDataTable([
+           const activityRows = [
            [
-              '{{ __("Month") }}', 
-              '{{ __("Findings") }}',
-              '{{ __("Risks") }}',
+              @json(__("Month")),
+              @json(__("Findings")),
+              @json(__("Risks")),
 @if(!$department)      
-              '{{ __("Activities") }}',
-              '{{ __("Control actions") }}' 
+              @json(__("Activities")),
+              @json(__("Control actions"))
 @endif
             ],
 <?php
@@ -298,25 +400,70 @@ for($i = -12; $i <= 0; $i++)
 <?php
 }
 ?>
-         ]);
+         ];
 
-         var options = {
-           title: '{{ __("System activity by created objects") }}',
-           curveType: 'function',
-           width: 800,
-           height: 400,
-           chartArea: { left: 50, width: 500 },
-           hAxis: {
-              slantedText: true,
-           }
-         };
+         const activityColors = ['#16869a', '#0c7b80', '#e19a36', '#8064a2'];
+         const activityChartIds = ['findings', 'risks'
+@if(!$department)
+            , 'activities', 'control-actions'
+@endif
+         ];
 
-         var chart = new google.visualization.LineChart(document.getElementById('activitycontainer'));
+         activityRows[0].slice(1).forEach((label, index) => {
+            const chartId = activityChartIds[index];
+            const chartContainer = document.getElementById(`system-activity-chart-${chartId}`);
+            const valueContainer = document.getElementById(`system-activity-value-${chartId}`);
+            const values = activityRows.slice(1).map(row => Number(row[index + 1]));
 
-         chart.draw(data, options);
+            if (!chartContainer || !valueContainer) {
+               throw new Error(`System activity graph container is missing: ${chartId}`);
+            }
 
-         data = google.visualization.arrayToDataTable([
-          ['ID', '{{ __("Avg days for approval") }}', '{{ __("Avg risk level") }}', '{{ __("Department") }}', '{{ __("Number of risks") }}'],
+            valueContainer.textContent = String(values[values.length - 1] ?? 0);
+            window.mountGraphChart(chartContainer, {
+               type: 'line',
+               height: 78,
+               ariaLabel: label,
+               data: {
+                  labels: activityRows.slice(1).map(row => row[0]),
+                  datasets: [{
+                     label,
+                     data: values,
+                     borderColor: activityColors[index % activityColors.length],
+                     backgroundColor: `${activityColors[index % activityColors.length]}26`,
+                     borderWidth: 2,
+                     pointRadius: 2.5,
+                     pointHoverRadius: 4,
+                     pointBackgroundColor: activityColors[index % activityColors.length],
+                     pointBorderColor: '#fff',
+                     fill: true,
+                     tension: 0.3,
+                  }],
+               },
+               options: {
+                  plugins: {
+                     legend: { display: false },
+                  },
+                  scales: {
+                     x: {
+                        display: false,
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { display: false },
+                     },
+                     y: {
+                        display: false,
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { display: false },
+                     },
+                  },
+               },
+            });
+         });
+
+         const departmentRiskRows = [
+          ['ID', @json(__("Avg days for approval")), @json(__("Avg risk level")), @json(__("Department")), @json(__("Number of risks"))],
 <?php
 $hasData = false;
 foreach(Ledningssystemet\Ledningssystemet\Models\Department::get() as $dept)
@@ -343,29 +490,61 @@ foreach(Ledningssystemet\Ledningssystemet\Models\Department::get() as $dept)
    $hasData = true;
 
 ?>
-             ['',    {{ $depdata->avgtime }},              {{ $depdata->riskordinal }},      @php echo(json_encode($dept->name)); @endphp,  {{ $riskcount }}],
+             ['',    {{ $depdata->avgtime }},              {{ $depdata->riskordinal }},      @json($dept->name),  {{ $riskcount }}],
 <?php
 }
+$hasDepartmentRiskData = $hasData;
 ?>
-          ]);
+          ];
 
-@if($hasData)
-            var options = {
-              title: '{{ __("Risk management by department") }}',
-              hAxis: {title: '{{ __("Avg days for approval") }}'},
-              vAxis: {title: '{{ __("Avg risk level") }}'},
-              bubble: {textStyle: {fontSize: 11}},
-              width: 800,
-              height: 400,
-              chartArea: { left: 50, width: 500 },
-             };
-            
-            var bubblechart = new google.visualization.BubbleChart(document.getElementById('riskmanagementcontainer'));
-            bubblechart.draw(data, options);         
+@if($hasDepartmentRiskData)
+         window.mountGraphChart(document.getElementById('riskmanagementcontainer'), {
+            type: 'bubble',
+            height: 210,
+            ariaLabel: @json(__("Risk management by department")),
+            data: {
+               datasets: [{
+                  label: @json(__("Department")),
+                  data: departmentRiskRows.slice(1).map(row => ({
+                     x: row[1],
+                     y: row[2],
+                     r: Math.min(24, Math.max(5, Math.sqrt(Number(row[4])) * 3)),
+                     label: row[3],
+                     count: Number(row[4]),
+                  })),
+                  backgroundColor: '#0c7b80aa',
+               }],
+            },
+            options: {
+               plugins: {
+                  legend: { display: false },
+               },
+               scales: {
+                  x: {
+                     type: 'linear',
+                     grid: { color: '#e8eef0' },
+                     ticks: { color: '#59758a' },
+                     title: {
+                        display: true,
+                        text: @json(__("Avg days for approval")),
+                     },
+                  },
+                  y: {
+                     type: 'linear',
+                     grid: { color: '#e8eef0' },
+                     ticks: { color: '#59758a' },
+                     title: {
+                        display: true,
+                        text: @json(__("Avg risk level")),
+                     },
+                  },
+               },
+            },
+         });
 @endif
 
-         data = google.visualization.arrayToDataTable([
-          ['ID', '{{ __("Avg days for approval") }}', '{{ __("Avg risk level") }}', '{{ __("Risk owner") }}', '{{ __("Number of risks") }}'],
+         const riskOwnerRows = [
+          ['ID', @json(__("Avg days for approval")), @json(__("Avg risk level")), @json(__("Risk owner")), @json(__("Number of risks"))],
 <?php
 $hasData = false;
 foreach(Ledningssystemet\Ledningssystemet\Models\Risk
@@ -401,37 +580,129 @@ foreach(Ledningssystemet\Ledningssystemet\Models\Risk
    $hasData = true;
 
 ?>
-             ['',    {{ $depdata->avgtime }},              {{ $depdata->riskordinal }},      @php echo(json_encode($riskowner->name)); @endphp,  {{ $riskcount }}],
+             ['',    {{ $depdata->avgtime }},              {{ $depdata->riskordinal }},      @json($riskowner->name),  {{ $riskcount }}],
 <?php
 }
+$hasRiskOwnerData = $hasData;
 ?>
-          ]);
+          ];
 
-@if($hasData)
-            var options = {
-              title: '{{ __("Risk management by risk owner") }}',
-              hAxis: {title: '{{ __("Avg days for approval") }}'},
-              vAxis: {title: '{{ __("Avg risk level") }}'},
-              bubble: {textStyle: {fontSize: 11}},
-              width: 800,
-              height: 400,
-              chartArea: { left: 50, width: 500 },
-             };
-            
-            var bubblechart = new google.visualization.BubbleChart(document.getElementById('riskownercontainer'));
-            bubblechart.draw(data, options);         
+@if($hasRiskOwnerData)
+         window.mountGraphChart(document.getElementById('riskownercontainer'), {
+            type: 'bubble',
+            height: 210,
+            ariaLabel: @json(__("Risk management by risk owner")),
+            data: {
+               datasets: [{
+                  label: @json(__("Risk owner")),
+                  data: riskOwnerRows.slice(1).map(row => ({
+                     x: row[1],
+                     y: row[2],
+                     r: Math.min(24, Math.max(5, Math.sqrt(Number(row[4])) * 3)),
+                     label: row[3],
+                     count: Number(row[4]),
+                  })),
+                  backgroundColor: '#779a9eaa',
+               }],
+            },
+            options: {
+               plugins: {
+                  legend: { display: false },
+               },
+               scales: {
+                  x: {
+                     type: 'linear',
+                     grid: { color: '#e8eef0' },
+                     ticks: { color: '#59758a' },
+                     title: {
+                        display: true,
+                        text: @json(__("Avg days for approval")),
+                     },
+                  },
+                  y: {
+                     type: 'linear',
+                     grid: { color: '#e8eef0' },
+                     ticks: { color: '#59758a' },
+                     title: {
+                        display: true,
+                        text: @json(__("Avg risk level")),
+                     },
+                  },
+               },
+            },
+         });
 @endif
 
-
-
-         }
       });
    </script>
 
    <div class="tab-pane fade show" id="systemmetricstabcontent" role="tabpanel" aria-labelledby="systemmetricstab">
-      <div id="activitycontainer" style="width: 800px; height: 400px;"></div>
-      <div id="riskmanagementcontainer" style="width: 800px; height: 400px;"></div>
-      <div id="riskownercontainer" style="width: 800px; height: 400px;"></div>
+      <div class="kpi-dashboard">
+         <div class="card kpi-summary-card system-graph-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Findings") }}</div>
+            </div>
+            <div class="card-body">
+               <div class="kpi-summary-value" id="system-activity-value-findings">0</div>
+               <div class="kpi-summary-chart" id="system-activity-chart-findings"></div>
+            </div>
+         </div>
+         <div class="card kpi-summary-card system-graph-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Risks") }}</div>
+            </div>
+            <div class="card-body">
+               <div class="kpi-summary-value" id="system-activity-value-risks">0</div>
+               <div class="kpi-summary-chart" id="system-activity-chart-risks"></div>
+            </div>
+         </div>
+@if(!$department)
+         <div class="card kpi-summary-card system-graph-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Activities") }}</div>
+            </div>
+            <div class="card-body">
+               <div class="kpi-summary-value" id="system-activity-value-activities">0</div>
+               <div class="kpi-summary-chart" id="system-activity-chart-activities"></div>
+            </div>
+         </div>
+         <div class="card kpi-summary-card system-graph-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Control actions") }}</div>
+            </div>
+            <div class="card-body">
+               <div class="kpi-summary-value" id="system-activity-value-control-actions">0</div>
+               <div class="kpi-summary-chart" id="system-activity-chart-control-actions"></div>
+            </div>
+         </div>
+@endif
+@if($hasDepartmentRiskData)
+         <div class="card kpi-summary-card system-graph-card system-bubble-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Risk management by department") }}</div>
+            </div>
+            <div class="card-body">
+               <div id="riskmanagementcontainer" class="kpi-summary-chart"></div>
+            </div>
+         </div>
+@endif
+@if($hasRiskOwnerData)
+         <div class="card kpi-summary-card system-graph-card system-bubble-card">
+            <div class="kpi-summary-heading">
+               <span class="material-symbols-rounded kpi-summary-icon" aria-hidden="true">monitoring</span>
+               <div class="kpi-summary-title">{{ __("Risk management by risk owner") }}</div>
+            </div>
+            <div class="card-body">
+               <div id="riskownercontainer" class="kpi-summary-chart"></div>
+            </div>
+         </div>
+@endif
+      </div>
    </div>
 </div>
 

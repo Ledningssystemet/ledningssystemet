@@ -804,64 +804,6 @@ CONSTRAINT `findings_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `
 CONSTRAINT `findings_department_id_foreign` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `form_relations`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `form_relations` (
-`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-`form_id` bigint(20) unsigned NOT NULL,
-`relation_id` bigint(20) unsigned NOT NULL,
-`created_at` timestamp NULL DEFAULT NULL,
-`updated_at` timestamp NULL DEFAULT NULL,
-PRIMARY KEY (`id`),
-KEY `form_relations_form_id_foreign` (`form_id`),
-KEY `form_relations_relation_id_foreign` (`relation_id`),
-CONSTRAINT `form_relations_form_id_foreign` FOREIGN KEY (`form_id`) REFERENCES `forms` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-CONSTRAINT `form_relations_relation_id_foreign` FOREIGN KEY (`relation_id`) REFERENCES `relations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `form_templates`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `form_templates` (
-`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-`name` varchar(255) NOT NULL,
-`description` longtext DEFAULT NULL,
-`context` varchar(255) NOT NULL,
-`formdata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`formdata`)),
-`created_at` timestamp NULL DEFAULT NULL,
-`updated_at` timestamp NULL DEFAULT NULL,
-PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `forms`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `forms` (
-`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-`name` varchar(255) NOT NULL,
-`description` longtext DEFAULT NULL,
-`context_type` varchar(255) NOT NULL,
-`context_id` bigint(20) unsigned NOT NULL,
-`form_template_id` bigint(20) unsigned DEFAULT NULL,
-`responsible_user_id` bigint(20) unsigned NOT NULL,
-`server_form_id` bigint(20) unsigned DEFAULT NULL,
-`uploaded_at` timestamp NULL DEFAULT NULL,
-`downloaded_at` timestamp NULL DEFAULT NULL,
-`finished_by` varchar(255) DEFAULT NULL,
-`finished_at` timestamp NULL DEFAULT NULL,
-`archived_at` timestamp NULL DEFAULT NULL,
-`formdata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`formdata`)),
-`due` date NOT NULL,
-`created_at` timestamp NULL DEFAULT NULL,
-`updated_at` timestamp NULL DEFAULT NULL,
-PRIMARY KEY (`id`),
-KEY `forms_form_template_id_foreign` (`form_template_id`),
-KEY `forms_responsible_user_id_foreign` (`responsible_user_id`),
-CONSTRAINT `forms_form_template_id_foreign` FOREIGN KEY (`form_template_id`) REFERENCES `form_templates` (`id`) ON DELETE SET NULL,
-CONSTRAINT `forms_responsible_user_id_foreign` FOREIGN KEY (`responsible_user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `ghg_categories`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -2287,7 +2229,6 @@ INSERT INTO `permissions` VALUES
 (9,'agreements.edit','web',NOW(),NOW()),
 (10,'customers.read','web',NOW(),NOW()),
 (11,'customers.edit','web',NOW(),NOW()),
-(12,'forms.edit','web',NOW(),NOW()),
 (13,'ghg.edit','web',NOW(),NOW()),
 (14,'ghg.read','web',NOW(),NOW()),
 (15,'processes.read','web',NOW(),NOW()),

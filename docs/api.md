@@ -29,6 +29,30 @@ arguments to instance actions are no longer supported. See
 [model authorization](architecture.md#model-authorization) for the migration
 boundary and consumer regression scenarios.
 
+## Dashboard CRUD actions
+
+`GET /api/v1/crud/User/{id}/dashboard?section=<section>` returns one personal
+home-page section. The required section is `todos` (returns `todos`),
+`objectives` (returns `objectives`), `performance` (returns `performance`),
+`risks` (returns `riskMatrix` only) or `processes` (returns `processes`).
+Missing/unknown sections return 422. Each request calculates only the requested
+section. The app loads the five sections concurrently and retries only sections
+that failed; loading a process chart is a separate request after the process
+list has loaded. The action is
+restricted to the authenticated user's own ID, including for administrators,
+and returns `Cache-Control: no-store`. Objectives/metrics exclude archived
+records; risks are current assessments owned through `riskowner_id`. The
+summary reuses the models' personal `getItemsStatus` hooks and checks record
+policies before exposing records. There are no write operations.
+To-do rows may include nullable `subName`/`subUrl` for project or control context.
+The name stays separate from the task name; a context URL is provided only when
+the user may view that project/control.
+
+`GET /api/v1/crud/Process/{id}/publishedChart` requires process view access and
+the Processes module. It returns published XML, a description and readable
+linked activities, assets, information types, documents and links, never draft
+BPMN. Both actions reject non-GET requests with 405 and use existing CRUD routes.
+
 ## Frontend permissions
 
 `GET /api/v1/permissions` returns the authenticated user's `permissions` array

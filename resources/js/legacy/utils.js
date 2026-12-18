@@ -984,89 +984,6 @@ window.showFiles = function(modeltype, parentContainer, uploadToken)
 }
 
 
-window.showForms = function(modeltype, parentContainer)
-{
-   return  {
-      title: '',
-      type: 'command',
-      width: '1%',
-      sorting: false,
-      edit: false,
-      create: false,
-      footer: true,
-      display: function (sourcedata) {
-         var retobj = $('<button />')
-            .addClass('btn btn-outline-primary btn-sm')
-            .text(translateString('Forms'))
-            .prepend($('<span>description</span>')
-               .addClass('material-symbols-rounded'));
-
-         retobj.click(function (clickevent) {
-            if(retobj.closest('.accordion-body').find('#child-forms').length)
-            {
-               parentContainer.jtable('closeChildTable', retobj.closest('.accordion-body').find('.accordion-footer'));
-               return;
-            }
-
-            parentContainer.jtable('openChildTable',
-               retobj.closest('.accordion-body').find('.accordion-footer'),
-               {
-                  title: translateString('Forms'),
-                  actions: {
-                     listAction: '/api/v1/items/Form?hidearchived=1&context_type='+modeltype+'&context_id='+sourcedata.record.id,
-                  },
-                  tableId: 'child-forms',
-                  paging: true,
-                  fields: {
-                     id: {
-                        title: 'ID',
-                        key: true,
-                        list: false,
-                     },
-                     open: {
-                        type: 'command',
-                        title: translateString('Open'),
-                        width: '1%',
-                        display: function(data){
-                           switch(data.record.state)
-                           {
-                              case 'draft':
-                              case 'answered':
-                              case 'archived':
-                                 break;
-                              default:
-                                 return '';
-                           }
-                           return $('<span />')
-                              .addClass('material-symbols-rounded')
-                              .css({'cursor': 'pointer'})
-                              .text('open_in_new')
-                              .click(function(){
-                                 displayUserForm(data.record.id);
-                              });
-                        }
-                     },
-                     state_pretty: {
-                        title: translateString('Status'),
-                        list: true,
-                        width: '10%',
-                     },
-                     name: {
-                        title: translateString('Name'),
-                        list: true,
-                        width: '40%',
-                     },
-                  },
-               }, function (data) {
-                  data.childTable.jtable('load');
-               }
-            );
-         });
-
-         return retobj;
-      }
-   };
-}
 /* User report */
 window.userReportObservation = function(departments, observations=true){
    var outerContainer = $('<form />')
@@ -1245,74 +1162,76 @@ window.userFinishActivity = function(id, callback=null){
    
 }
 
-window.displayUserForm = function(id, onClose=null) {
-   ajaxGet('/api/v1/items/Form/' + id+'?include_formdata=1', function(data) {
-      var container = $('<div />')[0];
-      var unmount = null;
-      var formdata = data.formdata;
-      if (typeof formdata === 'string') {
-         try { formdata = JSON.parse(formdata); } catch(e) { formdata = {}; }
-      }
-
-      showDialog(data.name || translateString('Form'), container, {
-         formCreated: function(dialogDiv) {
-            dialogDiv.find('.modal-dialog').addClass('modal-xl');
-            unmount = window.mountFormViewer(container, {
-               formName: data.name || '',
-               formdata: formdata || {},
-               formId: id,
-            });
-         },
-         afterClose: function() {
-            if (unmount) unmount();
-            if (onClose) onClose();
-         },
-      });
-   });
-}
-
 /* Draw kpi */
-window.showKpi = function(canvas, dataset, unit, showaskpi = false) {
-  new Chart(canvas,
-    {
-      type: 'line',
-      data: {
-         labels: dataset.map(row => row.date),
-         datasets: [
-            {
-               label: '',
-               data: dataset.map(row => row.value),
-               borderColor: showaskpi ? '#779a9e30': '#779a9eff',
-               fill: false,
-               tension: 0.3,
-            }
-        ],
-      },
-      options: {
-         plugins: {
-            legend: {
-                display: false,
-            }
-         },
-         scales: {
-            x:{
-               display: !showaskpi,
-               grid: {
-                  display:!showaskpi,
-               }
-            },
-            y:{
-               display: !showaskpi,
-               grid: {
-                  display:!showaskpi,
-               }
-            },
-         }
-      },
+window.showKpi = function(container, dataset, unit, showaskpi = false) {
+  const element = container instanceof HTMLElement ? container : container?.[0];
+  if (!element) {
+    throw new Error('KPI chart container is not available');
+  }
 
-    }
-  );
-}
+  let graphContainer = element;
+  if ('CANVAS' === element.tagName) {
+    graphContainer = document.createElement('div');
+    element.replaceWith(graphContainer);
+  }
+
+  window.mountGraphChart(graphContainer, {
+    type: 'line',
+    height: showaskpi ? 72 : 200,
+    ariaLabel: 'KPI trend',
+    data: {
+      labels: dataset.map(row => row.date),
+      datasets: [
+        {
+          label: '',
+          data: dataset.map(row => row.value),
+          borderColor: '#16869a',
+          backgroundColor: showaskpi ? '#d9eff0aa' : 'transparent',
+          borderWidth: showaskpi ? 2 : 1,
+          pointRadius: showaskpi ? 2.5 : 3,
+          pointHoverRadius: showaskpi ? 3 : 4,
+          pointBackgroundColor: '#16869a',
+          pointBorderColor: '#fff',
+          fill: showaskpi,
+          tension: 0.3,
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: {
+          display: false,
+        },
+      },
+      scales: {
+        x: {
+          display: !showaskpi,
+          grid: {
+            display: !showaskpi,
+          },
+          border: {
+            display: !showaskpi,
+          },
+          ticks: {
+            display: !showaskpi,
+          },
+        },
+        y: {
+          display: !showaskpi,
+          grid: {
+            display: !showaskpi,
+          },
+          border: {
+            display: !showaskpi,
+          },
+          ticks: {
+            display: !showaskpi,
+          },
+        },
+      },
+    },
+  });
+};
 
 /* Set cookie */
 window.setCookieValue = function(name, value) {
