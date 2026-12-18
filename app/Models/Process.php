@@ -3,6 +3,7 @@
 namespace Ledningssystemet\Ledningssystemet\Models;
 
 use Ledningssystemet\Ledningssystemet\Models\Concerns\DefersRelationAttributeSync;
+use Ledningssystemet\Ledningssystemet\Support\Modules;
 use Ledningssystemet\Ledningssystemet\Traits\HasCustomProperties;
 use Ledningssystemet\Ledningssystemet\Traits\HasMessages;
 use Ledningssystemet\Ledningssystemet\Traits\HasNotifications;
@@ -419,7 +420,40 @@ class Process extends Model
      */
     public $actions = [
         'revert',
+        'publishedChart',
     ];
+
+    public function publishedChart()
+    {
+        abort_unless(request()->isMethod('GET'), 405);
+        abort_unless(Modules::active('processes'), 404);
+        abort_unless(auth()->user()->can('view', $this), 403);
+
+        $readable = fn ($objects) => $objects
+            ->filter(fn ($object) => auth()->user()->can('view', $object))
+            ->values();
+        $describe = fn ($object) => [
+            'id' => $object->id,
+            'name' => $object->name,
+            'description' => $object->description,
+        ];
+        $activities = $readable($this->int_process_activities()->get());
+
+        return [
+            'id' => $this->id,
+            'description' => $this->description,
+            'xml' => $this->publishedbpmn,
+            'activities' => $activities->map($describe),
+            'assets' => $readable($this->int_assets()->get())->map($describe),
+            'informationtypes' => $readable($activities->flatMap(fn ($activity) => $activity->int_information_types)->unique('id'))->map($describe),
+            'documents' => $readable($this->int_library_documents()->where('contentlength', '>', 0)->orderBy('name')->get())->map($describe),
+            'links' => $readable($this->int_process_hrefs()->orderBy('name')->get())->map(fn ($link) => [
+                ...$describe($link),
+                'url' => $link->url,
+                'blank' => (bool) $link->blank,
+            ]),
+        ];
+    }
 
     /**
      * Index-function used for fetching multiple items via API

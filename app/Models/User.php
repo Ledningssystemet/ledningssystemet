@@ -404,7 +404,19 @@ class User extends Authenticatable
       'reassign',
       'resetpasssword',
       'sendStatusEmail',
+      'dashboard',
    ];
+
+   public function dashboard()
+   {
+      abort_unless((int) auth()->id() === (int) $this->id, 403);
+      abort_unless(request()->isMethod('GET'), 405);
+      $input = request()->validate(['section' => 'required|in:todos,objectives,performance,risks,processes']);
+
+      return response()->json(
+         (new \Ledningssystemet\Ledningssystemet\Support\UserDashboard($this))->data($input['section'])
+      )->header('Cache-Control', 'no-store');
+   }
   
    /** Allowed filters for CRUD listing, including the user search and custom-property filters. */
    public static function getAllowedFilters(): array

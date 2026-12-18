@@ -1,0 +1,309 @@
+.ls-todo-list {
+    --todo-border: var(--ui-border, #dbe3e6);
+    --todo-text: var(--ui-foreground, #152c38);
+    --todo-muted: var(--ui-muted, #5c7080);
+    --todo-primary: var(--ui-primary, #0c7b80);
+    overflow: hidden;
+    border: 1px solid var(--todo-border);
+    border-radius: 15px;
+    background: #fff;
+    color: var(--todo-text);
+    box-shadow: 0 2px 3px #18263304, 0 8px 20px #18263303;
+    font-family: var(--bs-body-font-family, sans-serif);
+}
+
+.ls-todo-list-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 20px;
+}
+
+.ls-todo-list-header h2 {
+    margin: 0;
+    color: var(--todo-text);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ls-todo-list-eyebrow {
+    margin: 0 0 5px;
+    color: var(--todo-muted);
+    font-size: 11px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.ls-todo-list-tools {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: 12px;
+}
+
+.ls-todo-list-filters {
+    display: flex;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 11px;
+    padding: 4px;
+    background: #edf2f2;
+}
+
+.ls-todo-list-filters button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: transparent;
+    color: var(--todo-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ls-todo-list-filters button span {
+    font-size: 11px;
+}
+
+.ls-todo-list-filters button[aria-pressed="true"] {
+    border-color: var(--todo-border);
+    background: #fff;
+    color: var(--todo-text);
+    box-shadow: 0 1px 3px #18263312;
+}
+
+.ls-todo-list-filters button:hover {
+    color: var(--todo-primary);
+}
+
+.ls-todo-list-filters button.ls-todo-list-filter-project {
+    color: #5148a8;
+}
+
+.ls-todo-list-filters button.ls-todo-list-filter-activity {
+    color: #17634f;
+}
+
+.ls-todo-list-filters button.ls-todo-list-filter-control {
+    color: #9a5600;
+}
+
+.ls-todo-list-items {
+    max-height: 620px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.ls-todo-list-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 66px;
+    margin: 0;
+    border-top: 1px solid var(--todo-border);
+    padding: 13px 20px;
+}
+
+.ls-todo-list-row:hover {
+    background: #f8fbfb;
+}
+
+.ls-todo-list-row-project {
+    box-shadow: inset 4px 0 #6a67ce;
+}
+
+.ls-todo-list-row-activity {
+    box-shadow: inset 4px 0 #25866d;
+}
+
+.ls-todo-list-row-control {
+    box-shadow: inset 4px 0 #d97706;
+}
+
+.ls-todo-list-open,
+.ls-todo-list-no-link {
+    display: inline-flex;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--todo-border);
+    border-radius: 8px;
+    color: var(--todo-muted);
+    text-decoration: none;
+}
+
+.ls-todo-list-open:hover {
+    border-color: var(--todo-primary);
+    background: #e4f3f3;
+    color: var(--todo-primary);
+}
+
+.ls-todo-list-no-link {
+    border-color: transparent;
+}
+
+.ls-todo-list-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.ls-todo-list-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ls-todo-list-title a {
+    color: inherit;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.ls-todo-list-title a:hover {
+    color: var(--todo-primary);
+    text-decoration: underline;
+}
+
+.ls-todo-list-description {
+    margin-top: 2px;
+    color: var(--todo-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ls-todo-list-category {
+    display: inline-block;
+    margin-right: 8px;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ls-todo-list-category-project {
+    background: #eeedff;
+    color: #5148a8;
+}
+
+.ls-todo-list-category-activity {
+    background: #def5ec;
+    color: #17634f;
+}
+
+.ls-todo-list-category-control {
+    background: #fff0d6;
+    color: #9a5600;
+}
+
+.ls-todo-list-category-info {
+    background: #edf3f4;
+    color: #466574;
+}
+
+.ls-todo-list-sub-badge {
+    display: inline-block;
+    max-width: 100%;
+    margin-left: 8px;
+    border-radius: 999px;
+    padding: 3px 10px;
+    background: hsl(var(--secondary, 210 40% 96.1%));
+    color: hsl(var(--secondary-foreground, 222.2 47.4% 11.2%));
+    font-size: 11px;
+    font-weight: 500;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.ls-todo-list-title a.ls-todo-list-sub-badge {
+    color: hsl(var(--secondary-foreground, 222.2 47.4% 11.2%));
+}
+
+.ls-todo-list-title a.ls-todo-list-sub-badge:hover {
+    filter: brightness(.95);
+}
+
+.ls-todo-list-meta {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.ls-todo-list-badge,
+.ls-todo-list-count {
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.ls-todo-list-count,
+.ls-todo-list-badge-info {
+    background: #edf3f4;
+    color: #466574;
+}
+
+.ls-todo-list-badge-danger {
+    background: #ffeadf;
+    color: #a63b09;
+}
+
+.ls-todo-list-badge-warning {
+    background: #fff5d5;
+    color: #805c0c;
+}
+
+.ls-todo-list-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--todo-border);
+    padding: 48px 20px;
+    color: var(--todo-muted);
+}
+
+.ls-todo-list-empty p {
+    margin: 0;
+}
+
+.ls-todo-list a:focus-visible,
+.ls-todo-list button:focus-visible,
+.ls-todo-list-items:focus-visible {
+    outline: 2px solid var(--todo-primary);
+    outline-offset: 3px;
+}
+
+.ls-todo-list-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+    .ls-todo-list-header { padding: 18px 14px; }
+    .ls-todo-list-row { flex-wrap: wrap; gap: 10px; padding: 13px 14px; }
+    .ls-todo-list-meta { flex-direction: row; flex-wrap: wrap; width: 100%; padding-left: 40px; }
+    .ls-todo-list-tools { width: 100%; }
+}

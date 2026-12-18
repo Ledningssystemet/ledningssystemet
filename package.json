@@ -11,6 +11,7 @@
         "./components/ui/GraphChart": "./resources/js/components/ui/GraphChart.tsx",
         "./components/errorpage": "./resources/js/components/errorpage/index.jsx",
         "./components/tabs": "./resources/js/components/tabs/index.tsx",
+        "./components/todo-list": "./resources/js/components/todo-list/index.tsx",
         "./components/*": "./resources/js/components/*"
     },
     "scripts": {

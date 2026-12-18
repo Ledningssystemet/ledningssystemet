@@ -10,6 +10,9 @@ const AuthApp = lazy(() =>
 const Projects = lazy(() =>
     import('../../apps/projects/index.tsx').then(module => ({ default: module.Projects }))
 );
+const UserDashboard = lazy(() =>
+    import('../../apps/user-dashboard/index.tsx').then(module => ({ default: module.UserDashboard }))
+);
 const ProjectMentions = lazy(() =>
     import('../../apps/projects/ProjectMentions.tsx').then(module => ({ default: module.ProjectMentions }))
 );
@@ -28,6 +31,7 @@ const registry = {
     'ghg-calculator': GhgCalculator,
     'auth-app': AuthApp,
     'projects-module': Projects,
+    'user-dashboard': UserDashboard,
     'project-mentions': ProjectMentions,
     'table-module': TableModule,
     'system-settings-form': SystemSettingsForm,
