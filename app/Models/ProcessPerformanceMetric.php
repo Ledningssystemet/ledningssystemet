@@ -559,7 +559,17 @@ class ProcessPerformanceMetric extends Model
     */
    public function int_last_report()
    {
+      if ($this->relationLoaded('int_latest_report')) {
+         return $this->getRelation('int_latest_report');
+      }
+
       return $this->int_process_performance_metric_reports()->orderBy('reporting_date_at', 'desc')->first();
+   }
+
+   public function int_latest_report(): HasOne
+   {
+      return $this->hasOne(ProcessPerformanceMetricReport::class, 'process_performance_metric_id')
+         ->ofMany('reporting_date_at', 'max');
    }
 
    /**

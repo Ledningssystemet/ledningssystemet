@@ -304,15 +304,6 @@
                   </a>
                </li>
             @endif
-            @if(config('ledningssystemet.exchangeproxy_url'))
-               <li class="nav-item" id="nav-forms">
-                  <a class="nav-link" href="/assessment/forms">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">checklist</span>
-                     {{ __("Forms") }}
-                  </a>
-               </li>
-            @endif
             <div data-ui-slot="sidebar.groups.assessment.bottom"></div>
          </ul>
       </li>
@@ -480,13 +471,6 @@
                      <div class="nav-item-status"></div>
                      <span class="nav-icon material-symbols-rounded">sell</span>
                      {{ __("Tag collection") }}
-                  </a>
-               </li>
-               <li class="nav-item" id="nav-formtemplates">
-                  <a class="nav-link" href="/appsettings/formtemplates">
-                     <div class="nav-item-status"></div>
-                     <span class="nav-icon material-symbols-rounded">checklist</span>
-                     {{ __("Form templates") }}
                   </a>
                </li>
             <div data-ui-slot="sidebar.groups.appsettings.bottom"></div>

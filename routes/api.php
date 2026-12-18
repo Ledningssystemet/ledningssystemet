@@ -10,7 +10,6 @@ use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SwaggerController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SystemRolesController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\TableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\TagController;
-use Ledningssystemet\Ledningssystemet\Http\Controllers\DocumentController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\StatusController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\SystemSettingsController;
 use Ledningssystemet\Ledningssystemet\Http\Middleware\NoStore;
@@ -178,52 +177,6 @@ Route::prefix('v1/crud')->group(function () {
 
     // Custom action call
     Route::any('/{model}/{id}/{action}', [TableController::class, 'customAction'])->where('model', '[a-zA-Z]+')->where('id', '\d+')->where('action', '[a-zA-Z]+')->withoutMiddleware(['jsononly'])->name('api.v1.crud.custom-action');
-});
-
-/* Document controller routes */
-Route::prefix('v1/documentcontroller')->group(function () {
-    Route::get('/{template}/{model}/{id}', function ($template, $model, $id) {
-        // Load requested model
-        $classname = !str_contains($model, '\\') && is_subclass_of('Ledningssystemet\\Ledningssystemet\\Models\\'.$model, \Illuminate\Database\Eloquent\Model::class) ? 'Ledningssystemet\\Ledningssystemet\\Models\\'.$model : null;
-        if (! $classname) {
-            abort(404);
-        }
-
-        $modelobj = $classname::findOrFail($id);
-
-        // Authorize user
-        if (! Gate::allows('view', $modelobj)) {
-            abort(403);
-        }
-
-        // Validate that the template exists
-        $templatepath = resource_path('templates/xslt/'.$model.'/'.$template.'.xslt');
-        if (! file_exists($templatepath)) {
-            abort(404);
-        }
-
-        $xslt = simplexml_load_file($templatepath);
-        if ($xslt === false) {
-            abort(404);
-        }
-
-        $docxml = DocumentController::generateXml($modelobj, $xslt);
-
-        $pdfdata = DocumentController::generatePdf($docxml, $xslt->asXML(), false);
-        if (! $pdfdata) {
-            abort(404);
-        }
-
-        header('Content-Type: application/pdf');
-        header('Content-Disposition: attachment; filename="document.pdf"');
-        header('Content-Length: '.strlen($pdfdata));
-        exit($pdfdata);
-
-    })
-        ->where('model', '[a-zA-Z]+')
-        ->where('id', '[A-Za-z_\d]+')
-        ->where('template', '[a-zA-Z0.9_]+')
-        ->withoutMiddleware(['jsononly']);
 });
 
 /* Get the current user permissions - used for react frontend applications in order to display available permissions */

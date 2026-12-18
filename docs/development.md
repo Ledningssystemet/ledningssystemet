@@ -29,6 +29,47 @@ own database, or adapt a private Compose configuration to your environment.
 Use `npm run build` to build production frontend assets. Run the scheduler
 locally with `php artisan schedule:run` when testing scheduled tasks.
 
+For the personal dashboard, cover that only To-do is shown initially, other
+tabs appear only after their content loads, and tabs with no content are omitted;
+also cover empty summaries, one separate request per section, concurrent
+section requests (including slow and failed requests), early availability of
+completed tabs, retries limited to failed sections, users with only objectives,
+only department metrics, only company-wide metrics with `processmetrics.read`,
+no metric permission, and owned versus other/replaced risks. Verify the top
+progress indicator advances
+as sections load, failures appear in a popup with retry, and aborted AJAX requests
+are ignored, including when leaving or reloading the page. Check that the first
+available tab is selected without overriding the user's selection when the
+process chart finishes loading. Check metric chart cards against the main
+dashboard layout, including quantitative reports, latest
+20 report ordering, non-quantitative comments and metrics with no reports.
+Objective progress should use each linked metric's latest report without
+per-objective or per-metric follow-up queries.
+Cover overdue/today/one-month activity boundaries, completed items, all previous
+personal status groups and their links, archived goals/metrics, risk levels and
+matrix counts, and that each matrix cell opens the personal risk register
+filtered by its mapped risk level with no separate risks tab and without
+returning the underlying risk list in the response. Check HTTP
+failures, retries and rapid process/tab switching,
+published versus draft charts, subprocess links, object descriptions, documents,
+external links, details and fullscreen. Check process chart mouse/touch panning,
+wheel and button zoom, fit-to-view, and keyboard navigation. Check short and
+long process descriptions, expanding and collapsing them, and switching
+processes. Verify own-user-only
+access to the dashboard action, process module/record policies, GET-only actions,
+and the home view with the app entry imported from the npm package in the
+Composer consumer.
+For the reusable `components/todo-list` npm entry, verify standalone styles,
+category quantities, filtering with mouse and keyboard, long titles, missing
+links, empty data and replacement of a selected category. Cover yesterday,
+today, tomorrow, the seven-day boundary, leap days, invalid dates and daylight
+saving boundaries. Check mobile overflow and scrolling, visible focus, accessible
+open-link labels, and that opening an item navigates without marking it complete.
+Verify secondary context badges with and without `subUrl`, missing `subName`,
+long names and independent task/context links; check project and control targets.
+Dashboard cards must show unknown values before loading or on errors, and count
+only personal objectives and the loaded to-do quantities.
+
 ## Tailwind theme
 
 The shared Tailwind theme is configured in `tailwind.config.ts` and
@@ -326,6 +367,7 @@ creates one unfinished instance for the next scheduled date, and creating a
 recurrence immediately creates its first instance. Completing that instance
 continues the series. Cover daily, weekly, monthly and yearly schedules,
 including month-end dates, and verify yearly activities appear in the selected
-month of the annual wheel. Confirm the daily scheduler still creates a due
-instance when the previous unfinished instance was deleted, and does not
-create a duplicate when an active instance already exists.
+month of the annual wheel and that activities within each month are ordered by
+their scheduled date. Confirm the daily scheduler still creates a due instance
+when the previous unfinished instance was deleted, and does not create a
+duplicate when an active instance already exists.

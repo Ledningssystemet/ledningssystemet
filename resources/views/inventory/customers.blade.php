@@ -225,7 +225,6 @@ $(function(){
          showFindings: showFindings('Customer', $('#tableContainer')),
 @endif
          files: showFiles('Customer', $('#tableContainer'), '{{ csrf_token() }}'),          
-         forms: showForms('Customer', $('#tableContainer')),
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          agreements: {
             title: '',

@@ -8,6 +8,7 @@ import './ui.css';
 export { Gantt, type GanttProps, type GanttGroup, type GanttRow } from './Gantt';
 export { Dropzone, type DropzoneProps } from './Dropzone';
 export { ExpandableDescription } from './ExpandableDescription';
+export { GraphChart, type GraphChartProps, type GraphBubblePoint } from './GraphChart';
 export { RiskMatrix, type RiskMatrixProps, type RiskMatrixAxis, type RiskMatrixCell } from './RiskMatrix';
 export { FileManager, type FileManagerProps } from './FileManager';
 

@@ -81,7 +81,6 @@ class User extends Authenticatable
       'control_actionscount',
       'customercount',
       'findingscount',
-      'formcount',
       'incidentscount',
       'information_typescount',
       'objectivescount',
@@ -115,7 +114,6 @@ class User extends Authenticatable
          'control_actionscount' => [],
          'customercount' => [],
          'findingscount' => [],
-         'formcount' => [],
          'incidentscount' => [],
          'information_typescount' => [],
          'objectivescount' => [],
@@ -258,11 +256,6 @@ class User extends Authenticatable
       return DB::table('findings')->where('responsible_user_id', $this->id)->count();
    }
 
-   public function getFormcountAttribute()
-   {
-      return DB::table('forms')->where('responsible_user_id', $this->id)->count();
-   }
-
    public function getIncidentscountAttribute()
    {
       return DB::table('incidents')->where('responsible_user_id', $this->id)->count();
@@ -336,7 +329,6 @@ class User extends Authenticatable
       'control_actionscount',
       'customercount',
       'findingscount',
-      'formcount',
       'incidentscount',
       'information_typescount',
       'objectivescount',
@@ -412,7 +404,19 @@ class User extends Authenticatable
       'reassign',
       'resetpasssword',
       'sendStatusEmail',
+      'dashboard',
    ];
+
+   public function dashboard()
+   {
+      abort_unless((int) auth()->id() === (int) $this->id, 403);
+      abort_unless(request()->isMethod('GET'), 405);
+      $input = request()->validate(['section' => 'required|in:todos,objectives,performance,risks,processes']);
+
+      return response()->json(
+         (new \Ledningssystemet\Ledningssystemet\Support\UserDashboard($this))->data($input['section'])
+      )->header('Cache-Control', 'no-store');
+   }
   
    /** Allowed filters for CRUD listing, including the user search and custom-property filters. */
    public static function getAllowedFilters(): array
@@ -516,7 +520,6 @@ class User extends Authenticatable
       return [
          'name' => ['required'],
          'email' => ['required', 'email', Rule::unique('users')->ignore($this->id)],
-         'password' => ['required', 'string'],
          'manager_user_id' => 'nullable|exists:users,id',
       ];
    }
@@ -847,9 +850,6 @@ class User extends Authenticatable
 
       if(request()->has('findings') && ($this->id != request()->input('findings')))
          DB::table('findings')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('findings') ]);
-
-      if(request()->has('forms') && ($this->id != request()->input('forms')))
-         DB::table('forms')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('forms') ]);
 
       if(request()->has('incidents') && ($this->id != request()->input('incidents')))
          DB::table('incidents')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('incidents') ]);

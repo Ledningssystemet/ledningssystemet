@@ -514,7 +514,6 @@ $(function(){
             }
          },             
          files: showFiles('Supplier', $('#tableContainer'), '{{ csrf_token() }}'),          
-         forms: showForms('Supplier', $('#tableContainer')),
 
 @if(Auth::user()->can('index', \Ledningssystemet\Ledningssystemet\Models\Agreement::class))
          agreements: {

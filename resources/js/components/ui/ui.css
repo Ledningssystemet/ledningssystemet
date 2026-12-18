@@ -5,6 +5,15 @@
     vertical-align: middle;
 }
 
+.ls-graph-chart {
+    position: relative;
+    width: 100%;
+}
+
+.ls-graph-chart canvas {
+    display: block;
+}
+
 .ls-card {
     padding: 20px;
     margin-bottom: 24px;
