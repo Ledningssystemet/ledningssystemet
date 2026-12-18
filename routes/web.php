@@ -152,9 +152,6 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
          return redirect()->to(url()->query('/app/compliance-evaluations/'.$eval->id, $request->query()));
       });
 
-      if(config('ledningssystemet.exchangeproxy_url'))
-         Route::get('/assessment/forms', function() { return view('assessment.forms'); }); // Display forms
-
       /**
       * Measurement and objective routes
       */
@@ -197,21 +194,6 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::get('/appsettings/assessment', function() { return view('appsettings.assessment'); }); // Display assessment settings
       Route::get('/appsettings/tags', function() { return view('appsettings.tags'); }); // Display tags
 
-
-      if(config('ledningssystemet.exchangeproxy_url')) {
-         Route::get('/appsettings/formtemplates', function () {
-            return view('appsettings.formtemplates');
-         }); // Display form templates
-
-         Route::get('/appsettings/formtemplate/{formtemplate}', function (Ledningssystemet\Ledningssystemet\Models\FormTemplate $formtemplate) {
-            // Return blade view with form template
-            if(auth()->user()->cannot('view', $formtemplate))
-               abort(403);
-
-            return view('appsettings.formtemplate', ['template' => $formtemplate]);
-         });
-
-      }
 
       Route::get('/documents/documenteditor/{id}', function ($id) {
          return redirect()->to(url()->query('/app/documentlibrary/'.$id, request()->query()));

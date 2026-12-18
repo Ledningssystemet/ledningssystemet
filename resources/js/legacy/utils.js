@@ -984,89 +984,6 @@ window.showFiles = function(modeltype, parentContainer, uploadToken)
 }
 
 
-window.showForms = function(modeltype, parentContainer)
-{
-   return  {
-      title: '',
-      type: 'command',
-      width: '1%',
-      sorting: false,
-      edit: false,
-      create: false,
-      footer: true,
-      display: function (sourcedata) {
-         var retobj = $('<button />')
-            .addClass('btn btn-outline-primary btn-sm')
-            .text(translateString('Forms'))
-            .prepend($('<span>description</span>')
-               .addClass('material-symbols-rounded'));
-
-         retobj.click(function (clickevent) {
-            if(retobj.closest('.accordion-body').find('#child-forms').length)
-            {
-               parentContainer.jtable('closeChildTable', retobj.closest('.accordion-body').find('.accordion-footer'));
-               return;
-            }
-
-            parentContainer.jtable('openChildTable',
-               retobj.closest('.accordion-body').find('.accordion-footer'),
-               {
-                  title: translateString('Forms'),
-                  actions: {
-                     listAction: '/api/v1/items/Form?hidearchived=1&context_type='+modeltype+'&context_id='+sourcedata.record.id,
-                  },
-                  tableId: 'child-forms',
-                  paging: true,
-                  fields: {
-                     id: {
-                        title: 'ID',
-                        key: true,
-                        list: false,
-                     },
-                     open: {
-                        type: 'command',
-                        title: translateString('Open'),
-                        width: '1%',
-                        display: function(data){
-                           switch(data.record.state)
-                           {
-                              case 'draft':
-                              case 'answered':
-                              case 'archived':
-                                 break;
-                              default:
-                                 return '';
-                           }
-                           return $('<span />')
-                              .addClass('material-symbols-rounded')
-                              .css({'cursor': 'pointer'})
-                              .text('open_in_new')
-                              .click(function(){
-                                 displayUserForm(data.record.id);
-                              });
-                        }
-                     },
-                     state_pretty: {
-                        title: translateString('Status'),
-                        list: true,
-                        width: '10%',
-                     },
-                     name: {
-                        title: translateString('Name'),
-                        list: true,
-                        width: '40%',
-                     },
-                  },
-               }, function (data) {
-                  data.childTable.jtable('load');
-               }
-            );
-         });
-
-         return retobj;
-      }
-   };
-}
 /* User report */
 window.userReportObservation = function(departments, observations=true){
    var outerContainer = $('<form />')
@@ -1243,32 +1160,6 @@ window.userFinishActivity = function(id, callback=null){
             });                        
    }, {warning: true});
    
-}
-
-window.displayUserForm = function(id, onClose=null) {
-   ajaxGet('/api/v1/items/Form/' + id+'?include_formdata=1', function(data) {
-      var container = $('<div />')[0];
-      var unmount = null;
-      var formdata = data.formdata;
-      if (typeof formdata === 'string') {
-         try { formdata = JSON.parse(formdata); } catch(e) { formdata = {}; }
-      }
-
-      showDialog(data.name || translateString('Form'), container, {
-         formCreated: function(dialogDiv) {
-            dialogDiv.find('.modal-dialog').addClass('modal-xl');
-            unmount = window.mountFormViewer(container, {
-               formName: data.name || '',
-               formdata: formdata || {},
-               formId: id,
-            });
-         },
-         afterClose: function() {
-            if (unmount) unmount();
-            if (onClose) onClose();
-         },
-      });
-   });
 }
 
 /* Draw kpi */

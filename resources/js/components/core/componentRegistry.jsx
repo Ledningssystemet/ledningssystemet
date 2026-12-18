@@ -4,12 +4,6 @@ import ReactDOM from 'react-dom/client';
 const GhgCalculator = lazy(() =>
     import('../../apps/ghgcalculator/index.jsx').then(module => ({ default: module.GhgCalculator }))
 );
-const FormBuilder = lazy(() =>
-    import('../formbuilder/index.jsx').then(module => ({ default: module.FormBuilder }))
-);
-const FormViewer = lazy(() =>
-    import('../formbuilder/index.jsx').then(module => ({ default: module.FormViewer }))
-);
 const AuthApp = lazy(() =>
     import('../../apps/auth/AuthApp.jsx').then(module => ({ default: module.AuthApp }))
 );
@@ -29,8 +23,6 @@ const AppRouter = lazy(() => import('../../router/index.jsx'));
 
 const registry = {
     'ghg-calculator': GhgCalculator,
-    'form-builder': FormBuilder,
-    'form-viewer': FormViewer,
     'auth-app': AuthApp,
     'projects-module': Projects,
     'project-mentions': ProjectMentions,
@@ -47,18 +39,6 @@ const registry = {
 export function registerComponent(tag, Component) {
     registry[tag] = Component;
 }
-
-window.mountFormViewer = function (container, props) {
-    const root = ReactDOM.createRoot(container);
-    root.render(
-        <React.StrictMode>
-            <Suspense fallback={null}>
-                <FormViewer {...props} />
-            </Suspense>
-        </React.StrictMode>
-    );
-    return () => root.unmount();
-};
 
 window.mountTableModule = function (container, props) {
     const root = ReactDOM.createRoot(container);

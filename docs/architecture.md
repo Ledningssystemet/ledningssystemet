@@ -26,11 +26,11 @@ hooks run after `saving`. Query-builder updates and saves without model events
 do not run this validation.
 
 Required descriptions, dates, associations and file metadata are checked on
-model saves. This includes project owners, process and risk departments, form
-contexts and due dates, and activity due dates, even where an older database
+model saves. This includes project owners, process and risk departments,
+and activity due dates, even where an older database
 schema or existing record permits null or empty values. Such records must be
 corrected before a later save. Internal documents may have an empty filename
-and zero content length. Form context and internal-document metadata are set
+and zero content length. Internal-document metadata is set
 before validation. BPMN identifiers and password hashes are validation inputs,
 not new serialized API fields. The project list requires an owner.
 
@@ -46,7 +46,7 @@ existing records whose values do not satisfy the newly enforced rules.
 Also check missing, null, empty and duplicate competence and qualification
 names, unrelated-field PATCH requests, and a competence and qualification
 sharing the same name.
-Also cover generated document metadata and empty files, form context resolution,
+Also cover generated document metadata and empty files,
 process activity BPMN identifiers, project-owner selection, historical empty
 descriptions and missing dates, risk-level settings, generated user passwords,
 and paths that bypass model events.

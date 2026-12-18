@@ -81,7 +81,6 @@ class User extends Authenticatable
       'control_actionscount',
       'customercount',
       'findingscount',
-      'formcount',
       'incidentscount',
       'information_typescount',
       'objectivescount',
@@ -115,7 +114,6 @@ class User extends Authenticatable
          'control_actionscount' => [],
          'customercount' => [],
          'findingscount' => [],
-         'formcount' => [],
          'incidentscount' => [],
          'information_typescount' => [],
          'objectivescount' => [],
@@ -258,11 +256,6 @@ class User extends Authenticatable
       return DB::table('findings')->where('responsible_user_id', $this->id)->count();
    }
 
-   public function getFormcountAttribute()
-   {
-      return DB::table('forms')->where('responsible_user_id', $this->id)->count();
-   }
-
    public function getIncidentscountAttribute()
    {
       return DB::table('incidents')->where('responsible_user_id', $this->id)->count();
@@ -336,7 +329,6 @@ class User extends Authenticatable
       'control_actionscount',
       'customercount',
       'findingscount',
-      'formcount',
       'incidentscount',
       'information_typescount',
       'objectivescount',
@@ -846,9 +838,6 @@ class User extends Authenticatable
 
       if(request()->has('findings') && ($this->id != request()->input('findings')))
          DB::table('findings')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('findings') ]);
-
-      if(request()->has('forms') && ($this->id != request()->input('forms')))
-         DB::table('forms')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('forms') ]);
 
       if(request()->has('incidents') && ($this->id != request()->input('incidents')))
          DB::table('incidents')->where('responsible_user_id', $this->id)->update(['responsible_user_id' => request()->input('incidents') ]);
