@@ -16,10 +16,12 @@ type ElementRegistry = { getAll: () => DiagramElement[] };
 
 export function initialProcess(processes: Process[]): Process | undefined {
     const requested = Number(new URLSearchParams(window.location.search).get('process'));
-    return processes.find(process => process.id === requested)
-        ?? [...processes].filter(process => process.isstartprocess)
-            .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0]
-        ?? processes[0];
+    return processes.find(process => process.id === requested) ?? startProcess(processes) ?? processes[0];
+}
+
+function startProcess(processes: Process[]): Process | undefined {
+    return [...processes].filter(process => process.isstartprocess)
+        .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0];
 }
 
 function descriptionFor(chart: PublishedChart, element: DiagramElement): DescribedObject | undefined {
@@ -124,6 +126,7 @@ export function Processes({ processes, initialChart, onChartChange }: {
     const [expanded, setExpanded] = useState(false);
     const [showDetails, setShowDetails] = useState(() => localStorage.getItem('user-dashboard-process-details') === 'true');
     const selected = processes.find(process => process.id === selectedId);
+    const start = startProcess(processes);
     const loading = selectedId !== chart.id;
 
     useEffect(() => {
@@ -150,9 +153,14 @@ export function Processes({ processes, initialChart, onChartChange }: {
     return <div className={`dashboard-process-workspace ${expanded ? 'dashboard-process-expanded' : ''}`}>
         <Card className="dashboard-process-controls">
             <SectionTitle title={t('Our processes')} action={
-                <Btn variant="outline" onClick={() => setExpanded(value => !value)}>
-                    {t(expanded ? 'Exit full screen' : 'Full screen')}
-                </Btn>
+                <div className="d-flex flex-wrap gap-2">
+                    <Btn variant="outline" disabled={!start || selectedId === start.id} onClick={() => {
+                        if (start) setSelectedId(start.id);
+                    }}>{t('Go to start process')}</Btn>
+                    <Btn variant="outline" onClick={() => setExpanded(value => !value)}>
+                        {t(expanded ? 'Exit full screen' : 'Full screen')}
+                    </Btn>
+                </div>
             } />
             <div className="dashboard-process-toolbar">
                 <Label text={t('Select process')}>
