@@ -84,7 +84,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
        * React application
        */
       Route::prefix('app')->name('app.')->group(function () {
-         Route::get('/', function () { abort(404); });
+         Route::get('/', function () { return redirect('/'); });
          Route::get('/{path}', function() { return view('app'); })
             ->where('path', '.*')
             ->name('page');
@@ -145,12 +145,6 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       Route::get('/assessment/findings', function() { return view('assessment.findings'); }); // Display findings
       Route::get('/assessment/incidents', function() { return view('assessment.incidents'); }); // Display incidents
       Route::get('/assessment/controlactions', function() { return view('assessment.controlactions'); }); // Display actions
-      Route::get('/assessment/evaluations', function (Request $request) {
-         return redirect()->to(url()->query('/app/compliance-evaluations', $request->query()));
-      });
-      Route::get('/assessment/evaluate/{eval}', function (Request $request, \Ledningssystemet\Ledningssystemet\Models\ComplianceEvaluation $eval) {
-         return redirect()->to(url()->query('/app/compliance-evaluations/'.$eval->id, $request->query()));
-      });
 
       /**
       * Measurement and objective routes
