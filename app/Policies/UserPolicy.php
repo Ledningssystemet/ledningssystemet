@@ -6,6 +6,11 @@ use Ledningssystemet\Ledningssystemet\Models\User;
 
 class UserPolicy extends ModelPolicy
 {
+    public function list(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->hasAnyPermission(['systemadministrator.edit']);

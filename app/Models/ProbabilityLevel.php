@@ -22,6 +22,11 @@ use Illuminate\Support\Facades\DB;
 class ProbabilityLevel extends Model
 {
    
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name', 'description', 'ordinal')->orderByDesc('ordinal')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Probability levels"); } else { return __("Probability level"); }}
 
    /* Retrieve status for the entire collection of objects */

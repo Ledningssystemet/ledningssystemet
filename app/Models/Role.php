@@ -22,6 +22,11 @@ class Role extends Model
 {
    use DefersRelationAttributeSync;
        
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Roles"); } else { return __("Role"); }}
 
    /* Retrieve status for the entire collection of objects */

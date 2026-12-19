@@ -29,6 +29,46 @@ arguments to instance actions are no longer supported. See
 [model authorization](architecture.md#model-authorization) for the migration
 boundary and consumer regression scenarios.
 
+## Reference lists
+
+`GET /api/v1/list/{model}` returns an unpaginated JSON array of short reference
+records. The route uses the package's normal API authentication and middleware.
+It returns 404 for an unknown model or a model without a public `listModifier`
+method, and 403 when its `list` policy denies access. Each supported model's
+policy defines `list` and currently delegates it to that policy's `viewAny`.
+
+Each supported model's `listModifier(Builder $query): Builder` selects the
+columns, applies any necessary row restrictions, and sets ordering. Only the
+selected attributes are serialized; appended attributes and relations are
+excluded. The endpoint does not accept client-controlled field selection,
+filters or pagination. It does not check `view` on individual records: model
+authors and host applications overriding policies or modifiers must ensure
+the list query restricts rows appropriately for everyone granted `list`.
+List access does not authorize creating, updating, deleting or viewing a full
+record, or attaching it to another record.
+
+The initial reference models are `User`, `Department`, `Role`, `AccessGroup`,
+`RiskLevel`, `ProjectType`, `ProbabilityLevel`, `ConsequenceLevel`, `Site`,
+`Asset`, `Process`, `InformationType`, `Supplier`, `ProcessActivity` and
+`Customer`. `User` includes `enabled`; project types, sites, assets and
+processes include `description`; probability and consequence levels include
+`description` and `ordinal`. All include `id` and `name`.
+
+Existing applications still use their current APIs. Candidate reference
+requests for a later migration include document-library users and processes,
+system-administration user/department/role/access-group/risk-level options,
+project types and probability/consequence options, and compliance-evaluation
+scope options. The latter must preserve the separate `view` check when saving
+scopes. System-administration custom-property metadata, project risk mappings,
+the compliance requirement catalog and GHG calculation data require additional
+fields or are used for more than simple options; they need separate assessment.
+The GHG application currently uses the legacy `/api/v1/items` API.
+
+In the consumer regression project, verify authentication, 403 and 404,
+selected fields, empty and sorted lists, disabled users, policy overrides and
+row restrictions, module restrictions, and installation through Composer.
+Confirm existing CRUD callers and write authorization remain unchanged.
+
 ## Dashboard CRUD actions
 
 `GET /api/v1/crud/User/{id}/dashboard?section=<section>` returns one personal

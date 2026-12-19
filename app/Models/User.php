@@ -36,6 +36,12 @@ class User extends Authenticatable
 
    protected string $guard_name = 'web';
    
+   public function listModifier(Builder $query): Builder
+   {
+      $query->getModel()->mergeCasts(['enabled' => 'boolean']);
+      return $query->select('id', 'name', 'enabled')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Users"); } else { return __("User"); }}
 
 

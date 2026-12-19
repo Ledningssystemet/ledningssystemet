@@ -16,6 +16,11 @@ class ProcessActivity extends Model
 {
     use DefersRelationAttributeSync, HasNotifications;
 
+    public function listModifier(Builder $query): Builder
+    {
+        return $query->select('id', 'name')->orderBy('name')->orderBy('id');
+    }
+
     public static function getPrettyName($plural = false)
     {
         if ($plural) {

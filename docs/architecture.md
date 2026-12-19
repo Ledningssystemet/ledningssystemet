@@ -111,6 +111,13 @@ including project actions. There is no global superadmin Gate override;
 unrelated host policies, undefined abilities and feature gates do not inherit
 this bypass. Feature gates remain in `AppServiceProvider`.
 
+The reference-list API additionally checks class-based `list`. Policies for
+supported models define it explicitly and currently delegate to `viewAny`.
+A model must explicitly provide `listModifier` to enable this API and select its
+fields and row restrictions. Per-record `view` is not checked by the endpoint;
+see the [reference-list contract](api.md#reference-lists) before widening
+access or overriding a policy in a host.
+
 Document publisher visibility and approver selection check
 `hasAnyPermission(['documentpublisher.edit'])` directly. The former
 `publishdocument` gate is removed; host consumers using it must use the direct
