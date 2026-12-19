@@ -260,6 +260,14 @@ For `/api/v1/systemroles`, verify unauthenticated requests are denied, all
 authenticated users receive role option lists, `documentpublishers` includes
 permission holders and superadmins, and `riskowners` reflects access groups
 with risk levels; confirm these lists never authorize writes by themselves.
+For reference lists, check the migrated document, administration, project,
+compliance and child-risk options with ordinary users and administrators.
+Cover denied and host-overridden policies, scope write authorization, disabled
+users, empty and sorted results, and `none=null`, `none=0` and invalid values.
+Verify that risk creators can list eligible risk owners without receiving the
+full user list, that denying risk creation denies this variant, and that the
+older risk-owner endpoints still work. Check refresh after mutations and use
+from a Composer/npm host application.
 
 For compliance evaluations, verify that requirement-source rows can be selected
 from anywhere in the row, the checked state remains visible, and the edit dialog

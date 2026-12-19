@@ -112,7 +112,8 @@ unrelated host policies, undefined abilities and feature gates do not inherit
 this bypass. Feature gates remain in `AppServiceProvider`.
 
 The reference-list API additionally checks class-based `list`. Policies for
-supported models define it explicitly and currently delegate to `viewAny`.
+supported models define it explicitly and normally delegate to `viewAny`.
+The filtered user risk-owner list instead checks permission to create a risk.
 A model must explicitly provide `listModifier` to enable this API and select its
 fields and row restrictions. Per-record `view` is not checked by the endpoint;
 see the [reference-list contract](api.md#reference-lists) before widening
@@ -410,9 +411,9 @@ Each page's authenticated Laravel view retains its page-level authorization
 and uses `../resources/views/systemadmin.blade.php` to supply the same minimal
 bootstrap: CSRF token, URLs, configuration, translated labels and only those
 resources that have no CRUD model (permission options, external groups,
-notification definitions and system settings). The root loader reads User,
-Department, Role, AccessGroup, RiskLevel and CustomProperty references from
-the existing `/api/v1/crud` routes on entry and page-path navigation; it no
+notification definitions and system settings). On entry and page-path navigation,
+the root loader reads User, Department, Role, AccessGroup and RiskLevel options
+from `/api/v1/list`, and CustomProperty metadata from `/api/v1/crud`; it no
 longer fetches page HTML. The shared hydration provider owns these references
 and initialization values. Static table configuration belongs to each JSX
 page; table rows still use the CRUD API. All authorization stays on the server;

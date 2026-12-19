@@ -38,6 +38,12 @@ class User extends Authenticatable
    
    public function listModifier(Builder $query): Builder
    {
+      if (request()->has('riskowners')) {
+         return $query->whereHas('int_access_groups', function (Builder $groups) {
+            $groups->whereNotNull('risk_level_id');
+         })->select('id', 'name')->orderBy('name')->orderBy('id');
+      }
+
       $query->getModel()->mergeCasts(['enabled' => 'boolean']);
       return $query->select('id', 'name', 'enabled')->orderBy('name')->orderBy('id');
    }

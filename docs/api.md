@@ -35,13 +35,14 @@ boundary and consumer regression scenarios.
 records. The route uses the package's normal API authentication and middleware.
 It returns 404 for an unknown model or a model without a public `listModifier`
 method, and 403 when its `list` policy denies access. Each supported model's
-policy defines `list` and currently delegates it to that policy's `viewAny`.
+policy defines `list`; it delegates to `viewAny` except for the risk-owner
+variant described below.
 
 Each supported model's `listModifier(Builder $query): Builder` selects the
 columns, applies any necessary row restrictions, and sets ordering. Only the
 selected attributes are serialized; appended attributes and relations are
-excluded. The endpoint does not accept client-controlled field selection,
-filters or pagination. It does not check `view` on individual records: model
+excluded. The endpoint does not accept client-controlled field selection or
+pagination. It does not check `view` on individual records: model
 authors and host applications overriding policies or modifiers must ensure
 the list query restricts rows appropriately for everyone granted `list`.
 List access does not authorize creating, updating, deleting or viewing a full
@@ -54,20 +55,32 @@ The initial reference models are `User`, `Department`, `Role`, `AccessGroup`,
 processes include `description`; probability and consequence levels include
 `description` and `ordinal`. All include `id` and `name`.
 
-Existing applications still use their current APIs. Candidate reference
-requests for a later migration include document-library users and processes,
-system-administration user/department/role/access-group/risk-level options,
-project types and probability/consequence options, and compliance-evaluation
-scope options. The latter must preserve the separate `view` check when saving
-scopes. System-administration custom-property metadata, project risk mappings,
-the compliance requirement catalog and GHG calculation data require additional
-fields or are used for more than simple options; they need separate assessment.
-The GHG application currently uses the legacy `/api/v1/items` API.
+Pass `none=null` or `none=0` to prepend a translated `None` option with an
+`id` of JSON null or numeric zero, respectively. Other values return 422.
+The option contains only `id` and `name`, and is not a database record.
+
+`GET /api/v1/list/User?riskowners=1` returns `{id, name}` for users assigned
+to an access group with a risk level, including disabled users. The presence
+of `riskowners` selects this variant, regardless of its value. Its `list`
+policy checks `create` on `Risk` instead of granting access to the full user
+list; host policy overrides must preserve that distinction. The normal user
+list still requires its own `list` permission and includes `enabled`.
+
+The document library, system-administration options, project-type and
+assessment-level options, compliance scope options, and the legacy child-risk
+form use reference lists. Scope writes retain their separate `view` check.
+The legacy `/api/v1/listsources/riskowners` endpoint and the `riskowners`
+property of `/api/v1/systemroles` remain available for existing consumers.
+System-administration custom-property metadata, project risk mappings, the
+compliance requirement catalog and GHG calculation data use their existing
+APIs because they require additional fields or serve other purposes.
 
 In the consumer regression project, verify authentication, 403 and 404,
-selected fields, empty and sorted lists, disabled users, policy overrides and
-row restrictions, module restrictions, and installation through Composer.
-Confirm existing CRUD callers and write authorization remain unchanged.
+selected fields, empty and sorted lists, disabled users, `none` values and
+invalid input, risk-owner membership and create permission, policy overrides
+and row restrictions, module restrictions, and installation through Composer.
+Confirm the old endpoints, existing CRUD callers and write authorization remain
+unchanged.
 
 ## Dashboard CRUD actions
 
@@ -308,11 +321,10 @@ configuration.
 ## System administration hydration
 
 There is no separate hydration endpoint. The shared system-administration app
-reads reference data through the existing `/api/v1/crud/{model}` routes:
-`User`, `Department`, `Role`, `AccessGroup`, `RiskLevel` and `CustomProperty`.
-Requests use explicit `fields[_]`, name sorting (ordinal sorting for risk levels
-and custom properties), and no pagination, so option lists are complete.
-Custom properties are filtered by `context` for the package's User class.
+reads `User`, `Department`, `Role`, `AccessGroup` and `RiskLevel` options from
+`/api/v1/list/{model}`. `CustomProperty` metadata still comes from CRUD with
+explicit `fields[_]`, ordinal sorting and a `context` filter for the package's
+User class. Both return complete, unpaginated lists.
 
 `CustomProperty` additionally supports the optional read-only fields
 `translated_name` and `select_options`. Request them explicitly with field
@@ -333,7 +345,7 @@ Configuration, translated UI labels and resources without CRUD support
 remain in the authenticated Blade bootstrap. System settings are loaded from
 the API described below and update the app's shared settings state.
 
-The app rehydrates CRUD references on entry and page-path navigation, and
+The app rehydrates references on entry and page-path navigation, and
 refreshes affected references after successful mutations. Requests bypass the
 browser cache. Failures after a successful write are reported separately and
 can be retried. External reference changes are discovered on navigation or

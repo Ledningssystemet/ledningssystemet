@@ -3,11 +3,16 @@
 namespace Ledningssystemet\Ledningssystemet\Policies;
 
 use Ledningssystemet\Ledningssystemet\Models\User;
+use Ledningssystemet\Ledningssystemet\Models\Risk;
 
 class UserPolicy extends ModelPolicy
 {
     public function list(User $user): bool
     {
+        if (request()->has('riskowners')) {
+            return $user->can('create', Risk::class);
+        }
+
         return $this->viewAny($user);
     }
 

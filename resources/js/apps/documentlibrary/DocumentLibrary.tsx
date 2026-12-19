@@ -60,18 +60,18 @@ export function DocumentLibrary() {
       try {
         const [processResponse, userResponse] = await Promise.all([
           canReadProcesses
-            ? axios.get("/api/v1/crud/Process", { params: { per_page: 500, sort: "name", "fields[_]": "id,name" }, signal: controller.signal })
-            : Promise.resolve({ data: { data: [] } }),
+            ? axios.get("/api/v1/list/Process", { signal: controller.signal })
+            : Promise.resolve({ data: [] }),
           canAssignUsers
-            ? axios.get("/api/v1/crud/User", { params: { per_page: 500, sort: "name", "fields[_]": "id,name,enabled" }, signal: controller.signal })
-            : Promise.resolve({ data: { data: [] } }),
+            ? axios.get("/api/v1/list/User", { signal: controller.signal })
+            : Promise.resolve({ data: [] }),
         ]);
         if (controller.signal.aborted) return;
-        if (!Array.isArray(processResponse.data?.data) || !Array.isArray(userResponse.data?.data)) {
+        if (!Array.isArray(processResponse.data) || !Array.isArray(userResponse.data)) {
           throw new Error(t("Reference options could not be loaded."));
         }
-        setProcesses(processResponse.data.data);
-        setUsers(userResponse.data.data);
+        setProcesses(processResponse.data);
+        setUsers(userResponse.data);
         setReferencesLoaded(true);
       } catch (error) {
         if (!controller.signal.aborted) {
