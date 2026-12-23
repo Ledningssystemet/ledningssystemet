@@ -313,7 +313,7 @@ class ProcessController extends Controller
          // Sync
          $this->process->int_linked_processes()->sync($processLinks);
          
-         if(!$this->save)
+         if(!$this->publish)
          {
             throw ValidationException::withMessages([""]);
          }
