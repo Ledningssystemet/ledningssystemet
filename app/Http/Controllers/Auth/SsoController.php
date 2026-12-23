@@ -126,7 +126,7 @@ class SsoController extends Controller
       }
 
       // Attempt to lookup user by social user otherMails attribute
-      if(null === $user && null !== $email && is_array($socialUser->user['otherMails'])) {
+      if(null === $user && null !== $email && array_key_exists('otherMails', $socialUser->user) && is_array($socialUser->user['otherMails'])) {
          foreach($socialUser->user['otherMails'] as $otherMail) {
             if(filter_var($otherMail, FILTER_VALIDATE_EMAIL)) {
                $user = User::query()->where('email', strtolower(trim($otherMail)))->first();

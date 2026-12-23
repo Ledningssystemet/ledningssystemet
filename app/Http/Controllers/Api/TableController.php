@@ -405,12 +405,12 @@ class TableController extends Controller
          abort(403);
       }
 
-      DB::beginTransaction();
+      if (is_a($classname, \Ledningssystemet\Ledningssystemet\Models\Supplier::class, true)) {
+         $classname::validateCategoryAssessmentsRequest(request());
+      }
 
       // Create new item
-      $newitem = $classname::create(request()->all());
-
-      DB::commit();
+      $newitem = DB::transaction(fn () => $classname::create(request()->all()));
 
       // Return response
       return response()->json($newitem);
@@ -433,12 +433,12 @@ class TableController extends Controller
          abort(403);
       }
 
-      DB::beginTransaction();
+      if (is_a($classname, \Ledningssystemet\Ledningssystemet\Models\Supplier::class, true)) {
+         $classname::validateCategoryAssessmentsRequest(request());
+      }
 
       // Update item
-      $retval->update(request()->all());
-
-      DB::commit();
+      DB::transaction(fn () => $retval->update(request()->all()));
 
       // Return response
       return response()->json($retval);
