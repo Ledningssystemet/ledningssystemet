@@ -8,6 +8,11 @@ use Ledningssystemet\Ledningssystemet\Support\Modules;
 
 class RolePolicy extends ModelPolicy
 {
+    public function list(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function viewAny(User $user): bool
     {
         return Modules::active('staff') && $user->hasAnyPermission(['appsettings.edit', 'systemadministrator.edit']);

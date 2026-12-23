@@ -25,8 +25,15 @@ Start from [`.env.example`](.env.example) and supply deployment-specific values.
 | `DB_SSLMODE`, `MYSQL_ATTR_SSL_CA`, `MYSQL_ATTR_SSL_VERIFY_SERVER_CERT` | Optional database TLS settings in `config/database.php`. If TLS is required, provide a trusted CA and explicitly enable certificate verification; do not assume the default verifies the server. |
 | `QUEUE_CONNECTION` | Defaults to `sync`; with `database` or `redis`, arrange a worker and its backing service. |
 | `MAIL_MAILER` and `MAIL_*` | Configure an actual mail transport when mail should be delivered. |
+| `MFA_ENABLED`, `MFA_ENFORCED` | Both default to `false`. Enable MFA with the first; set both to `true` to require enrollment. |
+| `TRUSTED_DEVICE_DAYS` | Number of days a remembered browser bypasses the password-login MFA challenge; defaults to 30. |
 
 Keep `.env` outside public web access, restrict access to credentials, and mount it at `/var/www/html/.env` when using the image. If using the public filesystem disk, run `php artisan storage:link` with the deployed application files and persistent storage in place. Optional SSO, Graph and branding settings are defined in `config/ledningssystemet.php`.
+
+The application currently does not issue its own MFA challenge after SSO login
+for an already enrolled user. Enforce MFA at the identity provider for SSO.
+Apply the MFA storage migration through the normal deployment process; do not
+run migrations against production without the usual backup and change controls.
 
 ### Microsoft Entra ID and Microsoft Graph
 Ledningssystemet supports browser-based single sign-on (SSO) and background user and group synchronization. Graph synchronization uses Microsoft Graph with application credentials; it is separate from SSO.

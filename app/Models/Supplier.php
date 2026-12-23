@@ -23,6 +23,11 @@ class Supplier extends Model
 {
    use DefersRelationAttributeSync, HasCustomProperties, HasMessages, HasNotifications, HasTags;
 
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false)
    {
       if ($plural) {

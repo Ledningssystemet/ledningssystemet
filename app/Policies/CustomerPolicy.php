@@ -7,6 +7,11 @@ use Ledningssystemet\Ledningssystemet\Models\User;
 
 class CustomerPolicy extends ModelPolicy
 {
+    public function list(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->hasAnyPermission(['customers.read', 'customers.edit']);

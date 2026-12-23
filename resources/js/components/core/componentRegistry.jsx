@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import { RequestProgress } from '../request-progress/index.jsx';
 
 const GhgCalculator = lazy(() =>
     import('../../apps/ghgcalculator/index.jsx').then(module => ({ default: module.GhgCalculator }))
@@ -12,6 +13,9 @@ const Projects = lazy(() =>
 );
 const UserDashboard = lazy(() =>
     import('../../apps/user-dashboard/index.tsx').then(module => ({ default: module.UserDashboard }))
+);
+const UserPreferences = lazy(() =>
+    import('../../apps/user-preferences/index.jsx').then(module => ({ default: module.UserPreferences }))
 );
 const ProjectMentions = lazy(() =>
     import('../../apps/projects/ProjectMentions.tsx').then(module => ({ default: module.ProjectMentions }))
@@ -32,11 +36,13 @@ const registry = {
     'auth-app': AuthApp,
     'projects-module': Projects,
     'user-dashboard': UserDashboard,
+    'user-preferences': UserPreferences,
     'project-mentions': ProjectMentions,
     'table-module': TableModule,
     'system-settings-form': SystemSettingsForm,
     'app-router': AppRouter,
     'graph-chart': GraphChart,
+    'request-progress': RequestProgress,
 };
 
 /**

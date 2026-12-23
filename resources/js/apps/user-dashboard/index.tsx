@@ -287,19 +287,8 @@ export function UserDashboard({ userId, userName }: { userId: number; userName?:
     }, [available]);
 
     const loading = sections.some(section => !loaded[section] || retrying[section]);
-    const completedSections = sections.filter(section => loaded[section] && !retrying[section]).length;
     const errorSections = sections.filter(section => errors[section]);
-    const showLoadStatus = loading || errorSections.length > 0;
     return <div className="user-dashboard">
-        {showLoadStatus && <div className="dashboard-load-progress">
-            {loading && <p className="dashboard-loading" role="status">{t('Loading...')}</p>}
-            <div className="dashboard-load-progress-track" role="progressbar"
-                aria-label={t('Loading...')} aria-valuemin={0} aria-valuemax={sections.length}
-                aria-valuenow={completedSections}>
-                <div className="dashboard-load-progress-value"
-                    style={{ width: `${completedSections / sections.length * 100}%` }} />
-            </div>
-        </div>}
         <Popup title={t('Error')} trigger={null} open={errorPopupOpen} onOpenChange={setErrorPopupOpen}>
             {errorSections.map(section => <div key={section} role="alert" className="alert alert-danger mb-3">
                 <p>{sectionLabels[section]}: {errors[section]}</p>

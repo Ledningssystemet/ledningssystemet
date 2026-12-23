@@ -44,7 +44,7 @@ Route::group(['namespace' => 'Ledningssystemet\Ledningssystemet\Http\Controllers
       if(config('ledningssystemet.mfa_enabled'))
       {
          Route::get('/two-factor-challenge', 'Ledningssystemet\Ledningssystemet\Http\Controllers\Auth\TwoFactorChallengeController@create')->name('two-factor.login');
-         Route::post('/two-factor-challenge', 'Ledningssystemet\Ledningssystemet\Http\Controllers\Auth\TwoFactorChallengeController@store');
+         Route::post('/two-factor-challenge', 'Ledningssystemet\Ledningssystemet\Http\Controllers\Auth\TwoFactorChallengeController@store')->middleware('throttle:two-factor');
       }
    });
 

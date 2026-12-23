@@ -35,10 +35,10 @@ also cover empty summaries, one separate request per section, concurrent
 section requests (including slow and failed requests), early availability of
 completed tabs, retries limited to failed sections, users with only objectives,
 only department metrics, only company-wide metrics with `processmetrics.read`,
-no metric permission, and owned versus other/replaced risks. Verify the top
-progress indicator advances
-as sections load, failures appear in a popup with retry, and aborted AJAX requests
-are ignored, including when leaving or reloading the page. Check that the first
+no metric permission, and owned versus other/replaced risks. Verify the header
+request indicator advances as requests finish, failures appear in a popup with
+retry, and aborted AJAX requests are ignored, including when leaving or
+reloading the page. Check that the first
 available tab is selected without overriding the user's selection when the
 process chart finishes loading. Check metric chart cards against the main
 dashboard layout, including quantitative reports, latest
@@ -59,6 +59,20 @@ processes. Verify own-user-only
 access to the dashboard action, process module/record policies, GET-only actions,
 and the home view with the app entry imported from the npm package in the
 Composer consumer.
+The shared `components/request-progress` indicator tracks browser `fetch` and
+XMLHttpRequest calls started after the package app entry is loaded, including
+Axios and jQuery. GET, HEAD and OPTIONS show “Reading”; other methods show
+“Saving”, which describes the HTTP method rather than a successful save.
+Concurrent writes take precedence over reads. Progress counts completed
+requests in the current group, not bytes or requests that have not yet started;
+fetch completes for this purpose when its response is available. Requests made
+outside these browser APIs, or before the tracker is installed, are not tracked.
+The existing jQuery spinner and blocking overlay remain in place.
+In the separate consumer regression project, check concurrent reads and writes,
+additional requests started while others are pending, failures, cancellation,
+rapid sequential requests, mobile layout, reduced motion and keyboard/screen
+reader status. Verify Axios, fetch, jQuery and the npm package entry, including
+the header indicator while the blocking overlay is visible.
 For the reusable `components/todo-list` npm entry, verify standalone styles,
 category quantities, filtering with mouse and keyboard, long titles, missing
 links, empty data and replacement of a selected category. Cover yesterday,
@@ -260,6 +274,14 @@ For `/api/v1/systemroles`, verify unauthenticated requests are denied, all
 authenticated users receive role option lists, `documentpublishers` includes
 permission holders and superadmins, and `riskowners` reflects access groups
 with risk levels; confirm these lists never authorize writes by themselves.
+For reference lists, check the migrated document, administration, project,
+compliance and child-risk options with ordinary users and administrators.
+Cover denied and host-overridden policies, scope write authorization, disabled
+users, empty and sorted results, and `none=null`, `none=0` and invalid values.
+Verify that risk creators can list eligible risk owners without receiving the
+full user list, that denying risk creation denies this variant, and that the
+older risk-owner endpoints still work. Check refresh after mutations and use
+from a Composer/npm host application.
 
 For compliance evaluations, verify that requirement-source rows can be selected
 from anywhere in the row, the checked state remains visible, and the edit dialog
@@ -320,6 +342,14 @@ migration does not apply its new columns automatically.
 Authentication uses its own Tailwind class definitions rather than importing
 table styles. Also check password and SSO login, password reset, two-factor
 authentication and MFA enrollment, including checkbox and disabled states.
+For user preferences, also test weekday changes (including no selected days),
+send-now and notification-channel CRUD; optional and mandatory MFA setup,
+replacement and removal; old-code and recovery-code verification; cancellation,
+expiry, rate limits and trusted-device visibility. Test direct Fortify routes
+as well as Composer/npm host applications. The MFA storage migration adds
+missing columns/table without replacing existing objects; its rollback does
+not remove them, because they may predate the migration. Test it only against
+an isolated database.
 
 The standalone application's broadcast authorization route requires an
 authenticated, enabled user who meets the configured MFA requirements.

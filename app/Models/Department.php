@@ -26,6 +26,11 @@ class Department extends Model
 {
    use DefersRelationAttributeSync, HasCustomProperties;
     
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Departments"); } else { return __("Department"); }}
 
    /* Retrieve status for the entire collection of objects */

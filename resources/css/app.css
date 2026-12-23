@@ -1923,6 +1923,18 @@ html:has(#processcontainer.expanded) {
    visibility: visible;
 }
 
+.mainheader.ajax-blocked {
+   z-index: 10000;
+   pointer-events: none;
+}
+
+.mainheader.ajax-blocked::after {
+   position: absolute;
+   inset: 0;
+   background: #eeea;
+   content: '';
+}
+
 /* Employee card */
 .authority-header {
    display: block;

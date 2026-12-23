@@ -2,11 +2,11 @@ import { ApiError, buildListUrl, parseList } from '../../components/table/helper
 import { t } from '../../lib/i18n';
 
 const sources = {
-    userOptions: { model: 'User', fields: ['id', 'name'], sort: ['name'] },
-    departmentOptions: { model: 'Department', fields: ['id', 'name'], sort: ['name'] },
-    roleOptions: { model: 'Role', fields: ['id', 'name'], sort: ['name'] },
-    accessGroupOptions: { model: 'AccessGroup', fields: ['id', 'name'], sort: ['name'] },
-    riskLevelOptions: { model: 'RiskLevel', fields: ['id', 'name'], sort: ['ordinal'] },
+    userOptions: { model: 'User' },
+    departmentOptions: { model: 'Department' },
+    roleOptions: { model: 'Role' },
+    accessGroupOptions: { model: 'AccessGroup' },
+    riskLevelOptions: { model: 'RiskLevel' },
     customProperties: {
         model: 'CustomProperty',
         fields: ['id', 'translated_name', 'type', 'user_editable', 'required', 'display_on_card', 'select_options'],
@@ -59,7 +59,7 @@ export function createHydrationStore(bootstrap) {
     }
 
     async function readGroup(key, signal) {
-        const source = { baseUrl: initial.urls.crud, ...sources[key] };
+        const source = { baseUrl: key === 'customProperties' ? initial.urls.crud : (initial.urls.list ?? '/api/v1/list'), ...sources[key] };
         const response = await fetch(buildListUrl(source), {
             signal,
             credentials: 'same-origin',

@@ -60,6 +60,7 @@ class RouteServiceProvider extends ServiceProvider
    {
       $router = $this->app->make(Router::class);
       $router->pushMiddlewareToGroup('web', \Ledningssystemet\Ledningssystemet\Http\Middleware\BlockWritesDuringImpersonation::class);
+      $router->pushMiddlewareToGroup('web', \Ledningssystemet\Ledningssystemet\Http\Middleware\ProtectFortifyMfa::class);
       $router->pushMiddlewareToGroup('api', \Ledningssystemet\Ledningssystemet\Http\Middleware\BlockWritesDuringImpersonation::class);
 
       foreach ([

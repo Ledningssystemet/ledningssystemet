@@ -29,6 +29,100 @@ arguments to instance actions are no longer supported. See
 [model authorization](architecture.md#model-authorization) for the migration
 boundary and consumer regression scenarios.
 
+## Reference lists
+
+`GET /api/v1/list/{model}` returns an unpaginated JSON array of short reference
+records. The route uses the package's normal API authentication and middleware.
+It returns 404 for an unknown model or a model without a public `listModifier`
+method, and 403 when its `list` policy denies access. Each supported model's
+policy defines `list`; it delegates to `viewAny` except for the risk-owner
+variant described below.
+
+Each supported model's `listModifier(Builder $query): Builder` selects the
+columns, applies any necessary row restrictions, and sets ordering. Only the
+selected attributes are serialized by default; appended attributes and
+relations are excluded. Pass `include=access`, `include=status`, or
+`include=access,status` to opt into either or both appended attributes. An
+attribute is returned only when the model defines it; other `include` values
+return 422. This does not change the default response. The endpoint does not
+accept client-controlled database field selection or pagination. It does not
+check `view` on individual records: model authors and host applications
+overriding policies or modifiers must ensure the list query restricts rows
+appropriately for everyone granted `list`. List access does not authorize
+creating, updating, deleting or viewing a full record, or attaching it to
+another record.
+
+The initial reference models are `User`, `Department`, `Role`, `AccessGroup`,
+`RiskLevel`, `ProjectType`, `ProbabilityLevel`, `ConsequenceLevel`, `Site`,
+`Asset`, `Process`, `InformationType`, `Supplier`, `ProcessActivity` and
+`Customer`. `User` includes `enabled`; project types, sites, assets and
+processes include `description`; probability and consequence levels include
+`description` and `ordinal`. All include `id` and `name`.
+
+Pass `none=null` or `none=0` to prepend a translated `None` option with an
+`id` of JSON null or numeric zero, respectively. Other values return 422.
+The option contains only `id` and `name`, and is not a database record.
+
+`GET /api/v1/list/User?riskowners=1` returns user options for users assigned
+to an access group with a risk level, including disabled users. The presence
+of `riskowners` selects this variant, regardless of its value. Its `list`
+policy checks `create` on `Risk` instead of granting access to the full user
+list; host policy overrides must preserve that distinction. The normal user
+list still requires its own `list` permission and includes `enabled`. Either
+variant can opt into supported appended attributes with `include`.
+
+The document library, system-administration options, project-type and
+assessment-level options, compliance scope options, and the legacy child-risk
+form use reference lists. Scope writes retain their separate `view` check.
+The legacy `/api/v1/listsources/riskowners` endpoint and the `riskowners`
+property of `/api/v1/systemroles` remain available for existing consumers.
+System-administration custom-property metadata, project risk mappings, the
+compliance requirement catalog and GHG calculation data use their existing
+APIs because they require additional fields or serve other purposes.
+
+In the consumer regression project, verify authentication, 403 and 404,
+default fields, optional `access` and `status` inclusion (including models that
+do not define one or both), invalid `include` and `none` values, empty and
+sorted lists, disabled users, risk-owner membership and create permission,
+policy overrides and row restrictions, module restrictions, and installation
+through Composer. Confirm the old endpoints, existing CRUD callers and write
+authorization remain unchanged.
+
+## MFA administration
+
+`User` exposes the read-only `mfa_status` field: `not_configured` when no
+MFA data is present, `configured` when the secret, recovery codes and
+confirmation are present, and `started` otherwise. It never exposes the
+secret or recovery codes. `POST /api/v1/crud/User/{id}/resetMfa` requires
+`systemadministrator.edit` and user update authorization. It removes the
+MFA configuration and trusted devices atomically and returns the new
+`mfa_status`. It does not terminate existing sessions or revoke API tokens.
+
+`GET /api/v1/crud/User/{id}/mfaSettings` is restricted to the same user's
+authenticated browser session. It returns MFA status, whether a current code
+is needed, enforcement and the user's trusted devices without token hashes.
+With MFA enabled, `POST` supports `begin`, `confirm` and `disable` operations.
+Beginning replacement of an active configuration and disabling it require an
+authenticator or recovery code; attempts are rate limited. A recovery code is
+consumed when replacement begins, even if the user later cancels. Begin returns
+a QR code, recovery codes and an encrypted, ten-minute setup token; confirm
+requires the new authenticator's code. The old configuration remains active
+until confirmation. Confirmation and disabling revoke trusted devices but do
+not end existing sessions or API tokens. Mandatory MFA rejects disable.
+Responses contain `Cache-Control: no-store`; these actions cannot use API
+tokens in place of a browser session.
+
+Fortify's direct disable, secret, QR and recovery-code endpoints are blocked
+for confirmed MFA configurations; forced replacement is blocked too. Use the
+self-service flow instead. Disabling mandatory MFA through Fortify is always
+blocked. Fortify's unconfirmed setup endpoints remain available and its
+confirmation attempts are rate limited. Hosts that override Fortify middleware
+must include the package's `ProtectFortifyMfa` middleware.
+
+`POST /api/v1/crud/User/{id}/updateCommunicationPreferences` updates only the
+authenticated user's status-mail weekdays with a `days` array. The existing
+`sendStatusEmail` action still sends the status mail immediately.
+
 ## Dashboard CRUD actions
 
 `GET /api/v1/crud/User/{id}/dashboard?section=<section>` returns one personal
@@ -268,11 +362,10 @@ configuration.
 ## System administration hydration
 
 There is no separate hydration endpoint. The shared system-administration app
-reads reference data through the existing `/api/v1/crud/{model}` routes:
-`User`, `Department`, `Role`, `AccessGroup`, `RiskLevel` and `CustomProperty`.
-Requests use explicit `fields[_]`, name sorting (ordinal sorting for risk levels
-and custom properties), and no pagination, so option lists are complete.
-Custom properties are filtered by `context` for the package's User class.
+reads `User`, `Department`, `Role`, `AccessGroup` and `RiskLevel` options from
+`/api/v1/list/{model}`. `CustomProperty` metadata still comes from CRUD with
+explicit `fields[_]`, ordinal sorting and a `context` filter for the package's
+User class. Both return complete, unpaginated lists.
 
 `CustomProperty` additionally supports the optional read-only fields
 `translated_name` and `select_options`. Request them explicitly with field
@@ -293,7 +386,7 @@ Configuration, translated UI labels and resources without CRUD support
 remain in the authenticated Blade bootstrap. System settings are loaded from
 the API described below and update the app's shared settings state.
 
-The app rehydrates CRUD references on entry and page-path navigation, and
+The app rehydrates references on entry and page-path navigation, and
 refreshes affected references after successful mutations. Requests bypass the
 browser cache. Failures after a successful write are reported separately and
 can be retried. External reference changes are discovered on navigation or

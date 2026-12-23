@@ -10,10 +10,12 @@ $( window ).on( "beforeunload", function( ) {
 /* Ajax calls */
 $( document ).on( "ajaxStart", function( ) {
    $('#global-ajax-spinner').addClass('show');
+   $('.mainheader').addClass('ajax-blocked');
 });
 
 $( document ).on( "ajaxStop", function( ) {
    $('#global-ajax-spinner').removeClass('show');
+   $('.mainheader').removeClass('ajax-blocked');
 });
 
 $( document ).on( "ajaxError", function( event, response, settings ) {
@@ -792,7 +794,7 @@ window.showRisks = function(modeltype, parentContainer, allowdelete=false)
                      list: false,
                      required: true,
                      listClass: 'd-inline-block col-12 col-md-4',
-                     options: '/api/v1/crud/Department?fields[departments]=id,name&sort=name',
+                     options: '/api/v1/list/Department',
                   },
                   riskowner_id: {
                      title: translateString('Risk owner'),
@@ -800,7 +802,7 @@ window.showRisks = function(modeltype, parentContainer, allowdelete=false)
                      list: false,
                      required: false,
                      listClass: 'd-inline-block col-12 col-md-4',
-                     options: '/api/v1/listsources/riskowners',
+                     options: '/api/v1/list/User?riskowners=1&none=null',
                   },
                   created_at_pretty: {
                      title: translateString('Created'),

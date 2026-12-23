@@ -5,6 +5,7 @@ use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\Auth\PermissionViewCo
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\DataProcessingTableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\DocumentManagementTableController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\LegacyTableController;
+use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\ListController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\ReportCentralController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SwaggerController;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Api\SystemRolesController;
@@ -121,6 +122,11 @@ Route::prefix('v1')->group(function () {
             ->concat($users->map(fn ($user) => ['id' => $user->id, 'name' => $user->name])));
     });
 });
+
+// API v1 reference lists
+Route::get('/v1/list/{model}', ListController::class)
+    ->where('model', '[a-zA-Z]+')
+    ->name('api.v1.list');
 
 // API v1 item routes
 Route::prefix('v1/items')->group(function () {

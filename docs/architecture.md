@@ -111,6 +111,14 @@ including project actions. There is no global superadmin Gate override;
 unrelated host policies, undefined abilities and feature gates do not inherit
 this bypass. Feature gates remain in `AppServiceProvider`.
 
+The reference-list API additionally checks class-based `list`. Policies for
+supported models define it explicitly and normally delegate to `viewAny`.
+The filtered user risk-owner list instead checks permission to create a risk.
+A model must explicitly provide `listModifier` to enable this API and select its
+fields and row restrictions. Per-record `view` is not checked by the endpoint;
+see the [reference-list contract](api.md#reference-lists) before widening
+access or overriding a policy in a host.
+
 Document publisher visibility and approver selection check
 `hasAnyPermission(['documentpublisher.edit'])` directly. The former
 `publishdocument` gate is removed; host consumers using it must use the direct
@@ -403,9 +411,9 @@ Each page's authenticated Laravel view retains its page-level authorization
 and uses `../resources/views/systemadmin.blade.php` to supply the same minimal
 bootstrap: CSRF token, URLs, configuration, translated labels and only those
 resources that have no CRUD model (permission options, external groups,
-notification definitions and system settings). The root loader reads User,
-Department, Role, AccessGroup, RiskLevel and CustomProperty references from
-the existing `/api/v1/crud` routes on entry and page-path navigation; it no
+notification definitions and system settings). On entry and page-path navigation,
+the root loader reads User, Department, Role, AccessGroup and RiskLevel options
+from `/api/v1/list`, and CustomProperty metadata from `/api/v1/crud`; it no
 longer fetches page HTML. The shared hydration provider owns these references
 and initialization values. Static table configuration belongs to each JSX
 page; table rows still use the CRUD API. All authorization stays on the server;
@@ -832,6 +840,36 @@ empty labels and subprocess planes. Exported BPMN should also import without
 warnings in bpmn.io.
 
 ## Password authentication
+
+The user preferences app provides Notifications and Authentication tabs.
+Notifications retains status-mail weekday settings, send-now and notification
+channel CRUD. Authentication shows the user's trusted devices and supports
+setup, replacement and, when MFA is not mandatory, removal. Replacement or
+removal of an active configuration requires an authenticator or recovery code.
+The existing setup remains active until the new code is confirmed. Saving the
+new configuration removes trusted devices; recovery codes must be saved before
+leaving the completion screen. Fortify's first-time enrollment screen reuses
+the setup component. API operations and direct Fortify route restrictions are
+described in [MFA administration](api.md#mfa-administration). Password-login
+MFA challenges use the configured `two-factor` rate limiter.
+
+System administrators can see each user's MFA status and reset it from the
+user list, including when local user management is disabled. Reset removes the
+authenticator configuration, recovery codes and trusted devices, but does not
+terminate existing sessions. With mandatory MFA, a password user without a
+confirmed configuration signs in to the enrollment screen rather than receiving
+an impossible code challenge.
+
+In the consumer regression project, cover all three MFA states including partial
+data, sparse user-list fields without secret disclosure, administrator and
+non-administrator reset authorization, POST-only access, confirmation and list
+refresh, invalidated trusted devices, mandatory password and SSO re-enrollment,
+and behavior with local user management disabled. Also cover optional and
+mandatory self-service setup, replacement, cancellation, recovery-code
+consumption, incorrect and rate-limited codes, expired and replayed setup
+tokens, concurrent resets, direct Fortify routes, own-user authorization,
+trusted-device privacy and weekday/channel CRUD. Verify existing sessions and
+API tokens are unaffected and test package consumption through Composer and npm.
 
 Each successful password verification runs once per login request and records
 one verification log entry, whether MFA is disabled, an MFA
