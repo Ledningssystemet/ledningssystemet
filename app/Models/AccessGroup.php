@@ -18,6 +18,11 @@ class AccessGroup extends SpatieRole
 
    public const SHARED_GUARD = 'web';
 
+   public function listModifier(Builder $query): Builder
+   {
+       return $query->select('id', 'name')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false)
    {
       if ($plural) {

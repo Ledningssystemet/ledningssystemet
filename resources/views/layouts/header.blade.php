@@ -64,6 +64,7 @@
    <div class="subheader">
       <div data-ui-slot="header.subheader"></div>
    </div>
+   <request-progress></request-progress>
 </header>
 @if(auth()->user()->can('superadmin.edit') && !session()->has('impersonator_id'))
 @php

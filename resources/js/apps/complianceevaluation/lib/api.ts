@@ -34,6 +34,9 @@ const CACHEABLE_CONTEXT_MODELS = new Set<keyof typeof LIST_FIELDS>([
   "ProcessActivity",
   "Customer",
 ]);
+const REFERENCE_MODELS = new Set<keyof typeof LIST_FIELDS>([
+  "Site", "Asset", "Process", "Department", "InformationType", "Supplier", "ProcessActivity", "Customer",
+]);
 const contextListCache = new Map<string, Promise<ApiRecord[]>>();
 
 export interface ComplianceEvaluationData {
@@ -121,6 +124,18 @@ async function fetchList(
   signal?: AbortSignal,
   fields: string = LIST_FIELDS[model],
 ): Promise<ApiRecord[]> {
+  if (REFERENCE_MODELS.has(model) && fields === LIST_FIELDS[model]
+      && Object.keys(params).every(key => key === "sort" && params[key] === "name")) {
+    const response = await axios.get(`/api/v1/list/${model}`, {
+      headers: { Accept: "application/json" },
+      signal,
+    });
+    if (!Array.isArray(response.data)) {
+      throw new Error(t("The API response did not contain a list of records."));
+    }
+    return response.data as ApiRecord[];
+  }
+
   const result: ApiRecord[] = [];
   let page = 1;
   let lastPage = 1;

@@ -36,6 +36,18 @@ class User extends Authenticatable
 
    protected string $guard_name = 'web';
    
+   public function listModifier(Builder $query): Builder
+   {
+      if (request()->has('riskowners')) {
+         return $query->whereHas('int_access_groups', function (Builder $groups) {
+            $groups->whereNotNull('risk_level_id');
+         })->select('id', 'name')->orderBy('name')->orderBy('id');
+      }
+
+      $query->getModel()->mergeCasts(['enabled' => 'boolean']);
+      return $query->select('id', 'name', 'enabled')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Users"); } else { return __("User"); }}
 
 
@@ -92,6 +104,7 @@ class User extends Authenticatable
       'supplierscount',
       'access_groups',
       'status_email_days',
+      'mfa_status',
    ];
 
    public function getAuthorizationFields(): array
@@ -125,7 +138,19 @@ class User extends Authenticatable
          'supplierscount' => [],
          'access_groups' => [],
          'status_email_days' => ['email_notification_settings'],
+         'mfa_status' => ['two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'],
       ];
+   }
+
+   public function getMfaStatusAttribute(): string
+   {
+      if (!empty($this->two_factor_secret) && !empty($this->two_factor_recovery_codes) && !empty($this->two_factor_confirmed_at))
+         return 'configured';
+
+      if (!empty($this->two_factor_secret) || !empty($this->two_factor_recovery_codes) || !empty($this->two_factor_confirmed_at))
+         return 'started';
+
+      return 'not_configured';
    }
 
    public function getAccessAttribute($user = null)
@@ -342,6 +367,7 @@ class User extends Authenticatable
       'access_groups',
       'email_notification_settings',
       'status_email_days',
+      'mfa_status',
    ];
 
    
@@ -403,6 +429,9 @@ class User extends Authenticatable
       'issuetoken',
       'reassign',
       'resetpasssword',
+      'resetMfa',
+      'mfaSettings',
+      'updateCommunicationPreferences',
       'sendStatusEmail',
       'dashboard',
    ];
@@ -692,6 +721,22 @@ class User extends Authenticatable
       return $this->getUserCommunicationPreferences();
    }  
 
+   public function updateCommunicationPreferences()
+   {
+      abort_unless(request()->isMethod('POST'), 405);
+      abort_unless((int) request()->user()?->id === (int) $this->id, 403);
+      $input = request()->validate(['days' => 'present|array', 'days.*' => 'string|in:'.implode(',', self::STATUS_EMAIL_DAYS)]);
+      $this->status_email_days = $input['days'];
+      $this->save();
+
+      return response()->json(['days' => $this->status_email_days])->header('Cache-Control', 'no-store');
+   }
+
+   public function mfaSettings()
+   {
+      return app(\Ledningssystemet\Ledningssystemet\Support\MfaSettings::class)->handle($this, request());
+   }
+
 
    /**
     * Issue a new API token
@@ -899,6 +944,22 @@ class User extends Authenticatable
       }
 
       return "";
+   }
+
+   public function resetMfa()
+   {
+      abort_unless(request()->isMethod('POST'), 405);
+      abort_unless(request()->user()?->hasAnyPermission(['systemadministrator.edit']), 403);
+      \Illuminate\Support\Facades\Gate::authorize('update', $this);
+
+      DB::transaction(function () {
+         app(\Laravel\Fortify\Actions\DisableTwoFactorAuthentication::class)($this);
+         $this->trustedDevices()->delete();
+      });
+
+      Log::info('MFA configuration reset', ['actor_id' => request()->user()->getKey(), 'user_id' => $this->getKey()]);
+
+      return response()->json(['mfa_status' => $this->mfa_status])->header('Cache-Control', 'no-store');
    }
 
    /**

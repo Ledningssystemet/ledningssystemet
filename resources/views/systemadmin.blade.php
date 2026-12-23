@@ -20,6 +20,7 @@ $bootstrap = [
     'csrfToken' => csrf_token(),
     'urls' => [
        'crud' => '/api/v1/crud',
+       'list' => '/api/v1/list',
        'settings' => '/api/v1/settings',
        'swagger' => '/api/v1/swagger',
    ],

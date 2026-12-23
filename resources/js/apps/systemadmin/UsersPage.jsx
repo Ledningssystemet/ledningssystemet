@@ -170,7 +170,7 @@ export function Component() {
             })),
         ];
         const tableColumns = [
-            'name', 'title', 'enabled', 'email', 'last_login_at',
+            'name', 'title', 'enabled', 'email', 'last_login_at', 'mfa_status',
             ...(staff ? ['manager_user_id'] : []),
             'departments',
             ...(staff ? ['org_roles', 'direct_reports'] : []),
@@ -184,6 +184,13 @@ export function Component() {
             { key: 'enabled', label: label('Enabled'), type: 'select', form: 'both', required: true, options: [{ value: '0', label: label('No') }, { value: '1', label: label('Yes') }], sortable: true, tab: label('User') },
             { key: 'email', label: label('E-mail address'), form: 'both', required: true, sortable: true, tab: label('User') },
             { key: 'last_login_at', label: label('Last login'), type: 'datetime', form: 'none', sortable: true, tab: label('User') },
+            { key: 'mfa_status', label: label('MFA status'), form: 'none', sortable: false, tab: label('User'),
+                options: [
+                    { value: 'not_configured', label: label('Not configured') },
+                    { value: 'started', label: label('Setup started') },
+                    { value: 'configured', label: label('Configured') },
+                ],
+            },
             { key: 'status_email_days', label: label('Status overview days'), type: 'select', multiple: true, form: 'both', options: statusEmailDayOptions, help: label('These settings adjust how often you want to get status overviews from the system'), sortable: false, tab: label('User') },
             ...(staff ? [{ key: 'manager_user_id', label: label('Manager'), type: 'select', form: 'both', options: props.userOptions, sortable: false, tab: label('Organization') }] : []),
             { key: 'departments', label: label('Departments'), type: 'select', multiple: true, form: props.graphDepartmentsAssignUsers ? 'none' : 'both', options: props.departmentOptions, sortable: false, tab: label('Organization') },
@@ -221,7 +228,7 @@ export function Component() {
             permissions: { create: props.localUserManagement, update: props.localUserManagement },
             columns,
             tableColumns,
-            defaultTableColumns: tableColumns.filter(key => ['name', 'title', 'email', 'manager_user_id'].includes(key)),
+            defaultTableColumns: tableColumns.filter(key => ['name', 'title', 'email', 'manager_user_id', 'mfa_status'].includes(key)),
             detailSections: [],
             filters,
             newItemDefaults: { enabled: 1, departments: [], org_roles: [], access_groups: [], status_email_days: ['monday'] },
@@ -252,6 +259,14 @@ export function Component() {
                 { label: t('Notification channels'), onClick: user => openNotificationChannels(user, props) },
                 { label: t('Re-assign objects'), onClick: user => openReassignment(user, props.userOptions, props.supplierEnabled, props.onChanged), visible: hasLinkedObjects },
             ] : []),
+            {
+                label: t('Reset MFA'),
+                onClick: user => window.confirmDialog(t('Reset MFA'), t('Reset MFA for this user? Their authenticator setup, recovery codes and trusted devices will be removed.'), () => {
+                    window.ajaxPost(`${data.urls.crud}/User/${encodeURIComponent(user.id)}/resetMfa`, {}, () => {
+                        controllerRef.current?.reload();
+                    });
+                }),
+            },
             {
                 label: t('Send password reset link'),
                 onClick: user => window.confirmDialog(t('Send password reset link'), t('Are you sure?'), () => {

@@ -23,6 +23,11 @@ use Illuminate\Support\Facades\DB;
 class RiskLevel extends Model
 {
       
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name')->orderBy('ordinal')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Risk levels"); } else { return __("Risk level"); }}
 
    /* Retrieve status for the entire collection of objects */

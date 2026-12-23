@@ -24,6 +24,11 @@ use Illuminate\Support\Facades\DB;
 class ProjectType extends Model
 {
    
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name', 'description')->orderBy('name')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Project types"); } else { return __("Project type"); }}
 
    /* Retrieve status for the entire collection of objects */

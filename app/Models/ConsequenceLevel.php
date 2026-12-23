@@ -22,6 +22,11 @@ use Illuminate\Support\Facades\DB;
 class ConsequenceLevel extends Model
 {
       
+   public function listModifier(Builder $query): Builder
+   {
+      return $query->select('id', 'name', 'description', 'ordinal')->orderBy('ordinal')->orderBy('id');
+   }
+
    public static function getPrettyName($plural = false){ if($plural) { return __("Consequence levels"); } else { return __("Consequence level"); }}
 
    /* Retrieve status for the entire collection of objects */

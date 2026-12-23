@@ -188,8 +188,8 @@ export async function configuration(
     signal?: AbortSignal,
 ): Promise<Configuration> {
     const [probabilities, consequences, riskLevels] = await Promise.all([
-        collection<Option & { ordinal: number }>('ProbabilityLevel', { 'fields[probability_levels]': 'id,name,description,ordinal', sort: '-ordinal' }, signal),
-        collection<Option & { ordinal: number }>('ConsequenceLevel', { 'fields[consequence_levels]': 'id,name,description,ordinal', sort: 'ordinal' }, signal),
+        referenceList<Option & { ordinal: number }>('ProbabilityLevel', signal),
+        referenceList<Option & { ordinal: number }>('ConsequenceLevel', signal),
         collection<RiskLevelOption>('RiskLevel', { 'fields[risk_levels]': 'id,name,color,ordinal,risk_mappings' }, signal),
     ]);
     const riskLevelAccessGroups = new Set(bootstrap.accessGroups.filter(group => group.risk_level_id !== null).map(group => group.id));
@@ -213,7 +213,13 @@ export async function configuration(
 }
 
 export function projectTypes(signal?: AbortSignal): Promise<Option[]> {
-    return collection<Option>('ProjectType', { 'fields[project_types]': 'id,name,description', sort: 'name' }, signal);
+    return referenceList<Option>('ProjectType', signal);
+}
+
+async function referenceList<T>(model: string, signal?: AbortSignal): Promise<T[]> {
+    const { data } = await axios.get(`/api/v1/list/${model}`, { signal });
+    if (!Array.isArray(data)) throw new Error(t('Unexpected API response'));
+    return data;
 }
 
 export async function collection<T>(model: string, params: Record<string, string | number> = {}, signal?: AbortSignal): Promise<T[]> {

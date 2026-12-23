@@ -8,6 +8,11 @@ use Ledningssystemet\Ledningssystemet\Support\Modules;
 
 class SupplierPolicy extends ModelPolicy
 {
+    public function list(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function viewAny(User $user): bool
     {
         return Modules::active('supplier') && $user->hasAnyPermission(['suppliers.read', 'suppliers.edit']);

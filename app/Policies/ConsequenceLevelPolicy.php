@@ -7,6 +7,11 @@ use Ledningssystemet\Ledningssystemet\Models\User;
 
 class ConsequenceLevelPolicy extends ModelPolicy
 {
+    public function list(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function viewAny(User $user): bool
     {
        return true;
