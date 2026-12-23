@@ -29,7 +29,7 @@ class RedirectIfTwoFactorAuthenticatable extends BaseRedirectIfTwoFactorAuthenti
 
         $user = $this->validateCredentials($request);
 
-       if(config('ledningssystemet.mfa_enforced') || $this->userHasTwoFactorEnabled($user)) {
+       if($this->userHasTwoFactorEnabled($user)) {
           if ($this->hasTrustedDeviceCookie($request, $user)) {
              return $next($request);
           }

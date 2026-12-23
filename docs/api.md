@@ -88,6 +88,41 @@ policy overrides and row restrictions, module restrictions, and installation
 through Composer. Confirm the old endpoints, existing CRUD callers and write
 authorization remain unchanged.
 
+## MFA administration
+
+`User` exposes the read-only `mfa_status` field: `not_configured` when no
+MFA data is present, `configured` when the secret, recovery codes and
+confirmation are present, and `started` otherwise. It never exposes the
+secret or recovery codes. `POST /api/v1/crud/User/{id}/resetMfa` requires
+`systemadministrator.edit` and user update authorization. It removes the
+MFA configuration and trusted devices atomically and returns the new
+`mfa_status`. It does not terminate existing sessions or revoke API tokens.
+
+`GET /api/v1/crud/User/{id}/mfaSettings` is restricted to the same user's
+authenticated browser session. It returns MFA status, whether a current code
+is needed, enforcement and the user's trusted devices without token hashes.
+With MFA enabled, `POST` supports `begin`, `confirm` and `disable` operations.
+Beginning replacement of an active configuration and disabling it require an
+authenticator or recovery code; attempts are rate limited. A recovery code is
+consumed when replacement begins, even if the user later cancels. Begin returns
+a QR code, recovery codes and an encrypted, ten-minute setup token; confirm
+requires the new authenticator's code. The old configuration remains active
+until confirmation. Confirmation and disabling revoke trusted devices but do
+not end existing sessions or API tokens. Mandatory MFA rejects disable.
+Responses contain `Cache-Control: no-store`; these actions cannot use API
+tokens in place of a browser session.
+
+Fortify's direct disable, secret, QR and recovery-code endpoints are blocked
+for confirmed MFA configurations; forced replacement is blocked too. Use the
+self-service flow instead. Disabling mandatory MFA through Fortify is always
+blocked. Fortify's unconfirmed setup endpoints remain available and its
+confirmation attempts are rate limited. Hosts that override Fortify middleware
+must include the package's `ProtectFortifyMfa` middleware.
+
+`POST /api/v1/crud/User/{id}/updateCommunicationPreferences` updates only the
+authenticated user's status-mail weekdays with a `days` array. The existing
+`sendStatusEmail` action still sends the status mail immediately.
+
 ## Dashboard CRUD actions
 
 `GET /api/v1/crud/User/{id}/dashboard?section=<section>` returns one personal

@@ -14,6 +14,9 @@ const Projects = lazy(() =>
 const UserDashboard = lazy(() =>
     import('../../apps/user-dashboard/index.tsx').then(module => ({ default: module.UserDashboard }))
 );
+const UserPreferences = lazy(() =>
+    import('../../apps/user-preferences/index.jsx').then(module => ({ default: module.UserPreferences }))
+);
 const ProjectMentions = lazy(() =>
     import('../../apps/projects/ProjectMentions.tsx').then(module => ({ default: module.ProjectMentions }))
 );
@@ -33,6 +36,7 @@ const registry = {
     'auth-app': AuthApp,
     'projects-module': Projects,
     'user-dashboard': UserDashboard,
+    'user-preferences': UserPreferences,
     'project-mentions': ProjectMentions,
     'table-module': TableModule,
     'system-settings-form': SystemSettingsForm,

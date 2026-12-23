@@ -172,6 +172,10 @@
    margin-top: 0.75rem !important;
    margin-bottom: 0.75rem !important;
 }
+.my-4{
+   margin-top: 1rem !important;
+   margin-bottom: 1rem !important;
+}
 .my-5{
    margin-top: 1.25rem !important;
    margin-bottom: 1.25rem !important;
@@ -217,9 +221,6 @@
 }
 .mr-2{
    margin-right: 0.5rem !important;
-}
-.ms-1{
-   margin-inline-start: 0.25rem !important;
 }
 .ms-2{
    margin-inline-start: 0.5rem !important;
@@ -472,9 +473,6 @@
 }
 .flex-none{
    flex: none !important;
-}
-.flex-shrink-0{
-   flex-shrink: 0 !important;
 }
 .shrink-0{
    flex-shrink: 0 !important;
@@ -817,9 +815,6 @@
 }
 .bg-card{
    background-color: hsl(var(--card)) !important;
-}
-.bg-card\/60{
-   background-color: hsl(var(--card) / 0.6) !important;
 }
 .bg-current{
    background-color: currentColor !important;

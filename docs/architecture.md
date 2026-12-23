@@ -841,6 +841,36 @@ warnings in bpmn.io.
 
 ## Password authentication
 
+The user preferences app provides Notifications and Authentication tabs.
+Notifications retains status-mail weekday settings, send-now and notification
+channel CRUD. Authentication shows the user's trusted devices and supports
+setup, replacement and, when MFA is not mandatory, removal. Replacement or
+removal of an active configuration requires an authenticator or recovery code.
+The existing setup remains active until the new code is confirmed. Saving the
+new configuration removes trusted devices; recovery codes must be saved before
+leaving the completion screen. Fortify's first-time enrollment screen reuses
+the setup component. API operations and direct Fortify route restrictions are
+described in [MFA administration](api.md#mfa-administration). Password-login
+MFA challenges use the configured `two-factor` rate limiter.
+
+System administrators can see each user's MFA status and reset it from the
+user list, including when local user management is disabled. Reset removes the
+authenticator configuration, recovery codes and trusted devices, but does not
+terminate existing sessions. With mandatory MFA, a password user without a
+confirmed configuration signs in to the enrollment screen rather than receiving
+an impossible code challenge.
+
+In the consumer regression project, cover all three MFA states including partial
+data, sparse user-list fields without secret disclosure, administrator and
+non-administrator reset authorization, POST-only access, confirmation and list
+refresh, invalidated trusted devices, mandatory password and SSO re-enrollment,
+and behavior with local user management disabled. Also cover optional and
+mandatory self-service setup, replacement, cancellation, recovery-code
+consumption, incorrect and rate-limited codes, expired and replayed setup
+tokens, concurrent resets, direct Fortify routes, own-user authorization,
+trusted-device privacy and weekday/channel CRUD. Verify existing sessions and
+API tokens are unaffected and test package consumption through Composer and npm.
+
 Each successful password verification runs once per login request and records
 one verification log entry, whether MFA is disabled, an MFA
 challenge is required, or a trusted device bypasses the challenge. A successful

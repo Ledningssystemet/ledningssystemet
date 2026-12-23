@@ -342,6 +342,14 @@ migration does not apply its new columns automatically.
 Authentication uses its own Tailwind class definitions rather than importing
 table styles. Also check password and SSO login, password reset, two-factor
 authentication and MFA enrollment, including checkbox and disabled states.
+For user preferences, also test weekday changes (including no selected days),
+send-now and notification-channel CRUD; optional and mandatory MFA setup,
+replacement and removal; old-code and recovery-code verification; cancellation,
+expiry, rate limits and trusted-device visibility. Test direct Fortify routes
+as well as Composer/npm host applications. The MFA storage migration adds
+missing columns/table without replacing existing objects; its rollback does
+not remove them, because they may predate the migration. Test it only against
+an isolated database.
 
 The standalone application's broadcast authorization route requires an
 authenticated, enabled user who meets the configured MFA requirements.
