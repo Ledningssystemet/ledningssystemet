@@ -2,11 +2,21 @@
 
 namespace Ledningssystemet\Ledningssystemet\Policies;
 
+use Illuminate\Database\Eloquent\Model;
 use Ledningssystemet\Ledningssystemet\Models\ProcessActivity;
 use Ledningssystemet\Ledningssystemet\Models\User;
 
 class ProcessActivityPolicy extends ModelPolicy
 {
+    public function before(User $user, string $ability, Model|string $model): ?bool
+    {
+        if ($ability === 'create') {
+            return false;
+        }
+
+        return parent::before($user, $ability, $model);
+    }
+
     public function list(User $user): bool
     {
         return $this->viewAny($user);
@@ -24,7 +34,7 @@ class ProcessActivityPolicy extends ModelPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyPermission(['processes.edit']);
+        return false;
     }
 
     public function update(User $user, ProcessActivity $model): bool
