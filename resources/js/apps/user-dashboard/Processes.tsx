@@ -93,7 +93,6 @@ function Chart({ chart, processes, showDetails, onSelect }: {
 
     return <>
         {!chart.xml && <p role="status">{t('This process has no published process chart.')}</p>}
-        {loading && <p role="status">{t('Loading...')}</p>}
         {error && <div role="alert" className="alert alert-danger">
             {error} <Btn variant="outline" onClick={() => setAttempt(value => value + 1)}>{t('Retry')}</Btn>
         </div>}
@@ -125,7 +124,7 @@ export function Processes({ processes, initialChart, onChartChange }: {
     const [attempt, setAttempt] = useState(0);
     const [expanded, setExpanded] = useState(false);
     const [showDetails, setShowDetails] = useState(() => localStorage.getItem('user-dashboard-process-details') === 'true');
-    const selected = processes.find(process => process.id === selectedId);
+    const displayed = processes.find(process => process.id === chart.id);
     const start = startProcess(processes);
     const loading = selectedId !== chart.id;
 
@@ -178,15 +177,16 @@ export function Processes({ processes, initialChart, onChartChange }: {
                         }} />
                         <span className="form-check-label">{t('Show details')}</span>
                     </label>
-                    {selected?.canEdit && <a className="ls-button ls-button-outline" href={`/inventory/processedit/${selectedId}`}>{t('Edit process chart')}</a>}
+                    {displayed?.canEdit && <a className="ls-button ls-button-outline" href={`/inventory/processedit/${chart.id}`}>{t('Edit process chart')}</a>}
                 </div>
             </div>
         </Card>
-        {error ? <Card><div role="alert" className="alert alert-danger mb-0">
-            {error} <Btn variant="outline" onClick={() => setAttempt(value => value + 1)}>{t('Retry')}</Btn>
-        </div></Card> : loading ? <Card><p className="mb-0" role="status">{t('Loading...')}</p></Card> : <Card className="dashboard-process-content">
+        <Card className="dashboard-process-content">
+            {error && <div role="alert" className="alert alert-danger">
+                {error} <Btn variant="outline" onClick={() => setAttempt(value => value + 1)}>{t('Retry')}</Btn>
+            </div>}
             <div className="dashboard-process-chart-heading">
-                <h3>{selected?.name}</h3>
+                <h3>{displayed?.name}</h3>
             </div>
             {chart.description && <div className="dashboard-process-description">
                 <ExpandableDescription text={chart.description} />
@@ -200,6 +200,6 @@ export function Processes({ processes, initialChart, onChartChange }: {
                 <h3 className="ls-section-title">{t('Links')}</h3>
                 {chart.links.map(link => <div key={link.id}><a href={safeHref(link.url)} target={link.blank ? '_blank' : undefined} rel={link.blank ? 'noopener noreferrer' : undefined} title={link.description ?? undefined}>{link.name}</a></div>)}
             </section>}
-        </Card>}
+        </Card>
     </div>;
 }
