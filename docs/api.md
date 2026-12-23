@@ -40,13 +40,17 @@ variant described below.
 
 Each supported model's `listModifier(Builder $query): Builder` selects the
 columns, applies any necessary row restrictions, and sets ordering. Only the
-selected attributes are serialized; appended attributes and relations are
-excluded. The endpoint does not accept client-controlled field selection or
-pagination. It does not check `view` on individual records: model
-authors and host applications overriding policies or modifiers must ensure
-the list query restricts rows appropriately for everyone granted `list`.
-List access does not authorize creating, updating, deleting or viewing a full
-record, or attaching it to another record.
+selected attributes are serialized by default; appended attributes and
+relations are excluded. Pass `include=access`, `include=status`, or
+`include=access,status` to opt into either or both appended attributes. An
+attribute is returned only when the model defines it; other `include` values
+return 422. This does not change the default response. The endpoint does not
+accept client-controlled database field selection or pagination. It does not
+check `view` on individual records: model authors and host applications
+overriding policies or modifiers must ensure the list query restricts rows
+appropriately for everyone granted `list`. List access does not authorize
+creating, updating, deleting or viewing a full record, or attaching it to
+another record.
 
 The initial reference models are `User`, `Department`, `Role`, `AccessGroup`,
 `RiskLevel`, `ProjectType`, `ProbabilityLevel`, `ConsequenceLevel`, `Site`,
@@ -59,12 +63,13 @@ Pass `none=null` or `none=0` to prepend a translated `None` option with an
 `id` of JSON null or numeric zero, respectively. Other values return 422.
 The option contains only `id` and `name`, and is not a database record.
 
-`GET /api/v1/list/User?riskowners=1` returns `{id, name}` for users assigned
+`GET /api/v1/list/User?riskowners=1` returns user options for users assigned
 to an access group with a risk level, including disabled users. The presence
 of `riskowners` selects this variant, regardless of its value. Its `list`
 policy checks `create` on `Risk` instead of granting access to the full user
 list; host policy overrides must preserve that distinction. The normal user
-list still requires its own `list` permission and includes `enabled`.
+list still requires its own `list` permission and includes `enabled`. Either
+variant can opt into supported appended attributes with `include`.
 
 The document library, system-administration options, project-type and
 assessment-level options, compliance scope options, and the legacy child-risk
@@ -76,11 +81,12 @@ compliance requirement catalog and GHG calculation data use their existing
 APIs because they require additional fields or serve other purposes.
 
 In the consumer regression project, verify authentication, 403 and 404,
-selected fields, empty and sorted lists, disabled users, `none` values and
-invalid input, risk-owner membership and create permission, policy overrides
-and row restrictions, module restrictions, and installation through Composer.
-Confirm the old endpoints, existing CRUD callers and write authorization remain
-unchanged.
+default fields, optional `access` and `status` inclusion (including models that
+do not define one or both), invalid `include` and `none` values, empty and
+sorted lists, disabled users, risk-owner membership and create permission,
+policy overrides and row restrictions, module restrictions, and installation
+through Composer. Confirm the old endpoints, existing CRUD callers and write
+authorization remain unchanged.
 
 ## Dashboard CRUD actions
 

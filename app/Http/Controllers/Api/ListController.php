@@ -4,6 +4,7 @@ namespace Ledningssystemet\Ledningssystemet\Http\Controllers\Api;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Ledningssystemet\Ledningssystemet\Http\Controllers\Controller;
 
 class ListController extends Controller
@@ -17,11 +18,33 @@ class ListController extends Controller
         abort_unless(method_exists($instance, 'listModifier') && (new \ReflectionMethod($instance, 'listModifier'))->isPublic(), 404);
         Gate::authorize('list', $class);
 
-        $validated = request()->validate(['none' => 'sometimes|required|in:null,0']);
+        $validated = request()->validate([
+            'none' => 'sometimes|required|in:null,0',
+            'include' => 'sometimes|required|string',
+        ]);
+        $includedAttributes = Validator::make(
+            ['include' => isset($validated['include']) ? explode(',', $validated['include']) : []],
+            [
+                'include' => 'array',
+                'include.*' => 'required|string|in:access,status',
+            ]
+        )->validate()['include'];
+        $includedAttributes = array_unique($includedAttributes);
+
         $items = $instance->listModifier($class::query())->get();
-        $items->each(function (Model $item) {
-            $item->setVisible(array_keys($item->getAttributes()));
-            $item->setAppends([]);
+        $items->each(function (Model $item) use ($includedAttributes) {
+            $visible = array_keys($item->getAttributes());
+            $appends = [];
+
+            foreach ($includedAttributes as $attribute) {
+                if ($item->hasAttribute($attribute)) {
+                    $visible[] = $attribute;
+                    $appends[] = $attribute;
+                }
+            }
+
+            $item->setVisible($visible);
+            $item->setAppends($appends);
             $item->setRelations([]);
         });
 
