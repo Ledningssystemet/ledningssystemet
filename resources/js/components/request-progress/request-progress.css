@@ -1,0 +1,40 @@
+.ls-request-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.ls-request-progress-track {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    background: #e4eaec;
+}
+
+.ls-request-progress-value {
+    height: 100%;
+    background: #0c6f79;
+    transition: width .25s ease;
+}
+
+.ls-request-progress-waiting::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 25%;
+    background: #0c6f79;
+    content: '';
+    animation: ls-request-progress-wait 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes ls-request-progress-wait {
+    from { transform: translateX(0); }
+    to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ls-request-progress-value { transition: none; }
+    .ls-request-progress-waiting::after { animation: none; }
+}

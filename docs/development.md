@@ -35,10 +35,10 @@ also cover empty summaries, one separate request per section, concurrent
 section requests (including slow and failed requests), early availability of
 completed tabs, retries limited to failed sections, users with only objectives,
 only department metrics, only company-wide metrics with `processmetrics.read`,
-no metric permission, and owned versus other/replaced risks. Verify the top
-progress indicator advances
-as sections load, failures appear in a popup with retry, and aborted AJAX requests
-are ignored, including when leaving or reloading the page. Check that the first
+no metric permission, and owned versus other/replaced risks. Verify the header
+request indicator advances as requests finish, failures appear in a popup with
+retry, and aborted AJAX requests are ignored, including when leaving or
+reloading the page. Check that the first
 available tab is selected without overriding the user's selection when the
 process chart finishes loading. Check metric chart cards against the main
 dashboard layout, including quantitative reports, latest
@@ -59,6 +59,20 @@ processes. Verify own-user-only
 access to the dashboard action, process module/record policies, GET-only actions,
 and the home view with the app entry imported from the npm package in the
 Composer consumer.
+The shared `components/request-progress` indicator tracks browser `fetch` and
+XMLHttpRequest calls started after the package app entry is loaded, including
+Axios and jQuery. GET, HEAD and OPTIONS show “Reading”; other methods show
+“Saving”, which describes the HTTP method rather than a successful save.
+Concurrent writes take precedence over reads. Progress counts completed
+requests in the current group, not bytes or requests that have not yet started;
+fetch completes for this purpose when its response is available. Requests made
+outside these browser APIs, or before the tracker is installed, are not tracked.
+The existing jQuery spinner and blocking overlay remain in place.
+In the separate consumer regression project, check concurrent reads and writes,
+additional requests started while others are pending, failures, cancellation,
+rapid sequential requests, mobile layout, reduced motion and keyboard/screen
+reader status. Verify Axios, fetch, jQuery and the npm package entry, including
+the header indicator while the blocking overlay is visible.
 For the reusable `components/todo-list` npm entry, verify standalone styles,
 category quantities, filtering with mouse and keyboard, long titles, missing
 links, empty data and replacement of a selected category. Cover yesterday,

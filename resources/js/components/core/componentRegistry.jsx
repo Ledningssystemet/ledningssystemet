@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import { RequestProgress } from '../request-progress/index.jsx';
 
 const GhgCalculator = lazy(() =>
     import('../../apps/ghgcalculator/index.jsx').then(module => ({ default: module.GhgCalculator }))
@@ -37,6 +38,7 @@ const registry = {
     'system-settings-form': SystemSettingsForm,
     'app-router': AppRouter,
     'graph-chart': GraphChart,
+    'request-progress': RequestProgress,
 };
 
 /**

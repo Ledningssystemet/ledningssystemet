@@ -10,10 +10,12 @@ $( window ).on( "beforeunload", function( ) {
 /* Ajax calls */
 $( document ).on( "ajaxStart", function( ) {
    $('#global-ajax-spinner').addClass('show');
+   $('.mainheader').addClass('ajax-blocked');
 });
 
 $( document ).on( "ajaxStop", function( ) {
    $('#global-ajax-spinner').removeClass('show');
+   $('.mainheader').removeClass('ajax-blocked');
 });
 
 $( document ).on( "ajaxError", function( event, response, settings ) {

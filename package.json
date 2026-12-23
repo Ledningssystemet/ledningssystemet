@@ -12,6 +12,7 @@
         "./components/errorpage": "./resources/js/components/errorpage/index.jsx",
         "./components/tabs": "./resources/js/components/tabs/index.tsx",
         "./components/todo-list": "./resources/js/components/todo-list/index.tsx",
+        "./components/request-progress": "./resources/js/components/request-progress/index.jsx",
         "./components/*": "./resources/js/components/*"
     },
     "scripts": {

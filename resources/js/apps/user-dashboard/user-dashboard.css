@@ -143,30 +143,6 @@
     margin-top: 20px !important;
 }
 
-.dashboard-load-progress {
-    margin-bottom: 14px;
-}
-
-.dashboard-loading {
-    margin: 0 0 8px;
-    color: #536b79;
-    font-size: 13px;
-}
-
-.dashboard-load-progress-track {
-    height: 6px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: #e4eaec;
-}
-
-.dashboard-load-progress-value {
-    height: 100%;
-    border-radius: inherit;
-    background: #0c6f79;
-    transition: width .25s ease;
-}
-
 .dashboard-todo-layout {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
