@@ -18,6 +18,29 @@ permission for the meeting and includes its agenda notes and linked activities.
 Deleting a meeting requires project write access; completed meetings can be
 deleted, but meetings in archived projects cannot.
 
+## Supplier category assessments
+
+Both `POST /api/v1/{items|crud}/Supplier` and
+`PATCH /api/v1/{items|crud}/Supplier/{id}` accept
+`supplier_category_assessments` as a JSON object keyed by existing positive
+category IDs, for example `{"3":true,"4":0}`. Accepted true values are
+`true`, `1`, `"1"`, `"true"` and `"yes"`; false values are `false`, `0`,
+`"0"`, `"false"` and `"no"`. Values are case-sensitive. An explicit `null`
+resets that category to undecided. Omitted categories and their metadata are
+preserved; an empty object makes no changes. On creation, defaults apply only
+to categories not explicitly supplied.
+
+Arrays, scalars, unknown category IDs and other values return 422 without
+saving the supplier or any assessments. Form-encoded category mappings are
+also supported; the browser's empty form value is converted to `null`.
+Normal supplier create and update permissions apply.
+
+In the consumer regression project, exercise both routes and creation with
+defaults, all accepted values, partial changes, null, empty objects, JSON
+arrays (including empty and object-containing arrays), invalid IDs and values,
+and atomic rejection alongside other supplier fields. Verify browser form
+submissions, authorization and Composer installation.
+
 ## Model policy contract
 
 Package policies use class-based `viewAny` and `create`, and instance-based

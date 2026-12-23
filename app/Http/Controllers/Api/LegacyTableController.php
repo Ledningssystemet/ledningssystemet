@@ -94,14 +94,14 @@ class LegacyTableController extends Controller
          abort(403);
       }
 
-      DB::beginTransaction();
+      if (is_a($classname, \Ledningssystemet\Ledningssystemet\Models\Supplier::class, true)) {
+         $classname::validateCategoryAssessmentsRequest(request());
+      }
 
       // Create new item
-      $newitem = method_exists($classname, 'createFromRequest')
+      $newitem = DB::transaction(fn () => method_exists($classname, 'createFromRequest')
          ? $classname::createFromRequest(request())
-         : $classname::create(request()->all());
-
-      DB::commit();
+         : $classname::create(request()->all()));
 
       // Return response
       return response()->json($newitem);
@@ -124,12 +124,12 @@ class LegacyTableController extends Controller
          abort(403);
       }
 
-      DB::beginTransaction();
+      if (is_a($classname, \Ledningssystemet\Ledningssystemet\Models\Supplier::class, true)) {
+         $classname::validateCategoryAssessmentsRequest(request());
+      }
 
       // Update item
-      $retval->update(request()->all());
-
-      DB::commit();
+      DB::transaction(fn () => $retval->update(request()->all()));
 
       // Return response
       return response()->json($retval);
