@@ -17,11 +17,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class Supplier extends Model
 {
    use DefersRelationAttributeSync, HasCustomProperties, HasMessages, HasNotifications, HasTags;
+
+   protected array $explicitSupplierCategoryIds = [];
 
    public function listModifier(Builder $query): Builder
    {
@@ -188,6 +192,9 @@ class Supplier extends Model
       // Set initial categories when created
       static::created(function ($model) {
          foreach (SupplierCategory::whereNotNull('defaultvalue')->get() as $cat) {
+            if (isset($model->explicitSupplierCategoryIds[$cat->id])) {
+               continue;
+            }
             DB::table('supplier_supplier_category')->insert(
                [
                   'supplier_id' => $model->id,
@@ -364,21 +371,88 @@ class Supplier extends Model
       return $this->int_supplier_categories();
    }
 
+   public static function validateCategoryAssessmentsRequest(Request $request): void
+   {
+      if (!$request->isJson()) {
+         $assessments = $request->input('supplier_category_assessments');
+         if (is_array($assessments)) {
+            foreach ($assessments as $id => $assessment) {
+               if ($assessment === '') {
+                  $assessments[$id] = null;
+               }
+            }
+            $request->merge(['supplier_category_assessments' => $assessments]);
+         }
+         return;
+      }
+
+      $body = json_decode($request->getContent());
+      if (is_object($body) && property_exists($body, 'supplier_category_assessments')
+         && !is_object($body->supplier_category_assessments)) {
+         throw ValidationException::withMessages([
+            'supplier_category_assessments' => __('The supplier category assessments must be an object keyed by category ID.'),
+         ]);
+      }
+      if (is_object($body) && property_exists($body, 'supplier_category_assessments')) {
+         foreach ($body->supplier_category_assessments as $assessment) {
+            if (!self::isValidSupplierCategoryAssessment($assessment)) {
+               throw ValidationException::withMessages([
+                  'supplier_category_assessments' => __('Invalid supplier category assessment value.'),
+               ]);
+            }
+         }
+      }
+   }
+
+   private static function isValidSupplierCategoryAssessment($assessment): bool
+   {
+      return in_array($assessment, [true, false, 1, 0, '1', '0', 'true', 'false', 'yes', 'no', null], true);
+   }
+
    public function setSupplierCategoryAssessmentsAttribute($value)
    {
       $suppliercats = [];
-      $value = is_array($value) ? $value : [];
+      $resetIds = [];
+      if (!is_array($value)) {
+         throw ValidationException::withMessages([
+            'supplier_category_assessments' => __('The supplier category assessments must be keyed by category ID.'),
+         ]);
+      }
 
-      foreach (SupplierCategory::get() as $cat) {
-         if (array_key_exists($cat->id, $value) && ($value[$cat->id] !== null) && ($value[$cat->id] !== '')) {
-            $suppliercats[$cat->id] = [
-               'applicable' => (strtolower('' . $value[$cat->id]) == 'true'),
-               'updated_by_name' => auth()->user()->name,
+      foreach ($value as $id => $assessment) {
+         if (!preg_match('/^[1-9][0-9]*$/D', (string) $id)
+            || !self::isValidSupplierCategoryAssessment($assessment)) {
+            throw ValidationException::withMessages([
+               'supplier_category_assessments' => __('Invalid supplier category ID or assessment value.'),
+            ]);
+         }
+
+         if ($assessment === null) {
+            $resetIds[] = $id;
+         } else {
+            $suppliercats[$id] = [
+               'applicable' => in_array($assessment, [true, 1, '1', 'true', 'yes'], true),
+               'updated_by_name' => auth()->user()->name ?? 'System',
             ];
          }
       }
 
-      $this->syncRelationAttribute('suppliercategoryassessments', fn($model) => $model->int_supplier_category_assessments()->sync($suppliercats));
+      $ids = array_keys($value);
+      if (count($ids) !== SupplierCategory::whereIn('id', $ids)->count()) {
+         throw ValidationException::withMessages([
+            'supplier_category_assessments' => __('One or more supplier categories do not exist.'),
+         ]);
+      }
+
+      $this->explicitSupplierCategoryIds = array_fill_keys($ids, true);
+      $this->syncRelationAttribute('suppliercategoryassessments', function ($model) use ($suppliercats, $resetIds) {
+         $relation = $model->int_supplier_category_assessments()->withTimestamps();
+         if ($resetIds !== []) {
+            $relation->detach($resetIds);
+         }
+         $relation->syncWithoutDetaching($suppliercats);
+         $model->unsetRelation('int_supplier_category_assessments');
+      });
    }
 
    /**
